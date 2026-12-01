@@ -192,7 +192,7 @@
       var wantsIPhone = $(this).data('platform') === 'ios';
       var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
-      if (installed) { appHelp('<p>The app is already installed on this device. Open <b>Brothers</b> from your home screen or app list.</p>'); return; }
+      if (installed) { appHelp('<p>The app is already installed on this device. Open <b>{{ name|e('js') }}</b> from your home screen or app list.</p>'); return; }
 
       // Best case: the browser offered an install, so show its real "Install app?" window
       if (window.bxInstallPrompt && !wantsIPhone) {
