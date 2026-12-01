@@ -148,7 +148,7 @@
                       <select name="config_footer_contacts[{{ loop.index0 }}][type]" class="form-control st-w-type" aria-label="Contact type">
                         {% for value, text in {'phone': 'Phone', 'whatsapp': 'WhatsApp', 'email': 'Email'} %}<option value="{{ value }}"{% if row.type == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
                       </select>
-                      <input type="text" name="config_footer_contacts[{{ loop.index0 }}][value]" value="{{ row.value|e }}" placeholder="01999-982225 or name@mail.com" class="form-control" aria-label="Number or email" />
+                      <input type="text" name="config_footer_contacts[{{ loop.index0 }}][value]" value="{{ row.value|e }}" placeholder="01XXXXXXXXX or name@mail.com" class="form-control" aria-label="Number or email" />
                       <input type="text" name="config_footer_contacts[{{ loop.index0 }}][label]" value="{{ row.label|e }}" placeholder="Text shown (optional)" class="form-control" aria-label="Text shown" />
                       <button type="button" class="st-del" title="Remove" aria-label="Remove"><i class="fa fa-trash-o"></i></button>
                     </div>
@@ -1171,7 +1171,7 @@
 (function () {
 	var rowIndex = 1000;
 	var templates = {
-		contacts: '<select name="config_footer_contacts[#][type]" class="form-control st-w-type" aria-label="Contact type"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option></select><input type="text" name="config_footer_contacts[#][value]" placeholder="01999-982225 or name@mail.com" class="form-control" aria-label="Number or email" /><input type="text" name="config_footer_contacts[#][label]" placeholder="Text shown (optional)" class="form-control" aria-label="Text shown" />',
+		contacts: '<select name="config_footer_contacts[#][type]" class="form-control st-w-type" aria-label="Contact type"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option></select><input type="text" name="config_footer_contacts[#][value]" placeholder="01XXXXXXXXX or name@mail.com" class="form-control" aria-label="Number or email" /><input type="text" name="config_footer_contacts[#][label]" placeholder="Text shown (optional)" class="form-control" aria-label="Text shown" />',
 		links: '<input type="text" name="config_footer_links[#][title]" placeholder="Link text" class="form-control" aria-label="Link text" /><input type="text" name="config_footer_links[#][url]" placeholder="index.php?route=... or https://..." class="form-control" aria-label="Link address" />',
 		shops: '<input type="text" name="config_footer_shops[#][name]" placeholder="Shop name" class="form-control" aria-label="Shop name" /><textarea name="config_footer_shops[#][address]" rows="2" placeholder="Address" class="form-control" aria-label="Address"></textarea>',
 		socials: '<select name="config_footer_socials[#][network]" class="form-control st-w-type" aria-label="Network"><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="messenger">Messenger</option><option value="x">X (Twitter)</option><option value="linkedin">LinkedIn</option></select><input type="text" name="config_footer_socials[#][url]" placeholder="https://..." class="form-control" aria-label="Page address" />'
