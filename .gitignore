@@ -26,3 +26,6 @@ error_log
 .claude/backup/
 *.orig
 *.bak
+
+# files made for moving the shop to another server (database, pictures)
+/export/

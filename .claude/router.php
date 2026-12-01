@@ -26,7 +26,7 @@ if (is_dir($file)) {
 	$file = rtrim($file, '/') . '/index.php';
 }
 
-$rewrites = array('/sitemap.xml' => 'extension/feed/google_sitemap', '/robots.txt' => 'common/robots'); // same as .htaccess
+$rewrites = array('/sitemap.xml' => 'extension/feed/google_sitemap', '/robots.txt' => 'common/robots', '/manifest.json' => 'common/manifest'); // same as .htaccess
 
 if (isset($rewrites[strtolower($path)])) {
 	$_GET['route'] = $rewrites[strtolower($path)];
