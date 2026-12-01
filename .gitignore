@@ -11,7 +11,9 @@ error_log
 *.log
 
 # generated at runtime: cache, sessions, OCMOD copies, uploads
-/system/storage/
+/system/storage/*
+# third-party libraries the shop loads; .cpanel.yml copies them to ~/storage/vendor
+!/system/storage/vendor/
 /journal-cache/
 /image/cache/
 

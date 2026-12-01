@@ -10,6 +10,9 @@ deployment:
     - export DEPLOYPATH=$HOME/public_html/
     # leading "/" = only the folder at the top of the repo (admin/controller/design/ etc. are still copied).
     # no --delete: files missing from the repo stay on the server
-    - /usr/bin/rsync -a --exclude=/.git/ --exclude=/.claude/ --exclude=/tests/ --exclude=/design/ --exclude=/.gitignore --exclude=/.cpanel.yml --exclude=/config.php --exclude=/admin/config.php ./ $DEPLOYPATH
+    - /usr/bin/rsync -a --exclude=/.git/ --exclude=/.claude/ --exclude=/tests/ --exclude=/design/ --exclude=/system/storage/ --exclude=/.gitignore --exclude=/.cpanel.yml --exclude=/config.php --exclude=/admin/config.php ./ $DEPLOYPATH
+    # OpenCart's storage lives outside public_html (config DIR_STORAGE): create it on a new account, refresh the libraries
+    - /bin/mkdir -p $HOME/storage/cache $HOME/storage/download $HOME/storage/logs $HOME/storage/modification $HOME/storage/session $HOME/storage/upload $HOME/storage/vendor
+    - /usr/bin/rsync -a system/storage/vendor/ $HOME/storage/vendor/
     # compiled templates are rebuilt from the new .twig files on the next page view
     - test -d $HOME/storage/cache && /usr/bin/find $HOME/storage/cache -mindepth 2 -name '*.php' -delete || true
