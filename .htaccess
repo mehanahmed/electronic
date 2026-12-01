@@ -20,13 +20,11 @@ Options -Indexes
 # SEO URL Settings
 RewriteEngine On
 # If your opencart installation does not run on the main web folder make sure you folder it does run in ie. / becomes /shop/
-# one address for the shop: plain http, www and any other domain pointed here (e.g. onlinesebabd.com) go to
-# https://brotherselectronicsbd.com, keeping the page. /.well-known/ is left alone so cPanel AutoSSL can issue
-# certificates for those domains.
+# plain http goes to https on the same domain, keeping the page: every domain pointed here serves the shop.
+# /.well-known/ is left alone so cPanel AutoSSL can issue certificates.
 RewriteCond %{REQUEST_URI} !^/\.well-known/
-RewriteCond %{SERVER_PORT} 80 [OR]
-RewriteCond %{HTTP_HOST} !^brotherselectronicsbd\.com$ [NC]
-RewriteRule ^(.*)$ https://brotherselectronicsbd.com/$1 [R=301,L]
+RewriteCond %{SERVER_PORT} 80
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 
 RewriteBase /
 RewriteRule ^sitemap.xml$ index.php?route=extension/feed/google_sitemap [L]

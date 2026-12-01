@@ -6,7 +6,7 @@ define('DIR_SYSTEM', __DIR__ . '/../system/');
 require DIR_SYSTEM . 'helper/utf8.php';
 require DIR_SYSTEM . 'library/bx_order_source.php';
 
-$host = 'brotherselectronicsbd.com';
+$host = 'shop.example.com';
 $fb_app = 'Mozilla/5.0 (Linux; Android 10; SM-A207F; wv) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/450.0.0.43.109;]';
 $ig_app = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0.0.0';
 $tt_app = 'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/110 Mobile Safari/537.36 musical_ly_2023';
@@ -30,7 +30,7 @@ $cases = array(
 	'messenger link referrer'         => array($visit(array(), 'https://lm.facebook.com/l.php?u=x'), 'messenger'),
 	'youtube referrer'                => array($visit(array(), 'https://youtu.be/abc'), 'youtube'),
 	'other site referrer'             => array($visit(array(), 'https://www.priyoshop.com/x'), 'other|priyoshop.com'),
-	'own site referrer is not a visit'=> array($visit(array(), 'https://www.brotherselectronicsbd.com/cart'), null),
+	'own site referrer is not a visit'=> array($visit(array(), 'https://www.shop.example.com/cart'), null),
 	'no referrer, no params'          => array($visit(array()), null),
 	'own host with a port'            => array(BxOrderSource::fromVisit(array(), 'http://localhost/x', 'localhost:8000'), null),
 	'fake host containing google'     => array($visit(array(), 'https://google.evil.com/'), 'other|google.evil.com'),
