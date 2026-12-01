@@ -1,0 +1,15 @@
+---
+# cPanel › Git Version Control › Manage › Pull or Deploy › "Deploy HEAD Commit" runs these tasks.
+# Copies the repo into this account's public_html ($HOME is the cPanel account's home folder, so the same file works
+# on any account). Files that are only on the server are never touched or deleted: config.php and admin/config.php
+# (database password), uploaded images (image/catalog, image/data, image/cache) and everything in ~/storage.
+# After a deploy, click Refresh in admin › Extensions › Modifications so OCMOD rebuilds its copies of changed files
+# (those copies are what the live site runs).
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    # leading "/" = only the folder at the top of the repo (admin/controller/design/ etc. are still copied).
+    # no --delete: files missing from the repo stay on the server
+    - /usr/bin/rsync -a --exclude=/.git/ --exclude=/.claude/ --exclude=/tests/ --exclude=/design/ --exclude=/.gitignore --exclude=/.cpanel.yml --exclude=/config.php --exclude=/admin/config.php ./ $DEPLOYPATH
+    # compiled templates are rebuilt from the new .twig files on the next page view
+    - test -d $HOME/storage/cache && /usr/bin/find $HOME/storage/cache -mindepth 2 -name '*.php' -delete || true
