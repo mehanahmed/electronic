@@ -34,9 +34,8 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 		$data['store_id'] = $this->config->get('payment_SSLCommerce_merchant');
 		$data['tran_id'] = $this->session->data['order_id'];
 		$data['total_amount'] = $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false);
-		
-		$data['SSLCommerce_password'] = $this->config->get('payment_SSLCommerce_password');
 
+		// the store password never goes into the page: sendrequest() sends it to SSLCommerz from the server
 		$data['cus_name'] = $order_info['payment_firstname'] . ' ' . $order_info['payment_lastname'];
 		$data['cus_add1'] = $order_info['payment_address_1'];
 		$data['cus_add2'] = $order_info['payment_address_2'];
@@ -69,15 +68,7 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 		$data['success_url'] = $this->url->link('extension/payment/SSLCommerce/callback', '', 'SSL');
         $data['fail_url'] = $this->url->link('extension/payment/SSLCommerce/Failed', '', 'SSL');
         $data['cancel_url'] = $this->url->link('extension/payment/SSLCommerce/Cancelled', '', 'SSL');
-		
-		////Hash Key Gernarate For SSL
-		$security_key = $this->sslcommerz_hash_key($this->config->get('payment_SSLCommerce_password'), $data);
-		
-		$data['verify_sign'] = $security_key['verify_sign'];
-        $data['verify_key'] = $security_key['verify_key'];
 
-		
-		
 		$products = '';
 		
 		
@@ -151,9 +142,6 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
         
         // $data['fail_url'] = $this->url->link('checkout/failure', '', 'SSL');
         // $data['cancel_url'] = $this->url->link('checkout/cart', '', 'SSL');
-		
-		$data['verify_sign'] = $_POST['verify_sign'];
-        $data['verify_key'] = $_POST['verify_key'];
 
         if($this->config->get('payment_SSLCommerce_test')=='live') 
 		{
@@ -183,8 +171,10 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 		  	$sslcz = json_decode($sslcommerzResponse, true );
 		  	if($sslcz['status']=='SUCCESS')
 		  	{
-		  	    // update order status to 1 from 0.
-				$this->model_checkout_order->addOrderHistory($order_info['order_id'], $this->config->get('config_order_status_id'), 'Order Initiated');
+				// the order stays unconfirmed (status 0, no stock or coupon taken) until SSLCommerz confirms the payment.
+				// Remember it was sent to the gateway: checkout then starts a new order instead of rewriting this one,
+				// so a payment completed here still matches when its notice arrives late.
+				$this->session->data['bx_sslcz_order_id'] = (int)$order_info['order_id'];
                 if(isset($sslcz['GatewayPageURL']) && $sslcz['GatewayPageURL'] != '') 
                 {
                     //header("Location: " . $this->sslc_data['GatewayPageURL']);
@@ -235,16 +225,27 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 		return preg_match('/^[A-Za-z0-9]{1,64}$/', $val_id) ? $val_id : '';
 	}
 
-	// The order's status read under a per-order lock (held until this request ends). SSLCommerz's IPN and the
-	// customer's browser often arrive together; without it both see Pending and both confirm the order,
-	// taking stock and the coupon twice.
-	private function lockedOrderStatus($order_id)
+	// The order read under a per-order lock (held until this request ends). SSLCommerz's IPN and the customer's
+	// browser often arrive together; without it both see an unpaid order and both confirm it, taking stock and the
+	// coupon twice.
+	private function lockedOrder($order_id)
 	{
 		$this->db->query("SELECT GET_LOCK('" . $this->db->escape(DB_DATABASE . '.sslcz_' . (int)$order_id) . "', 10)");
 
-		$order_info = $this->model_checkout_order->getOrder($order_id);
+		return $this->model_checkout_order->getOrder($order_id);
+	}
 
-		return $order_info ? $order_info['order_status'] : '';
+	// Still waiting for its payment: never confirmed (0), or Pending from the old "Order Initiated" step.
+	// Anything else was already handled, so a replayed or late notice must not move it.
+	private static function awaitingPayment($order_status_id, $pending_status_id)
+	{
+		return (int)$order_status_id === 0 || (int)$order_status_id === (int)$pending_status_id;
+	}
+
+	// SSLCommerz flags likely fraud with risk_level 1: those go to the review status, not paid.
+	private static function paidStatusFor($risk_level, $paid_status_id, $risk_status_id)
+	{
+		return (string)$risk_level === '1' ? (int)$risk_status_id : (int)$paid_status_id;
 	}
 
 	// True only when SSLCommerz's own validation says this exact order was paid in full.
@@ -423,9 +424,9 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 			if (isset($status) && $status == 'success') 
 			{
 				    $this->load->model('checkout/order');
-                    $order_status = $this->lockedOrderStatus($order_id);
-		    	    $amount_rat = $_POST['amount'];
-		    	    if($order_status == 'Pending')
+                    $locked = $this->lockedOrder($order_id);
+                    $order_status = $locked ? $locked['order_status'] : '';
+		    	    if ($locked && self::awaitingPayment($locked['order_status_id'], $this->config->get('config_order_status_id')))
 					{
 					    $message = '';
     					$message .= 'Payment Status = ' . $status . "\n";
@@ -498,7 +499,8 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 			{
 			    $msg = '';
 				$this->load->model('checkout/order');
-				$pending = $this->lockedOrderStatus($order_id) == 'Pending'; // a replayed risk callback must not move an order already handled
+				$locked = $this->lockedOrder($order_id);
+				$pending = $locked && self::awaitingPayment($locked['order_status_id'], $this->config->get('config_order_status_id')); // a replayed risk callback must not move an order already handled
 
 				if ($pending) {
 					$this->model_checkout_order->addOrderHistory($_POST['tran_id'], $this->config->get('config_order_status_id'));
@@ -565,45 +567,6 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
 	}
 	
 	
-   // Hash Key Gernate For SSL Commerz
-	   public function sslcommerz_hash_key($store_passwd="", $parameters=array()) {
-	
-			$return_key = array(
-				"verify_sign"	=>	"",
-				"verify_key"	=>	""
-			);
-			if(!empty($parameters)) {
-				# ADD THE PASSWORD
-		
-				$parameters['store_passwd'] = md5($store_passwd);
-		
-				# SORTING THE ARRAY KEY
-		
-				ksort($parameters);	
-		
-				# CREATE HASH DATA
-			
-				$hash_string="";
-				$verify_key = "";	# VARIFY SIGN
-				foreach($parameters as $key=>$value) {
-					$hash_string .= $key.'='.($value).'&'; 
-					if($key!='store_passwd') {
-						$verify_key .= "{$key},";
-					}
-				}
-				$hash_string = rtrim($hash_string,'&');	
-				$verify_key = rtrim($verify_key,',');
-		
-				# THAN MD5 TO VALIDATE THE DATA
-		
-				$verify_sign = md5($hash_string);
-				$return_key['verify_sign'] = $verify_sign;
-				$return_key['verify_key'] = $verify_key;
-			}
-			return $return_key;
-		}
-		
-		
 		public function sslcommerz_ipn()
 		{
 			$this->load->model('checkout/order');
@@ -653,15 +616,15 @@ class ControllerExtensionPaymentSSLCommerce extends Controller {
     					{
     						if($result->status=='VALIDATED' || $result->status=='VALID')
     						{
-    							$order_status = $this->lockedOrderStatus($order_id);
+    							$locked = $this->lockedOrder($order_id);
 
-    							if($order_status == 'Pending')
-    							//if($order_status == '')
+    							if ($locked && self::awaitingPayment($locked['order_status_id'], $this->config->get('config_order_status_id')))
     							{
     								if($_POST['card_type'] != "")
     								{
-    									//$this->load->model('checkout/order');
-    									$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_SSLCommerce_order_status_id'), 'IPN Triggerd', false);
+    									// same rule as the browser callback: a payment SSLCommerz flags as risky goes to review
+    									$risk = isset($result->risk_level) ? $result->risk_level : '0';
+    									$this->model_checkout_order->addOrderHistory($order_id, self::paidStatusFor($risk, $this->config->get('payment_SSLCommerce_order_status_id'), $this->config->get('payment_SSLCommerce_order_risk_id') ?: $this->config->get('config_order_status_id')), 'IPN Triggerd' . ($risk == '1' ? ': risky payment, check before shipping' : ''), false);
     									$msg =  "Hash validation success.";
     								}
     								else

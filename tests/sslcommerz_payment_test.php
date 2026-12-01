@@ -36,6 +36,35 @@ $cases += array(
 	'array instead of string dropped'   => array($clean->invoke(null, array('x')), ''),
 );
 
+// which orders a payment notice may still confirm (1 = Pending in this shop's settings)
+$awaiting = new ReflectionMethod('ControllerExtensionPaymentSSLCommerce', 'awaitingPayment');
+$awaiting->setAccessible(true);
+$cases += array(
+	'unconfirmed order (0) awaits payment'      => array($awaiting->invoke(null, '0', '1'), true),
+	'old Pending card order awaits payment'     => array($awaiting->invoke(null, 1, 1), true),
+	'Processing order is not touched again'     => array($awaiting->invoke(null, 2, 1), false),
+	'Canceled order is not reopened'            => array($awaiting->invoke(null, 7, 1), false),
+);
+
+// risky payments go to review, others to paid (2 = paid status, 10 = risk status)
+$status = new ReflectionMethod('ControllerExtensionPaymentSSLCommerce', 'paidStatusFor');
+$status->setAccessible(true);
+$cases += array(
+	'normal payment -> paid status'             => array($status->invoke(null, '0', 2, 10), 2),
+	'risky payment (string 1) -> review status' => array($status->invoke(null, '1', 2, 10), 10),
+	'risky payment (int 1) -> review status'    => array($status->invoke(null, 1, 2, 10), 10),
+	'missing risk level -> paid status'         => array($status->invoke(null, null, 2, 10), 2),
+);
+
+// the checkout form must not carry the store password or anything derived from it
+$form = file_get_contents(__DIR__ . '/../catalog/view/theme/default/template/extension/payment/SSLCommerce.twig');
+$page = file_get_contents(__DIR__ . '/../catalog/controller/extension/payment/SSLCommerce.php');
+$index = substr($page, strpos($page, 'function index()'), strpos($page, 'function sendrequest()') - strpos($page, 'function index()'));
+$cases += array(
+	'form has no verify_sign / verify_key'      => array(preg_match('/verify_(sign|key)|passw/i', $form), 0),
+	'index() does not read the password'        => array(strpos($index, 'payment_SSLCommerce_password'), false),
+);
+
 $failed = 0;
 foreach ($cases as $name => list($got, $want)) {
 	$ok = $got === $want;

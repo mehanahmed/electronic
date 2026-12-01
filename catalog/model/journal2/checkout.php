@@ -33,16 +33,12 @@ class ModelJournal2Checkout extends Model {
         // otherwise every edit and the final confirm silently update a row that no longer exists.
         // Same when it was already placed (status above 0): checkout rewrites products and totals, which must
         // never happen to a confirmed or paid order whose success page the customer never reached.
-        if ($this->order_id && (!($remembered = $this->model_checkout_order->getOrder($this->order_id)) || $remembered['order_status_id'] > 0)) {
-            // A card payment the customer left (declined, cancelled, back button) is still Pending: SSLCommerz's
-            // "Order Initiated" step moved it there, which took the stock and the coupon. Cancel it, so OpenCart gives
-            // both back and staff do not see it as a real order; the new checkout starts a fresh order.
-            // shortcut: a payment completed at the gateway whose notice has not arrived yet when the customer reopens
-            // checkout ends Canceled (the IPN then leaves it); rare, staff match it in the SSLCommerz panel
-            if ($remembered && $remembered['payment_code'] == 'SSLCommerce' && (int)$remembered['order_status_id'] == (int)$this->config->get('config_order_status_id')) {
-                $this->model_checkout_order->addOrderHistory($this->order_id, 7, 'Card payment not completed: the customer went back to checkout. Stock and coupon released.', false); // 7 = Canceled
-            }
-            unset($this->session->data['order_id']);
+        // Same when it was sent to the card gateway (SSLCommerce sendrequest): the customer may have paid already and the
+        // notice not arrived yet, so it is left untouched (still unconfirmed, holding no stock or coupon) for that notice
+        // to confirm, and checkout starts a new order.
+        $sent_to_gateway = $this->order_id && Journal2Utils::getProperty($this->session->data, 'bx_sslcz_order_id') == $this->order_id;
+        if ($this->order_id && ($sent_to_gateway || !($remembered = $this->model_checkout_order->getOrder($this->order_id)) || $remembered['order_status_id'] > 0)) {
+            unset($this->session->data['order_id'], $this->session->data['bx_sslcz_order_id']);
             $this->order_id = null;
         }
         if ($this->order_id) {
