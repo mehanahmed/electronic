@@ -1167,6 +1167,9 @@
     </div>
   </div>
   <script type="text/javascript"><!--
+// a link ending in #tab-store (or another tab id) opens that tab
+$(function () { if (/^#tab-[a-z]+$/.test(location.hash)) $('a[href="' + location.hash + '"]').tab('show'); });
+
 // Footer lists: "Add" appends a blank row; each new row gets a fresh index so field names never collide.
 (function () {
 	var rowIndex = 1000;
