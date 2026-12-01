@@ -1,0 +1,392 @@
+{{ header }}{{ column_left }}
+<div id="content" class="cr-page">
+  {# kept for the floating Save / Back buttons (bx-sidebar.css hides the bar itself) #}
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-courier" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+    </div>
+  </div>
+  <div class="container-fluid">
+
+    {% if error_warning %}<div class="cr-alert cr-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="cr-alert cr-alert-success" role="status">{{ success }}</div>{% endif %}
+    <div id="cr-alert" aria-live="polite"></div>
+
+    <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-courier" class="cr-layout" autocomplete="off">
+      <section class="cr-pane cr-general" id="cr-pane-general" aria-labelledby="cr-pane-general-title">
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg cr-logo-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-general-title">General</h2>
+              <p>Pre-filled when you send an order from the order page.</p>
+            </div>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+          <div class="cr-field">
+            <label for="input-default">Default courier</label>
+            <select name="courier_default" id="input-default" class="cr-input">
+              {% for code, courier in couriers %}
+              <option value="{{ code }}"{% if code == courier_default %} selected="selected"{% endif %}>{{ courier.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="cr-field">
+            <label for="input-weight">Default parcel weight</label>
+            <div class="cr-suffix"><input type="number" name="courier_weight" value="{{ courier_weight }}" min="0.1" step="0.1" id="input-weight" class="cr-input" /><span>kg</span></div>
+          </div>
+          </div>
+        </section>
+      <nav class="cr-nav cr-grid" aria-label="Courier settings">
+        <div class="cr-nav-label">Couriers <span>Switch on the ones you use</span></div>
+          <div class="cr-nav-row{% if not couriers.steadfast.status %} is-off{% endif %}">
+            <button type="button" class="cr-nav-item" data-pane="steadfast" aria-expanded="false" aria-controls="cr-pane-steadfast">
+              <span class="cr-logo"><img src="../image/catalog/courier/steadfast.png" alt="" width="28" height="28" /></span>
+              <span class="cr-nav-text"><strong>{{ couriers.steadfast.name }}</strong><small><span class="cr-dot"></span><span class="cr-nav-state">{{ couriers.steadfast.status ? 'Active' : 'Off' }}</span> &middot; {{ courier_steadfast_api_key ? 'Keys saved' : 'Not set up' }}</small></span>
+              <span class="cr-cta">Settings <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+            </button>
+            <label class="cr-switch" title="Active"><input type="checkbox" role="switch" data-code="steadfast" aria-label="{{ couriers.steadfast.name }} active"{% if couriers.steadfast.status %} checked{% endif %} /></label>
+          </div>
+          <div class="cr-nav-row{% if not couriers.pathao.status %} is-off{% endif %}">
+            <button type="button" class="cr-nav-item" data-pane="pathao" aria-expanded="false" aria-controls="cr-pane-pathao">
+              <span class="cr-logo"><img src="../image/catalog/courier/pathao.png" alt="" width="28" height="28" /></span>
+              <span class="cr-nav-text"><strong>{{ couriers.pathao.name }}</strong><small><span class="cr-dot"></span><span class="cr-nav-state">{{ couriers.pathao.status ? 'Active' : 'Off' }}</span> &middot; {{ courier_pathao_client_id ? 'Keys saved' : 'Not set up' }}</small></span>
+              <span class="cr-cta">Settings <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+            </button>
+            <label class="cr-switch" title="Active"><input type="checkbox" role="switch" data-code="pathao" aria-label="{{ couriers.pathao.name }} active"{% if couriers.pathao.status %} checked{% endif %} /></label>
+          </div>
+          <div class="cr-nav-row{% if not couriers.redx.status %} is-off{% endif %}">
+            <button type="button" class="cr-nav-item" data-pane="redx" aria-expanded="false" aria-controls="cr-pane-redx">
+              <span class="cr-logo"><img src="../image/catalog/courier/redx.svg" alt="" width="28" height="28" /></span>
+              <span class="cr-nav-text"><strong>{{ couriers.redx.name }}</strong><small><span class="cr-dot"></span><span class="cr-nav-state">{{ couriers.redx.status ? 'Active' : 'Off' }}</span> &middot; {{ courier_redx_token ? 'Keys saved' : 'Not set up' }}</small></span>
+              <span class="cr-cta">Settings <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+            </button>
+            <label class="cr-switch" title="Active"><input type="checkbox" role="switch" data-code="redx" aria-label="{{ couriers.redx.name }} active"{% if couriers.redx.status %} checked{% endif %} /></label>
+          </div>
+          <div class="cr-nav-row{% if not couriers.paperfly.status %} is-off{% endif %}">
+            <button type="button" class="cr-nav-item" data-pane="paperfly" aria-expanded="false" aria-controls="cr-pane-paperfly">
+              <span class="cr-logo"><img src="../image/catalog/courier/paperfly.png" alt="" width="28" height="28" /></span>
+              <span class="cr-nav-text"><strong>{{ couriers.paperfly.name }}</strong><small><span class="cr-dot"></span><span class="cr-nav-state">{{ couriers.paperfly.status ? 'Active' : 'Off' }}</span> &middot; {{ courier_paperfly_username ? 'Keys saved' : 'Not set up' }}</small></span>
+              <span class="cr-cta">Settings <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+            </button>
+            <label class="cr-switch" title="Active"><input type="checkbox" role="switch" data-code="paperfly" aria-label="{{ couriers.paperfly.name }} active"{% if couriers.paperfly.status %} checked{% endif %} /></label>
+          </div>
+          <div class="cr-nav-row{% if not couriers.ecourier.status %} is-off{% endif %}">
+            <button type="button" class="cr-nav-item" data-pane="ecourier" aria-expanded="false" aria-controls="cr-pane-ecourier">
+              <span class="cr-logo"><img src="../image/catalog/courier/ecourier.png" alt="" width="28" height="28" /></span>
+              <span class="cr-nav-text"><strong>{{ couriers.ecourier.name }}</strong><small><span class="cr-dot"></span><span class="cr-nav-state">{{ couriers.ecourier.status ? 'Active' : 'Off' }}</span> &middot; {{ courier_ecourier_api_key ? 'Keys saved' : 'Not set up' }}</small></span>
+              <span class="cr-cta">Settings <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+            </button>
+            <label class="cr-switch" title="Active"><input type="checkbox" role="switch" data-code="ecourier" aria-label="{{ couriers.ecourier.name }} active"{% if couriers.ecourier.status %} checked{% endif %} /></label>
+          </div>
+          <div class="cr-nav-row{% if not couriers.carrybee.status %} is-off{% endif %}">
+            <button type="button" class="cr-nav-item" data-pane="carrybee" aria-expanded="false" aria-controls="cr-pane-carrybee">
+              <span class="cr-logo"><img src="../image/catalog/courier/carrybee.ico" alt="" width="28" height="28" /></span>
+              <span class="cr-nav-text"><strong>{{ couriers.carrybee.name }}</strong><small><span class="cr-dot"></span><span class="cr-nav-state">{{ couriers.carrybee.status ? 'Active' : 'Off' }}</span> &middot; {{ courier_carrybee_client_id ? 'Keys saved' : 'Not set up' }}</small></span>
+              <span class="cr-cta">Settings <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+            </button>
+            <label class="cr-switch" title="Active"><input type="checkbox" role="switch" data-code="carrybee" aria-label="{{ couriers.carrybee.name }} active"{% if couriers.carrybee.status %} checked{% endif %} /></label>
+          </div>
+      </nav>
+
+      <div class="cr-detail">
+
+        <section class="cr-pane" id="cr-pane-steadfast" aria-labelledby="cr-pane-steadfast-title" hidden>
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg"><img src="../image/catalog/courier/steadfast.png" alt="" width="40" height="40" /></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-steadfast-title">{{ couriers.steadfast.name }}</h2>
+              <p>Merchant panel &rarr; API</p>
+            </div>
+            <span class="cr-chip{% if courier_steadfast_api_key %} is-set{% endif %}">{{ courier_steadfast_api_key ? 'Keys saved' : 'Not set up' }}</span>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+            <div class="cr-field"><label for="input-steadfast-key">API key</label><input type="text" name="courier_steadfast_api_key" value="{{ courier_steadfast_api_key }}" id="input-steadfast-key" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-steadfast-secret">Secret key</label><div class="cr-secret"><input type="password" name="courier_steadfast_secret_key" value="" placeholder="{{ courier_steadfast_secret_key_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-steadfast-secret" class="cr-input" spellcheck="false" /><button type="button" class="cr-eye" data-eye="input-steadfast-secret" aria-label="Show secret key" aria-pressed="false">Show</button></div></div>
+            <div class="cr-test cr-span-2"><button type="button" class="cr-btn cr-btn-ghost" data-test="steadfast">Test connection</button><span class="cr-test-out" aria-live="polite"></span></div>
+          </div>
+        </section>
+        <section class="cr-pane" id="cr-pane-pathao" aria-labelledby="cr-pane-pathao-title" hidden>
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg"><img src="../image/catalog/courier/pathao.png" alt="" width="40" height="40" /></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-pathao-title">{{ couriers.pathao.name }}</h2>
+              <p>Merchant panel &rarr; Developer API</p>
+            </div>
+            <span class="cr-chip{% if courier_pathao_client_id %} is-set{% endif %}">{{ courier_pathao_client_id ? 'Keys saved' : 'Not set up' }}</span>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+            <div class="cr-field cr-span-2">
+              <span class="cr-label">Mode</span>
+              <div class="cr-seg" role="radiogroup" aria-label="Pathao mode">
+                <label><input type="radio" name="courier_pathao_sandbox" value="0"{% if not courier_pathao_sandbox %} checked{% endif %} /><span>Live</span></label>
+                <label><input type="radio" name="courier_pathao_sandbox" value="1"{% if courier_pathao_sandbox %} checked{% endif %} /><span>Sandbox (test)</span></label>
+              </div>
+            </div>
+            <div class="cr-field"><label for="input-pathao-client">Client ID</label><input type="text" name="courier_pathao_client_id" value="{{ courier_pathao_client_id }}" id="input-pathao-client" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-pathao-secret">Client secret</label><div class="cr-secret"><input type="password" name="courier_pathao_client_secret" value="" placeholder="{{ courier_pathao_client_secret_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-pathao-secret" class="cr-input" spellcheck="false" /><button type="button" class="cr-eye" data-eye="input-pathao-secret" aria-label="Show client secret" aria-pressed="false">Show</button></div></div>
+            <div class="cr-field"><label for="input-pathao-username">Pathao login email</label><input type="text" name="courier_pathao_username" value="{{ courier_pathao_username }}" id="input-pathao-username" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-pathao-password">Pathao login password</label><div class="cr-secret"><input type="password" name="courier_pathao_password" value="" placeholder="{{ courier_pathao_password_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-pathao-password" class="cr-input" /><button type="button" class="cr-eye" data-eye="input-pathao-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+            <div class="cr-field"><label for="input-pathao-store">Store ID</label><input type="number" name="courier_pathao_store_id" value="{{ courier_pathao_store_id }}" id="input-pathao-store" class="cr-input" /><p class="cr-hint">Test connection lists your Pathao stores with their IDs.</p></div>
+            <div class="cr-test cr-span-2"><button type="button" class="cr-btn cr-btn-ghost" data-test="pathao">Test connection</button><span class="cr-test-out" aria-live="polite"></span></div>
+          </div>
+        </section>
+        <section class="cr-pane" id="cr-pane-redx" aria-labelledby="cr-pane-redx-title" hidden>
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg"><img src="../image/catalog/courier/redx.svg" alt="" width="40" height="40" /></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-redx-title">{{ couriers.redx.name }}</h2>
+              <p>Merchant panel &rarr; Developer API</p>
+            </div>
+            <span class="cr-chip{% if courier_redx_token %} is-set{% endif %}">{{ courier_redx_token ? 'Keys saved' : 'Not set up' }}</span>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+            <div class="cr-field cr-span-2">
+              <span class="cr-label">Mode</span>
+              <div class="cr-seg" role="radiogroup" aria-label="RedX mode">
+                <label><input type="radio" name="courier_redx_sandbox" value="0"{% if not courier_redx_sandbox %} checked{% endif %} /><span>Live</span></label>
+                <label><input type="radio" name="courier_redx_sandbox" value="1"{% if courier_redx_sandbox %} checked{% endif %} /><span>Sandbox (test)</span></label>
+              </div>
+            </div>
+            <div class="cr-field cr-span-2"><label for="input-redx-token">API token</label><div class="cr-secret"><input type="password" name="courier_redx_token" value="" placeholder="{{ courier_redx_token_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-redx-token" class="cr-input" spellcheck="false" /><button type="button" class="cr-eye" data-eye="input-redx-token" aria-label="Show API token" aria-pressed="false">Show</button></div></div>
+            <div class="cr-test cr-span-2"><button type="button" class="cr-btn cr-btn-ghost" data-test="redx">Test connection</button><span class="cr-test-out" aria-live="polite"></span></div>
+          </div>
+        </section>
+        <section class="cr-pane" id="cr-pane-paperfly" aria-labelledby="cr-pane-paperfly-title" hidden>
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg"><img src="../image/catalog/courier/paperfly.png" alt="" width="40" height="40" /></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-paperfly-title">{{ couriers.paperfly.name }}</h2>
+              <p>Your Paperfly Go merchant login</p>
+            </div>
+            <span class="cr-chip{% if courier_paperfly_username %} is-set{% endif %}">{{ courier_paperfly_username ? 'Keys saved' : 'Not set up' }}</span>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+            <div class="cr-field"><label for="input-paperfly-username">Merchant username</label><input type="text" name="courier_paperfly_username" value="{{ courier_paperfly_username }}" id="input-paperfly-username" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-paperfly-password">Merchant password</label><div class="cr-secret"><input type="password" name="courier_paperfly_password" value="" placeholder="{{ courier_paperfly_password_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-paperfly-password" class="cr-input" /><button type="button" class="cr-eye" data-eye="input-paperfly-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+            <div class="cr-field cr-span-2"><label for="input-paperfly-store">Store name</label><input type="text" name="courier_paperfly_store" value="{{ courier_paperfly_store }}" id="input-paperfly-store" class="cr-input" placeholder="As registered with Paperfly" /><p class="cr-hint">Paperfly has no sandbox: every order sent is a real booking.</p></div>
+            <div class="cr-test cr-span-2"><button type="button" class="cr-btn cr-btn-ghost" data-test="paperfly">Test connection</button><span class="cr-test-out" aria-live="polite"></span></div>
+          </div>
+        </section>
+        <section class="cr-pane" id="cr-pane-ecourier" aria-labelledby="cr-pane-ecourier-title" hidden>
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg"><img src="../image/catalog/courier/ecourier.png" alt="" width="40" height="40" /></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-ecourier-title">{{ couriers.ecourier.name }}</h2>
+              <p>Backoffice &rarr; API credentials</p>
+            </div>
+            <span class="cr-chip{% if courier_ecourier_api_key %} is-set{% endif %}">{{ courier_ecourier_api_key ? 'Keys saved' : 'Not set up' }}</span>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+            <div class="cr-field cr-span-2">
+              <span class="cr-label">Mode</span>
+              <div class="cr-seg" role="radiogroup" aria-label="eCourier mode">
+                <label><input type="radio" name="courier_ecourier_sandbox" value="0"{% if not courier_ecourier_sandbox %} checked{% endif %} /><span>Live</span></label>
+                <label><input type="radio" name="courier_ecourier_sandbox" value="1"{% if courier_ecourier_sandbox %} checked{% endif %} /><span>Staging (test)</span></label>
+              </div>
+            </div>
+            <div class="cr-field"><label for="input-ecourier-key">API key</label><input type="text" name="courier_ecourier_api_key" value="{{ courier_ecourier_api_key }}" id="input-ecourier-key" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-ecourier-secret">API secret</label><div class="cr-secret"><input type="password" name="courier_ecourier_api_secret" value="" placeholder="{{ courier_ecourier_api_secret_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-ecourier-secret" class="cr-input" spellcheck="false" /><button type="button" class="cr-eye" data-eye="input-ecourier-secret" aria-label="Show API secret" aria-pressed="false">Show</button></div></div>
+            <div class="cr-field"><label for="input-ecourier-user">User ID</label><input type="text" name="courier_ecourier_user_id" value="{{ courier_ecourier_user_id }}" id="input-ecourier-user" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-ecourier-package">Package code</label><input type="text" name="courier_ecourier_package" value="{{ courier_ecourier_package }}" id="input-ecourier-package" class="cr-input" placeholder="e.g. #2505" /><p class="cr-hint">Test connection lists your contracted packages and their codes.</p></div>
+            <div class="cr-test cr-span-2"><button type="button" class="cr-btn cr-btn-ghost" data-test="ecourier">Test connection</button><span class="cr-test-out" aria-live="polite"></span></div>
+          </div>
+        </section>
+        <section class="cr-pane" id="cr-pane-carrybee" aria-labelledby="cr-pane-carrybee-title" hidden>
+          <header class="cr-pane-head">
+            <span class="cr-logo cr-logo-lg"><img src="../image/catalog/courier/carrybee.ico" alt="" width="40" height="40" /></span>
+            <div class="cr-pane-title">
+              <h2 id="cr-pane-carrybee-title">{{ couriers.carrybee.name }}</h2>
+              <p>Merchant dashboard &rarr; Developer API</p>
+            </div>
+            <span class="cr-chip{% if courier_carrybee_client_id %} is-set{% endif %}">{{ courier_carrybee_client_id ? 'Keys saved' : 'Not set up' }}</span>
+          </header>
+          <div class="cr-pane-body cr-fields-2">
+            <div class="cr-field cr-span-2">
+              <span class="cr-label">Mode</span>
+              <div class="cr-seg" role="radiogroup" aria-label="CarryBee mode">
+                <label><input type="radio" name="courier_carrybee_sandbox" value="0"{% if not courier_carrybee_sandbox %} checked{% endif %} /><span>Live</span></label>
+                <label><input type="radio" name="courier_carrybee_sandbox" value="1"{% if courier_carrybee_sandbox %} checked{% endif %} /><span>Sandbox (test)</span></label>
+              </div>
+            </div>
+            <div class="cr-field"><label for="input-carrybee-client">Client ID</label><input type="text" name="courier_carrybee_client_id" value="{{ courier_carrybee_client_id }}" id="input-carrybee-client" class="cr-input" spellcheck="false" /></div>
+            <div class="cr-field"><label for="input-carrybee-secret">Client secret</label><div class="cr-secret"><input type="password" name="courier_carrybee_client_secret" value="" placeholder="{{ courier_carrybee_client_secret_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-carrybee-secret" class="cr-input" spellcheck="false" /><button type="button" class="cr-eye" data-eye="input-carrybee-secret" aria-label="Show client secret" aria-pressed="false">Show</button></div></div>
+            <div class="cr-field"><label for="input-carrybee-context">Client context</label><div class="cr-secret"><input type="password" name="courier_carrybee_client_context" value="" placeholder="{{ courier_carrybee_client_context_set ? 'Saved. Leave empty to keep it.' : '' }}" autocomplete="new-password" id="input-carrybee-context" class="cr-input" spellcheck="false" /><button type="button" class="cr-eye" data-eye="input-carrybee-context" aria-label="Show client context" aria-pressed="false">Show</button></div></div>
+            <div class="cr-field"><label for="input-carrybee-store">Store ID</label><input type="text" name="courier_carrybee_store_id" value="{{ courier_carrybee_store_id }}" id="input-carrybee-store" class="cr-input" spellcheck="false" placeholder="e.g. str_9921ab4c" /><p class="cr-hint">Test connection lists your CarryBee stores with their IDs.</p></div>
+            <div class="cr-test cr-span-2"><button type="button" class="cr-btn cr-btn-ghost" data-test="carrybee">Test connection</button><span class="cr-test-out" aria-live="polite"></span></div>
+          </div>
+        </section>
+        <p class="cr-foot-note">Switches save straight away. Keys and defaults save with the floating Save button &mdash; save first, then use Test connection.</p>
+      </div>
+    </form>
+  </div>
+</div>
+<style>
+.cr-page { color: #0f172a; }
+
+.cr-alert { margin: 0 0 16px; padding: 11px 14px; border: 1px solid; border-radius: 10px; font-size: 14px; }
+.cr-alert-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.cr-alert-success { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+
+.cr-switch { display: inline-flex; flex: none; margin: 0; cursor: pointer; }
+.cr-switch input { position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #cbd5e1; -webkit-appearance: none; appearance: none; cursor: pointer; transition: background .2s; }
+.cr-switch input:before { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .2s; }
+.cr-switch input:checked { background: #22c55e; }
+.cr-switch input:checked:before { transform: translateX(16px); }
+.cr-switch input[type=checkbox]:checked:after { content: none; display: none; } /* stylesheet.css draws a checkmark image on every checked checkbox */
+
+.cr-fields-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+.cr-span-2 { grid-column: 1 / -1; }
+.cr-field label, .cr-label { display: block; margin: 0 0 6px; color: #334155; font-size: 13px; font-weight: 600; }
+.cr-page .cr-input { display: block; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #d5dbe3; border-radius: 10px; background: #fff; box-shadow: none; color: #0f172a; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+.cr-page select.cr-input { padding-right: 36px; -webkit-appearance: none; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.cr-page .cr-input:focus { border-color: #38bdf8; outline: 0; box-shadow: 0 0 0 3px rgba(56, 189, 248, .2); }
+.cr-hint { margin: 6px 0 0; color: #64748b; font-size: 12px; }
+.cr-muted { color: #94a3b8; font-weight: 400; }
+.cr-suffix { position: relative; }
+.cr-suffix .cr-input { padding-right: 44px; }
+.cr-suffix span { position: absolute; top: 50%; right: 12px; color: #64748b; font-size: 13px; transform: translateY(-50%); }
+.cr-secret { position: relative; }
+.cr-secret .cr-input { padding-right: 64px; }
+.cr-eye { position: absolute; top: 50%; right: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 600; transform: translateY(-50%); cursor: pointer; }
+.cr-eye:hover { background: #e2e8f0; }
+
+.cr-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #f1f5f9; }
+.cr-seg label { margin: 0; cursor: pointer; }
+.cr-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.cr-seg span { display: block; padding: 7px 14px; border-radius: 8px; color: #475569; font-size: 13px; font-weight: 600; }
+.cr-seg input:checked + span { background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); color: #0f172a; }
+.cr-seg input:focus-visible + span { outline: 2px solid #38bdf8; outline-offset: 1px; }
+
+.cr-logo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 5px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.cr-logo img { width: 100%; height: 100%; object-fit: contain; }
+.cr-test { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.cr-test-out { font-size: 13px; }
+.cr-test-out.is-ok { color: #15803d; }
+.cr-test-out.is-error { color: #b91c1c; }
+
+.cr-layout { display: flex; flex-direction: column; gap: 20px; margin-top: 8px; }
+
+/* courier cards */
+.cr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cr-nav-label { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 0; color: #0f172a; font-size: 15px; font-weight: 700; }
+.cr-nav-label span { color: #94a3b8; font-size: 13px; font-weight: 500; }
+.cr-nav-row { position: relative; display: flex; align-items: flex-start; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.cr-nav-row:hover { border-color: #cbd5e1; box-shadow: 0 4px 14px rgba(15, 23, 42, .06); }
+.cr-nav-row.is-active { border-color: #0ea5e9; box-shadow: 0 0 0 1px #0ea5e9; }
+.cr-nav-item { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; padding: 16px; border: 0; border-radius: 14px; background: none; color: #0f172a; text-align: left; cursor: pointer; }
+.cr-nav-item:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; }
+.cr-nav-text { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-right: 48px; }
+.cr-nav-text strong { overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.cr-nav-text small { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: #64748b; font-size: 12.5px; white-space: nowrap; }
+.cr-cta { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding-top: 12px; border-top: 1px solid #f1f5f9; color: #0369a1; font-size: 13px; font-weight: 600; }
+.cr-nav-row.is-active .cr-cta .fa { transform: rotate(90deg); }
+.cr-nav-row .cr-switch { position: absolute; top: 18px; right: 16px; }
+.cr-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+.cr-nav-row.is-off .cr-dot { background: #cbd5e1; }
+.cr-nav-row.is-off .cr-logo { opacity: .5; filter: grayscale(1); }
+
+.cr-logo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 4px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.cr-logo img { width: 100%; height: 100%; object-fit: contain; }
+.cr-nav-row .cr-logo { width: 46px; height: 46px; padding: 6px; border-radius: 12px; }
+.cr-logo-lg { width: 52px; height: 52px; padding: 6px; border-radius: 14px; }
+.cr-logo-icon { border-color: #e0f2fe; background: #f0f9ff; color: #0369a1; }
+
+.cr-detail { min-width: 0; }
+.cr-pane { border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; }
+.cr-pane[hidden] { display: none; }
+.cr-pane-head { display: flex; align-items: center; gap: 14px; padding: 20px 24px; border-bottom: 1px solid #f1f5f9; }
+.cr-pane-title { flex: 1; min-width: 0; }
+.cr-pane-title h2 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 700; }
+.cr-pane-title p { margin: 2px 0 0; color: #64748b; font-size: 13px; }
+.cr-pane-body { padding: 22px 24px 24px; }
+.cr-pane .cr-test { padding-top: 18px; border-top: 1px solid #f1f5f9; }
+.cr-chip { flex: none; padding: 4px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 600; }
+.cr-chip.is-set { background: #dcfce7; color: #15803d; }
+.cr-foot-note { margin: 12px 4px 0; color: #94a3b8; font-size: 12px; }
+
+@media (max-width: 1199px) {
+	.cr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575px) {
+	.cr-grid { grid-template-columns: minmax(0, 1fr); }
+	.cr-nav-label { flex-direction: column; gap: 0; }
+}
+@media (max-width: 767px) {
+	.cr-pane-head { flex-wrap: wrap; padding: 16px; }
+	.cr-pane-body { padding: 16px; }
+}
+.cr-btn { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+.cr-btn-primary { border-color: #0f172a; background: #0f172a; color: #fff; }
+.cr-btn-primary:hover { background: #1e293b; }
+.cr-btn-ghost { border-color: #d5dbe3; background: #fff; color: #334155; }
+.cr-btn-ghost:hover { border-color: #cbd5e1; background: #f8fafc; }
+.cr-btn[disabled] { opacity: .6; cursor: progress; }
+.cr-page :focus-visible { outline-color: #38bdf8; }
+
+@media (max-width: 767px) {
+	.cr-fields-2 { grid-template-columns: 1fr; }
+	.cr-page .cr-input { font-size: 16px; } /* stops iOS zoom on focus */
+}
+@media (prefers-reduced-motion: reduce) { .cr-switch input, .cr-switch input:before, .cr-nav-item { transition: none; } }
+</style>
+<script>
+(function() {
+	var token = '&user_token={{ user_token }}', $alert = $('#cr-alert');
+	function say(type, msg) { $alert.html($('<div class="cr-alert cr-alert-' + type + '" role="alert"></div>').text(msg)); }
+
+	// on/off switch on each API row saves straight away
+	$('.cr-switch input').on('change', function() {
+		var box = this, $row = $(box).closest('.cr-nav-row');
+		function paint() { $row.toggleClass('is-off', !box.checked).find('.cr-nav-state').text(box.checked ? 'Active' : 'Off'); }
+		paint();
+		$.post('index.php?route=sale/courier/toggle' + token, { code: $(box).data('code'), status: box.checked ? 1 : 0 }, function(json) {
+			if (json.error) { box.checked = !box.checked; paint(); say('danger', json.error); } else { $alert.empty(); }
+		}, 'json').fail(function() { box.checked = !box.checked; paint(); say('danger', 'Could not save. Try again.'); });
+	});
+
+	// General stays on top; a courier card opens its settings under the grid (click again to close).
+	// The open courier is kept in the URL hash so a reload (e.g. after Save) stays put.
+	function show(pane, scroll) {
+		var $pane = $('#cr-pane-' + pane).not('.cr-general');
+		$('.cr-pane').not('.cr-general').prop('hidden', true);
+		$('.cr-nav-item').attr('aria-expanded', 'false');
+		$('.cr-nav-row').removeClass('is-active');
+		if (!$pane.length) { history.replaceState(null, '', location.pathname + location.search); return; }
+		$pane.prop('hidden', false);
+		$('.cr-nav-item[data-pane="' + pane + '"]').attr('aria-expanded', 'true').closest('.cr-nav-row').addClass('is-active');
+		history.replaceState(null, '', location.pathname + location.search + '#' + pane);
+		if (scroll) $pane[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	}
+	$('.cr-nav-item').on('click', function() {
+		var pane = $(this).data('pane');
+		show($(this).closest('.cr-nav-row').hasClass('is-active') ? '' : pane, true);
+	});
+	show(location.hash.slice(1), false);
+	$(window).on('hashchange', function() { show(location.hash.slice(1), false); });
+	// keep the open pane after Save (the form posts back to this page)
+	$('#form-courier').on('submit', function() { this.action = this.action.split('#')[0] + location.hash; });
+	// show / hide secrets
+	$('[data-eye]').on('click', function() {
+		var input = document.getElementById($(this).data('eye')), show = input.type === 'password';
+		input.type = show ? 'text' : 'password';
+		$(this).text(show ? 'Hide' : 'Show').attr('aria-pressed', show);
+	});
+
+	// test the saved settings
+	$('[data-test]').on('click', function() {
+		var $b = $(this), $out = $b.next('.cr-test-out');
+		$b.prop('disabled', true);
+		$out.attr('class', 'cr-test-out').text('Checking…');
+		$.getJSON('index.php?route=sale/courier/test' + token + '&courier=' + $b.data('test'), function(json) {
+			$out.attr('class', 'cr-test-out ' + (json.ok ? 'is-ok' : 'is-error')).text(json.ok || json.error);
+		}).fail(function() {
+			$out.attr('class', 'cr-test-out is-error').text('Request failed.');
+		}).always(function() { $b.prop('disabled', false); });
+	});
+})();
+</script>
+{{ footer }}

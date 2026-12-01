@@ -1,0 +1,297 @@
+/* Brothers Electronics header: sky-blue top bar (logo, search, actions) + white category bar.
+   Loaded after Journal's dynamic CSS, so rules here win at equal specificity. */
+.bx-header {
+  --bx-bg: #fff;
+  --bx-brand: #38bdf8;
+  --bx-brand-dark: #0ea5e9;
+  --bx-ink: #1e293b;
+  --bx-line: #e6e6e6;
+  --bx-wrap: 1280px; /* matches Journal #container so header edges line up with page content */
+  --bx-font: "Inter", Arial, sans-serif;
+  --bx-heading: "Plus Jakarta Sans", "Inter", Arial, sans-serif;
+  font-family: var(--bx-font);
+  position: relative;
+  z-index: 100;
+}
+.bx-header *, .bx-header *::before, .bx-header *::after { box-sizing: border-box; }
+
+.bx-header, .bx-header .header { display: block; width: 100%; }
+.bx-header .header { transition: top .3s ease, box-shadow .3s ease; }
+.bx-header #header.bx-header-inner { position: static; display: block; width: 100%; max-width: none; margin: 0; padding: 0; background: none; box-shadow: none; }
+
+.bx-wrap { width: 100%; max-width: calc(var(--bx-wrap) + 32px); margin: 0 auto; padding: 0 16px; }
+
+/* ---------- top bar ---------- */
+.bx-top { background: var(--bx-brand); }
+.bx-top-row {
+  display: flex;
+  align-items: center;
+  height: 86px;
+  transition: height .3s ease;
+}
+
+.bx-logo { flex: 0 0 auto; display: block; line-height: 0; margin-right: 40px; }
+.bx-logo img { height: 36px; width: auto; max-width: none; transition: height .3s ease, opacity .2s; }
+.bx-logo:hover img { opacity: .88; }
+
+/* search: reuses OpenCart/Journal #search markup + autocomplete */
+.bx-header .bx-search { flex: 1 1 auto; min-width: 0; margin: 0 40px 0 0; padding: 0; width: auto; height: auto; position: relative; }
+.bx-header .bx-search #search {
+  display: flex; width: 100%; height: 45px; margin: 0; padding: 0;
+  background: #fff; border: 0; border-radius: 999px; overflow: visible; box-shadow: 0 2px 8px rgba(15, 23, 42, .12);
+  transition: height .3s ease, box-shadow .2s ease;
+}
+.bx-header .bx-search #search:focus-within { box-shadow: 0 0 0 2px var(--bx-ink); }
+.bx-header .bx-search #search input {
+  flex: 1 1 auto; height: 100%; min-width: 0; margin: 0; padding: 0 8px 0 22px;
+  border: 0 !important; border-radius: 999px 0 0 999px; background: transparent !important; box-shadow: none !important;
+  font: 400 15px/1 var(--bx-font); color: var(--bx-ink); outline: none;
+}
+.bx-header .bx-search #search input::placeholder { color: #64748b; font-weight: 400; opacity: 1; }
+.bx-header .bx-search .button-search {
+  position: static; flex: 0 0 54px; width: 54px; padding-right: 8px !important; height: 100%; margin: 0; padding: 0;
+  background: none !important; border: 0; display: flex;
+}
+.bx-header .bx-search .button-search button {
+  width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.8'/%3E%3Cpath d='M15.6 15.6 21 21'/%3E%3C/svg%3E") no-repeat 50% 50% / 22px;
+  transition: transform .2s ease;
+}
+.bx-header .bx-search .button-search button:hover { transform: scale(1.1); }
+.bx-header .bx-search .button-search button i { display: none; }
+
+/* actions */
+.bx-actions { display: flex; align-items: center; gap: 24px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.bx-action { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; color: var(--bx-ink); position: relative; }
+.bx-action-link { display: flex; align-items: center; gap: 10px; color: var(--bx-ink); text-decoration: none; }
+/* round white chip holding a line icon; flips to slate on hover */
+.bx-chip, .bx-header #cart > .heading::before {
+  flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%;
+  background-color: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .12);
+  transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.bx-chip { display: flex; align-items: center; justify-content: center; color: var(--bx-ink); }
+.bx-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bx-action:hover .bx-chip { background-color: var(--bx-ink); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, .22); }
+.bx-action-text { display: flex; flex-direction: column; white-space: nowrap; line-height: 1; }
+.bx-action-text strong, .bx-action-title, .bx-header #cart-total::before {
+  font: 700 14px/1 var(--bx-heading); letter-spacing: 0; text-transform: none; color: var(--bx-ink);
+}
+.bx-action-text small, .bx-header #cart-total {
+  margin-top: 5px; font: 400 12px/1 var(--bx-font); text-transform: none; color: var(--bx-ink); letter-spacing: 0;
+}
+.bx-header .bx-action a { color: var(--bx-ink); text-decoration: none; transition: color .2s ease; }
+.bx-header .bx-action a:hover, .bx-action-link:hover strong { text-decoration: underline; } /* sky-blue bar: white or blue hover text would be unreadable */
+
+/* cart: restyle the existing #cart widget (its JS updates #cart-total) */
+.bx-header #cart { position: relative; width: auto !important; margin: 0; background: none; }
+.bx-header #cart > .heading {
+  display: flex; align-items: center; gap: 10px; width: auto; height: auto; margin: 0; padding: 0;
+  background: none !important; border: 0 !important; box-shadow: none !important; color: var(--bx-ink); cursor: pointer;
+}
+/* cart markup comes from the #cart module, so its chip is a pseudo-element with the bag icon as a background */
+.bx-header #cart > .heading::before {
+  content: "";
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e293b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 20px;
+}
+.bx-header #cart:hover > .heading::before {
+  background-color: var(--bx-ink); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, .22);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E");
+}
+/* item-count badge on the bag; data-count is set by the script in brothers.twig */
+.bx-header #cart > .heading { position: relative; }
+.bx-header #cart > .heading[data-count]::after {
+  content: attr(data-count); position: absolute; left: 28px; top: -5px;
+  min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--bx-brand);
+  background: var(--bx-ink); color: #fff; font: 700 10px/15px var(--bx-font); text-align: center; pointer-events: none;
+}
+.bx-burger { display: none; }
+.bx-header #cart > .heading a { display: block; padding: 0; background: none; color: var(--bx-ink); text-align: left; }
+.bx-header #cart > .heading a > i, .bx-header #cart-total i { display: none; }
+.bx-header #cart-total { display: flex !important; flex-direction: column; align-items: flex-start; height: auto; padding: 0; white-space: nowrap; text-align: left; }
+.bx-header #cart-total::before { content: "Cart"; margin-bottom: 5px; }
+.bx-header #cart:hover #cart-total::before { text-decoration: underline; }
+.bx-header #cart .content { position: absolute; top: calc(100% + 23px); right: 0; left: auto; z-index: 1001; }
+.bx-header #cart .content::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; } /* hover bridge across the gap */
+
+/* ---------- category bar ---------- */
+.bx-menu.journal-menu {
+  position: relative; float: none; width: 100%; height: auto; margin: 0; padding: 0;
+  background: #fff; border-bottom: 1px solid var(--bx-line);
+}
+.bx-header .bx-menu .super-menu {
+  display: flex !important; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  column-gap: 12px; width: auto; height: auto; margin: 0; padding: 0; background: none; box-shadow: none; table-layout: auto;
+}
+.bx-header .bx-menu .super-menu > li {
+  float: none; display: block; position: relative; width: auto; height: auto;
+  margin: 0; padding: 0; background: none !important; border: 0 !important;
+}
+.bx-header .bx-menu .super-menu > li > a {
+  position: relative; display: block; height: 50px; padding: 0; background: none !important;
+  font: 700 16px/50px var(--bx-heading) !important; letter-spacing: -.2px; text-transform: none;
+  color: var(--bx-ink) !important; white-space: nowrap; transition: color .2s ease;
+}
+.bx-header .bx-menu .super-menu > li > a .main-menu-text { font: inherit; color: inherit; }
+.bx-header .bx-menu .super-menu > li > a > i { display: none; }
+.bx-header .bx-menu .super-menu > li > a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 9px; height: 2px;
+  background: var(--bx-brand); transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+}
+.bx-header .bx-menu .super-menu > li:hover > a { color: var(--bx-brand) !important; }
+.bx-header .bx-menu .super-menu > li:hover > a::after { transform: scaleX(1); }
+.bx-header .bx-menu .super-menu > li > ul,
+.bx-header .bx-menu .super-menu > li > div { top: 100%; border-top: 2px solid var(--bx-brand); box-shadow: 0 12px 28px rgba(0,0,0,.12); }
+.bx-header .bx-menu .super-menu > li > ul a { font-family: var(--bx-font); transition: color .15s ease, padding-left .15s ease; }
+.bx-header .bx-menu .super-menu > li > ul a:hover { color: var(--bx-brand) !important; padding-left: 4px; }
+.bx-header .bx-menu .mobile-trigger { display: none; }
+
+/* ---------- sticky (Journal adds body.is-sticky on scroll) ---------- */
+.is-sticky .bx-header .header { box-shadow: 0 6px 18px rgba(0,0,0,.14); }
+.is-sticky .bx-top-row { height: 64px; }
+.is-sticky .bx-logo img { height: 30px; }
+.is-sticky .bx-header .bx-search #search { height: 40px; }
+
+/* ---------- tablet ---------- */
+@media (max-width: 1240px) {
+  .bx-logo { margin-right: 28px; }
+  .bx-header .bx-search { flex: 1 1 auto; margin-right: 24px; }
+  .bx-actions { gap: 12px; }
+  .bx-action-text { display: none; }
+  .bx-header #cart-total { font-size: 0; margin: 0; }
+  .bx-header #cart-total::before { display: none; }
+  .bx-header .bx-menu .super-menu { justify-content: center; column-gap: 16px; }
+  .bx-header .bx-menu .super-menu > li > a { font-size: 15px !important; line-height: 44px !important; height: 44px; }
+  .bx-header .bx-menu .super-menu > li > a::after { bottom: 7px; }
+}
+
+/* ---------- bottom navigation (phones only) ---------- */
+.bx-bottom-nav { display: none; }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(62px + env(safe-area-inset-bottom)) !important; } /* keep page content clear of the bar */
+  #footer, footer.fullwidth-footer { display: none !important; } /* .bx-footer shows only its app buttons on phones (brothers-theme.css) */ /* phones use the bottom nav instead of the footer */
+  .bx-bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1001; display: flex;
+    height: calc(62px + env(safe-area-inset-bottom)); padding: 0 4px env(safe-area-inset-bottom);
+    background: #fff; border-top: 1px solid var(--bx-line); box-shadow: 0 -4px 16px rgba(15, 23, 42, .08);
+  }
+  .bx-bn-item {
+    position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-width: 0; margin: 0; padding: 6px 0 0; border: 0; background: none; cursor: pointer;
+    color: #64748b; text-decoration: none; font: 500 11px/1.1 var(--bx-font); -webkit-tap-highlight-color: transparent;
+  }
+  .bx-bn-item svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .bx-bn-item.is-active, .bx-bn-item:active { color: var(--bx-ink); font-weight: 700; }
+  .bx-bn-item.is-active::before { /* small sky marker above the active icon */
+    content: ""; position: absolute; top: 0; left: 50%; width: 24px; height: 3px; margin-left: -12px; border-radius: 0 0 3px 3px; background: var(--bx-brand);
+  }
+  .bx-bn-badge {
+    position: absolute; top: 3px; left: 50%; margin-left: 5px; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; border: 2px solid #fff; background: var(--bx-ink); color: #fff;
+    font: 700 10px/14px var(--bx-font); text-align: center;
+  }
+}
+
+/* ---------- mobile (matches Journal's 760px mobile-menu breakpoint) ---------- */
+@media (max-width: 760px) {
+  /* header stays on screen while scrolling; the open category menu scrolls inside it */
+  header.bx-header { position: sticky; top: 0; z-index: 1000; }
+  .bx-header .bx-menu .mobile-trigger.menu-open + .super-menu { max-height: calc(100vh - 130px); overflow-y: auto; }
+  /* burger | centered logo | account + cart, then full-width search */
+  .bx-top-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: auto; padding: 10px 16px 12px; row-gap: 10px; }
+  .is-sticky .bx-top-row { height: auto; padding: 8px 16px 10px; }
+  .bx-burger {
+    display: flex; align-items: center; justify-content: center; justify-self: start;
+    width: 40px; height: 40px; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--bx-ink); cursor: pointer;
+  }
+  .bx-burger svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .bx-burger:active { background: rgba(255, 255, 255, .35); }
+  .bx-logo, .is-sticky .bx-logo { margin: 0; justify-self: center; }
+  .bx-logo img, .is-sticky .bx-logo img { height: 26px; }
+  .bx-actions { grid-row: 1; grid-column: 3; justify-self: end; gap: 4px; margin: 0 -6px 0 0; }
+  .bx-action-hotline, .bx-action-track { display: none; } /* phones: Track and Call live in the bottom nav */
+  /* plain icons on phones, no white chips */
+  .bx-chip, .bx-header #cart > .heading::before { width: 40px; height: 40px; flex-basis: 40px; background-color: transparent; box-shadow: none; }
+  .bx-icon { width: 24px; height: 24px; }
+  .bx-header #cart > .heading::before { background-size: 24px; }
+  .bx-header #cart > .heading[data-count]::after { left: 22px; top: 0; }
+  .bx-header .bx-search { grid-row: 2; grid-column: 1 / -1; margin: 0; }
+  .bx-header .bx-search #search, .is-sticky .bx-header .bx-search #search { height: 42px; }
+
+  .bx-menu .bx-wrap { padding: 0; }
+  .bx-header .journal-cart, .bx-header #cart { background: none !important; height: auto; }
+  .bx-header .bx-menu .mobile-trigger { display: none !important; } /* the top-row burger clicks it instead */
+  .bx-menu.journal-menu { border-bottom: 0; }
+  .bx-header .bx-menu .super-menu { display: none !important; flex-direction: column; align-items: stretch; border-top: 1px solid var(--bx-line); }
+  .bx-header .bx-menu .mobile-trigger.menu-open + .super-menu { display: block !important; }
+  .bx-header .bx-menu .super-menu > li { border-bottom: 1px solid var(--bx-line) !important; }
+  .bx-header .bx-menu .super-menu > li > a { height: 46px; padding: 0 48px 0 16px; font-size: 15px !important; line-height: 46px !important; }
+  .bx-header .bx-menu .super-menu > li > a::after { display: none; }
+  .bx-header .bx-menu .super-menu > li > ul { box-shadow: none; border-top-width: 1px; }
+  .bx-header .bx-menu .super-menu > li > ul a { padding-left: 28px !important; }
+  .bx-header .bx-menu .super-menu .mobile-plus { width: 46px; height: 46px; line-height: 46px; background: none !important; color: var(--bx-brand) !important; font: 700 22px/46px var(--bx-font); text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bx-header *, .bx-header *::before, .bx-header *::after { transition: none !important; }
+}
+
+/* ---------- header mini-cart panel on phones ----------
+   Journal sizes it to 100% of the 55px cart icon below 470px, which squeezes it into a sliver. */
+@media (max-width: 760px) {
+  .bx-header #cart .content {
+    top: calc(100% + 10px); right: 0; width: calc(100vw - 20px) !important; max-width: 380px; min-width: 0 !important; /* #cart ends 10px from the screen edge */
+    height: auto !important; min-height: 0 !important;
+    padding: 0 !important; overflow: hidden; background: #fff !important; border: 1px solid var(--bx-line) !important;
+    border-radius: 14px; box-shadow: 0 16px 40px rgba(15, 23, 42, .18) !important;
+  }
+  .bx-header #cart .content::before { top: -12px; height: 12px; }
+  .bx-header .bx-action-cart { z-index: 20; } /* lift the open panel above the search button (z-index 9) */
+  .bx-header #cart .cart-wrapper { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+  .bx-header #cart .cart-wrapper::before, .bx-header #cart .cart-wrapper::after { display: none !important; }
+  .bx-header #cart .cart-wrapper > li { padding: 0 !important; border: 0 !important; background: none !important; }
+  .bx-header #cart .empty { margin: 0; padding: 28px 16px !important; font: 500 14px/1.4 var(--bx-font) !important; font-style: normal !important; color: #64748b !important; }
+
+  /* items: image | name + qty | total | remove; scrolls inside the panel when long */
+  .bx-header #cart .mini-cart-info { max-height: min(46vh, 340px); overflow-y: auto; overscroll-behavior: contain; }
+  .bx-header #cart .mini-cart-info table, .bx-header #cart .mini-cart-info tbody { display: block; width: 100%; margin: 0 !important; border: 0 !important; background: none !important; }
+  .bx-header #cart .mini-cart-info tr {
+    display: grid; grid-template-columns: 52px 1fr auto 32px; grid-template-areas: "img name name rm" "img qty total rm";
+    column-gap: 10px; row-gap: 2px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #f1f5f9; background: #fff !important;
+  }
+  .bx-header #cart .mini-cart-info td { display: block; padding: 0 !important; border: 0 !important; background: none !important; text-align: left !important; width: auto !important; }
+  .bx-header #cart .mini-cart-info td.image { grid-area: img; }
+  .bx-header #cart .mini-cart-info td.image img { display: block; width: 52px !important; max-width: none !important; height: 52px; margin: 0 !important; padding: 3px; object-fit: contain; border: 1px solid #f1f5f9 !important; border-radius: 8px; background: #fff; }
+  .bx-header #cart .mini-cart-info td.name { grid-area: name; min-width: 0; font: 400 12px/1.35 var(--bx-font); color: #64748b; }
+  .bx-header #cart .mini-cart-info td.name > a {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal;
+    font: 600 13px/1.35 var(--bx-font) !important; color: var(--bx-ink) !important;
+  }
+  .bx-header #cart .mini-cart-info td.name br { display: none; }
+  .bx-header #cart .mini-cart-info td.quantity { grid-area: qty; font: 500 12px/1.3 var(--bx-font); color: #64748b; }
+  .bx-header #cart .mini-cart-info td.total { grid-area: total; justify-self: end; font: 700 14px/1.3 var(--bx-font); color: var(--bx-ink); white-space: nowrap; }
+  .bx-header #cart .mini-cart-info td.remove { grid-area: rm; justify-self: end; }
+  .bx-header #cart .mini-cart-info td.remove button {
+    display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0;
+    border: 0; border-radius: 8px; background: none; color: #94a3b8; cursor: pointer;
+  }
+  .bx-header #cart .mini-cart-info td.remove button:active { background: #fef2f2; color: #ef4444; }
+  .bx-header #cart .mini-cart-info td.remove i { color: inherit !important; }
+
+  /* totals strip + two buttons */
+  .bx-header #cart .mini-cart-total { padding: 0 !important; background: #f8fafc !important; border: 0 !important; }
+  .bx-header #cart .mini-cart-total table { display: table !important; width: 100% !important; margin: 0 !important; border: 0 !important; background: none !important; }
+  .bx-header #cart .mini-cart-total td { padding: 8px 14px 0 !important; border: 0 !important; background: none !important; font: 500 13px/1.3 var(--bx-font); color: #475569; }
+  .bx-header #cart .mini-cart-total td:first-child { text-align: left !important; }
+  .bx-header #cart .mini-cart-total td:last-child { text-align: right !important; }
+  .bx-header #cart .mini-cart-total tr:last-child td { padding-bottom: 4px !important; font: 700 15px/1.3 var(--bx-font); color: var(--bx-ink); }
+  .bx-header #cart .mini-cart-total tr:last-child td strong { font-weight: 700; }
+  .bx-header #cart .mini-cart-total .checkout { display: flex; gap: 10px; margin: 0 !important; padding: 10px 14px 14px !important; font-size: 0; text-align: left !important; }
+  .bx-header #cart .mini-cart-total .checkout .button {
+    flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; margin: 0 !important; padding: 0 !important;
+    border-radius: 10px !important; font: 700 14px/1 var(--bx-font) !important; text-decoration: none; box-shadow: none !important;
+  }
+  .bx-header #cart .mini-cart-total .checkout .button:first-child { background: #fff !important; color: var(--bx-ink) !important; border: 1px solid #cbd5e1 !important; }
+  .bx-header #cart .mini-cart-total .checkout .button:last-child { background: var(--bx-brand) !important; color: var(--bx-ink) !important; border: 0 !important; }
+}

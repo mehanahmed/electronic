@@ -1,0 +1,161 @@
+{# On-page order form (catalog/controller/information/landing.php form()), placed where the template had its checkout block #}
+<div class="lp-order" id="lp-order">
+  {% if unsupported or not in_stock %}
+  <p class="lp-of-closed">{% if not in_stock %}পণ্যটি এখন স্টকে নেই।{% else %}এই পণ্যটি <a href="{{ product_href }}">পণ্যের পেজ</a> থেকে অর্ডার করুন।{% endif %}</p>
+  {% else %}
+  <h2 class="lp-of-title">অর্ডার করতে নিচের তথ্যগুলো দিন</h2>
+  <form class="lp-of" action="{{ action }}" method="post" novalidate data-pricing='{{ pricing }}'{% if preview %} data-preview="1"{% endif %}>
+    <p class="lp-of-form-err" role="alert" data-err="form"></p>
+    <input type="hidden" name="landing_page_id" value="{{ landing_page_id }}" />
+    <div class="lp-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="lp-of-grid">
+      <div>
+        <div class="lp-of-f">
+          <label for="lp-name">আপনার নাম <span aria-hidden="true">*</span></label>
+          <input type="text" name="name" id="lp-name" autocomplete="name" maxlength="64" required />
+          <p class="lp-of-err" data-err="name"></p>
+        </div>
+        <div class="lp-of-f">
+          <label for="lp-phone">মোবাইল নাম্বার <span aria-hidden="true">*</span></label>
+          <input type="tel" name="telephone" id="lp-phone" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20" required />
+          <p class="lp-of-err" data-err="telephone"></p>
+        </div>
+        <div class="lp-of-f">
+          <label for="lp-address">সম্পূর্ণ ঠিকানা <span aria-hidden="true">*</span></label>
+          <textarea name="address" id="lp-address" autocomplete="street-address" maxlength="255" placeholder="বাসা/রোড, এলাকা, থানা, জেলা" required></textarea>
+          <p class="lp-of-err" data-err="address"></p>
+        </div>
+        {% for option in options %}
+        <div class="lp-of-f">
+          <label for="lp-option{{ option.id }}">{{ option.name }}{% if option.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+          <select name="option[{{ option.id }}]" id="lp-option{{ option.id }}"{% if option.required %} required{% endif %}>
+            <option value="" data-price="0">বেছে নিন</option>
+            {% for value in option.values %}<option value="{{ value.id }}" data-price="{{ value.price }}">{{ value.name }}{{ value.label }}</option>{% endfor %}
+          </select>
+          <p class="lp-of-err" data-err="option{{ option.id }}"></p>
+        </div>
+        {% endfor %}
+        <fieldset class="lp-of-f lp-of-ship" style="border:0;margin:0 0 12px;padding:0">
+          <legend class="lp-of-label">ডেলিভারি এলাকা <span aria-hidden="true">*</span></legend>
+          {% for quote in shipping %}
+          <label><input type="radio" name="shipping" value="{{ quote.code }}" data-cost="{{ quote.cost }}"{% if loop.first %} checked{% endif %} /> {{ quote.title }} <b>{{ quote.text }}</b></label>
+          {% else %}
+          <p class="lp-of-err">ডেলিভারি চার্জ সেট করা নেই।</p>
+          {% endfor %}
+          <p class="lp-of-err" data-err="shipping"></p>
+        </fieldset>
+      </div>
+      <div>
+        <span class="lp-of-label">আপনার অর্ডার</span>
+        <div class="lp-of-prod">
+          <img src="{{ image }}" alt="" width="72" height="72" />
+          <div><strong>{{ name }}</strong><br />{{ price }}{% if old_price %}<s>{{ old_price }}</s>{% endif %}</div>
+        </div>
+        <div class="lp-of-f">
+          <label for="lp-qty">পরিমাণ</label>
+          <div class="lp-of-qty">
+            <button type="button" data-step="-1" aria-label="কম">&minus;</button>
+            <input type="number" name="quantity" id="lp-qty" value="{{ minimum }}" min="{{ minimum }}" max="50" inputmode="numeric" />
+            <button type="button" data-step="1" aria-label="বেশি">+</button>
+          </div>
+          <p class="lp-of-err" data-err="quantity"></p>
+        </div>
+        {% if coupon %}
+        <div class="lp-of-f lp-of-coupon" data-coupon-action="{{ coupon_action }}">
+          <label for="lp-coupon">কুপন কোড</label>
+          <div class="lp-of-cp">
+            <input type="text" name="coupon" id="lp-coupon" maxlength="20" autocomplete="off" autocapitalize="characters" />
+            <button type="button" data-coupon-apply>প্রয়োগ করুন</button>
+            <button type="button" data-coupon-remove hidden aria-label="কুপন বাদ দিন">&times;</button>
+          </div>
+          <p class="lp-of-ok" role="status" data-coupon-msg></p>
+          <p class="lp-of-err" data-err="coupon"></p>
+        </div>
+        {% endif %}
+        <table class="lp-of-sum">
+          <tr><td>পণ্যের দাম</td><td data-sum="sub">&nbsp;</td></tr>
+          <tr><td>ডেলিভারি চার্জ</td><td data-sum="ship">&nbsp;</td></tr>
+          <tr data-sum-row="discount" hidden><td>কুপন ছাড়</td><td data-sum="discount">&nbsp;</td></tr>
+          <tr><td>সর্বমোট</td><td data-sum="total">&nbsp;</td></tr>
+        </table>
+        <button type="submit" class="lp-of-submit"><i class="fa fa-shopping-cart" aria-hidden="true"></i> <span>অর্ডার কনফার্ম করুন</span></button>
+        <p class="lp-of-note">ক্যাশ অন ডেলিভারি: পণ্য হাতে পেয়ে টাকা দিন</p>
+      </div>
+    </div>
+  </form>
+  <script>
+  (function() {
+    var form = document.currentScript.previousElementSibling, p = JSON.parse(form.dataset.pricing), qty = form.querySelector('#lp-qty'), coupon = null;
+    function money(n) { return p.symbol_l + (n * p.rate).toLocaleString('en-US', { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals }) + p.symbol_r; }
+    function update() {
+      var q = Math.max(+qty.min || 1, Math.min(50, parseInt(qty.value, 10) || 1)), unit = p.base;
+      p.tiers.forEach(function(t) { if (q >= t[0]) unit = t[1]; });
+      if (p.special) unit = p.special;
+      form.querySelectorAll('select[name^="option"]').forEach(function(s) { unit += +s.options[s.selectedIndex].dataset.price || 0; });
+      var ship = form.querySelector('input[name="shipping"]:checked'), cost = ship ? +ship.dataset.cost : 0, net = Math.max(0, unit) * q, sub = net * p.tax, discount = 0;
+      // coupon: same sums as the server (percent or fixed on the price before tax, plus delivery when free delivery)
+      if (coupon && net >= coupon.minimum) {
+        discount = coupon.type === 'P' ? net / 100 * coupon.discount : Math.min(coupon.discount, net);
+        if (coupon.shipping) discount += cost;
+        discount = Math.min(discount, sub + cost);
+      }
+      form.querySelector('[data-sum="sub"]').textContent = money(sub);
+      form.querySelector('[data-sum="ship"]').textContent = money(cost);
+      form.querySelector('[data-sum-row="discount"]').hidden = !discount;
+      form.querySelector('[data-sum="discount"]').textContent = '-' + money(discount);
+      form.querySelector('[data-sum="total"]').textContent = money(sub + cost - discount);
+    }
+    var box = form.querySelector('.lp-of-coupon');
+    if (box) {
+      var code = box.querySelector('#lp-coupon'), msg = box.querySelector('[data-coupon-msg]'), err = box.querySelector('[data-err="coupon"]'), removeBtn = box.querySelector('[data-coupon-remove]');
+      function clearCoupon() { coupon = null; code.readOnly = false; removeBtn.hidden = true; msg.textContent = ''; update(); }
+      box.querySelector('[data-coupon-apply]').addEventListener('click', function() {
+        err.textContent = ''; msg.textContent = '';
+        if (!code.value.trim()) { err.textContent = 'কুপন কোড লিখুন।'; code.focus(); return; }
+        fetch(box.dataset.couponAction, { method: 'POST', body: new FormData(form), credentials: 'same-origin' }).then(function(r) { return r.json(); }).then(function(json) {
+          if (json.error) { coupon = null; err.textContent = json.error; update(); return; }
+          coupon = json.coupon; code.readOnly = true; removeBtn.hidden = false;
+          msg.textContent = json.success + (json.notice ? ' — ' + json.notice : '');
+          update();
+        }).catch(function() { err.textContent = 'কুপন যাচাই করা যায়নি। আবার চেষ্টা করুন।'; });
+      });
+      removeBtn.addEventListener('click', function() { code.value = ''; clearCoupon(); code.focus(); });
+      code.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); box.querySelector('[data-coupon-apply]').click(); } });
+    }
+    form.querySelectorAll('[data-step]').forEach(function(b) { b.addEventListener('click', function() { qty.value = Math.max(+qty.min || 1, Math.min(50, (parseInt(qty.value, 10) || 1) + +b.dataset.step)); update(); }); });
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var btn = form.querySelector('.lp-of-submit');
+      form.querySelectorAll('[data-err]').forEach(function(el) { el.textContent = ''; });
+      form.querySelectorAll('[aria-invalid]').forEach(function(el) { el.removeAttribute('aria-invalid'); });
+      if (form.dataset.preview) { form.querySelector('[data-err="form"]').textContent = 'প্রিভিউ: এখান থেকে অর্ডার হয় না।'; return; }
+      btn.disabled = true;
+      fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' }).then(function(r) { return r.json(); }).then(function(json) {
+        // order saved: tell the ad pixels, give them a moment to send, then the store's success page
+        if (json.redirect) {
+          if (json.purchase && window.lpPurchase) { try { window.lpPurchase(json.purchase); } catch (e) {} }
+          setTimeout(function() { location = json.redirect; }, json.purchase ? 600 : 0);
+          return;
+        }
+        var first = null;
+        Object.keys(json.error || {}).forEach(function(k) {
+          var slot = form.querySelector('[data-err="' + k + '"]') || form.querySelector('[data-err="form"]');
+          slot.textContent = json.error[k];
+          var field = slot.parentNode.querySelector('input:not([type=radio]), textarea, select');
+          if (field && k !== 'form') field.setAttribute('aria-invalid', 'true');
+          first = first || field || slot;
+        });
+        if (first) first.focus ? first.focus() : first.scrollIntoView({ block: 'center' });
+        btn.disabled = false;
+      }).catch(function() {
+        form.querySelector('[data-err="form"]').textContent = 'অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+        btn.disabled = false;
+      });
+    });
+  })();
+  </script>
+  {% endif %}
+</div>

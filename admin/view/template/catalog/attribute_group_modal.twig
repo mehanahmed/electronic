@@ -1,0 +1,13 @@
+{# Attribute group form, loaded into the modal on the Attributes page (catalog/attribute_group/form). Saved by catalog/attribute_group/save. #}
+<form id="form-attribute-group-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  {% for language in languages %}
+  <div class="ct-f">
+    <label for="agf-name{{ language.language_id }}">{% if languages|length > 1 %}<img src="language/{{ language.code }}/{{ language.code }}.png" alt="{{ language.name }}" /> {% endif %}{{ entry_name }} <span class="ct-req" aria-hidden="true">*</span></label>
+    <input type="text" name="attribute_group_description[{{ language.language_id }}][name]" value="{{ attribute_group_description[language.language_id] ? attribute_group_description[language.language_id].name }}" placeholder="{{ entry_name }}" id="agf-name{{ language.language_id }}" class="form-control" />
+    <div class="ct-err" data-err="name.{{ language.language_id }}"></div>
+  </div>
+  {% endfor %}
+  {# sort order is not edited here any more, but the saved value is sent back unchanged #}
+  <input type="hidden" name="sort_order" value="{{ sort_order }}" />
+</form>

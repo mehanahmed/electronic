@@ -1,0 +1,1303 @@
+{{ header }}{{ column_left }}
+<div id="content" class="st-page">
+  {# Save posts the whole form; settings not shown here are kept by the controller #}
+  <div class="st-top">
+    <div class="st-head">
+      <ul class="breadcrumb st-crumbs">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+      <h1 class="st-title">{{ heading_title }}</h1>
+    </div>
+    <div class="st-actions">
+      <a href="{{ cancel }}" class="st-btn st-btn-ghost"><i class="fa fa-reply" aria-hidden="true"></i> {{ button_cancel }}</a>
+      <button type="submit" id="button-save" form="form-setting" title="{{ button_save }}" class="st-btn st-btn-primary"><i class="fa fa-save" aria-hidden="true"></i> {{ button_save }}</button>
+    </div>
+  </div>
+  <div class="container-fluid"> {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="st-panel">
+      <div class="st-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-setting" class="form-horizontal st-form">
+          <div class="st-simple">
+            <section class="st-card">
+              <h2 class="st-card-title">Store</h2>
+              <p class="st-card-sub">Name and pictures used across the website.</p>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-name">Store name</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_name" value="{{ config_name }}" placeholder="Brothers Electronics" id="input-name" class="form-control" />
+                  {% if error_name %}<div class="text-danger">{{ error_name }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-email">Store email</label>
+                <div class="col-sm-10">
+                  <input type="email" name="config_email" value="{{ config_email }}" placeholder="info@brotherselectronicsbd.com" id="input-email" class="form-control" />
+                  {% if error_email %}<div class="text-danger">{{ error_email }}</div>{% endif %}
+                  <p class="help-block">Order and account emails are sent from this address, and new-order alerts go to it.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Logo</span>
+                <div class="col-sm-10">
+                  <div class="st-pic st-pic-logo"><a href="" id="thumb-logo" data-toggle="image" title="Click to upload a logo"><img src="{{ logo }}" alt="Store logo" data-placeholder="{{ placeholder }}" /></a>
+                    <input type="hidden" name="config_logo" value="{{ config_logo }}" id="input-logo" /></div>
+                  <p class="help-block">Shown in the site header. Click the picture to upload a new one; a wide PNG with a transparent background works best.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Share image</span>
+                <div class="col-sm-10">
+                  <div class="st-pic st-pic-og"><a href="" id="thumb-og" data-toggle="image" title="Click to upload a share image"><img src="{{ og_image }}" alt="Share image" data-placeholder="{{ placeholder }}" /></a>
+                    <input type="hidden" name="config_og_image" value="{{ config_og_image }}" id="input-og-image" /></div>
+                  <p class="help-block">Shown when a link to the site is shared on Facebook, WhatsApp or Messenger. Best size 1200 &times; 630. Empty: the logo is used.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Favicon</span>
+                <div class="col-sm-10">
+                  <div class="st-pic st-pic-icon"><a href="" id="thumb-icon" data-toggle="image" title="Click to upload a favicon"><img src="{{ icon }}" alt="Favicon" data-placeholder="{{ placeholder }}" /></a>
+                    <input type="hidden" name="config_icon" value="{{ config_icon }}" id="input-icon" /></div>
+                  <p class="help-block">The small icon in the browser tab. Use a square PNG, at least 64 &times; 64.</p>
+                </div>
+              </div>
+            </section>
+            <section class="st-card" id="st-seo">
+              <h2 class="st-card-title">SEO</h2>
+              <p class="st-card-sub">How the home page shows up in Google and other search engines. Products, categories and pages have their own SEO fields on their edit screens.</p>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-meta-title">Home page title</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_meta_title" value="{{ config_meta_title }}" placeholder="Brothers Electronics BD | Phones, Gadgets &amp; Accessories" id="input-meta-title" class="form-control" maxlength="255" />
+                  {% if error_meta_title %}<div class="text-danger">{{ error_meta_title }}</div>{% endif %}
+                  <p class="help-block">The blue headline in Google results. About 50&ndash;60 characters.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-meta-description">Description</label>
+                <div class="col-sm-10">
+                  <textarea name="config_meta_description" rows="3" placeholder="What the shop sells and why to buy here" id="input-meta-description" class="form-control">{{ config_meta_description }}</textarea>
+                  <p class="help-block">The text under the headline in Google results. About 150&ndash;160 characters.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-meta-keyword">Keywords</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_meta_keyword" value="{{ config_meta_keyword }}" placeholder="iphone price in bd, smartwatch, airpods" id="input-meta-keyword" class="form-control" />
+                  <p class="help-block">Comma separated. Google ignores these, some other search engines still read them.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Search-friendly links</span>
+                <div class="col-sm-10">
+                  <input type="hidden" name="config_seo_url" value="0" />
+                  <label class="checkbox-inline"><input type="checkbox" name="config_seo_url" value="1"{% if config_seo_url %} checked{% endif %} /> Use readable page addresses, like /iphone-17 instead of index.php?route=product/product&amp;product_id=50</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Sitemap</span>
+                <div class="col-sm-10">
+                  <input type="hidden" name="config_sitemap" value="0" />
+                  <label class="checkbox-inline"><input type="checkbox" name="config_sitemap" value="1"{% if config_sitemap %} checked{% endif %} /> Publish a sitemap at <a href="{{ catalog }}sitemap.xml" target="_blank" rel="noopener">{{ catalog }}sitemap.xml</a></label>
+                  <p class="help-block">Submit this address in Google Search Console so all products get found.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-robots-txt">robots.txt</label>
+                <div class="col-sm-10">
+                  <textarea name="config_robots_txt" rows="6" placeholder="{{ robots_txt_default }}" id="input-robots-txt" class="form-control" spellcheck="false" style="font-family: monospace;">{{ config_robots_txt }}</textarea>
+                  <p class="help-block">Tells search engines which pages not to crawl. Empty: the default shown in grey is used. Live at <a href="{{ catalog }}robots.txt" target="_blank" rel="noopener">{{ catalog }}robots.txt</a></p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-google-verification">Google verification</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_google_verification" value="{{ config_google_verification }}" placeholder="Paste the content code from Search Console" id="input-google-verification" class="form-control" spellcheck="false" />
+                  {% if error_google_verification %}<div class="text-danger">{{ error_google_verification }}</div>{% endif %}
+                  <p class="help-block">Search Console &rsaquo; Add property &rsaquo; HTML tag: paste only the code inside content="&hellip;".</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-bing-verification">Bing verification</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_bing_verification" value="{{ config_bing_verification }}" placeholder="Paste the content code from Bing Webmaster Tools" id="input-bing-verification" class="form-control" spellcheck="false" />
+                  {% if error_bing_verification %}<div class="text-danger">{{ error_bing_verification }}</div>{% endif %}
+                </div>
+              </div>
+            </section>
+            <section class="st-card st-footer" id="st-footer">
+              <h2 class="st-card-title">Footer</h2>
+              <p class="st-card-sub">Contacts, quick links, shop addresses and social links shown at the bottom of every page. Use &ldquo;Add&rdquo; for a new row and the bin to remove one. Empty rows are skipped.</p>
+              <input type="hidden" name="config_footer_v2" value="1" />
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Contact</span>
+                <div class="col-sm-10">
+                  <div class="st-rows" data-list="contacts">
+                    {% for row in config_footer_contacts %}
+                    <div class="st-row">
+                      <select name="config_footer_contacts[{{ loop.index0 }}][type]" class="form-control st-w-type" aria-label="Contact type">
+                        {% for value, text in {'phone': 'Phone', 'whatsapp': 'WhatsApp', 'email': 'Email'} %}<option value="{{ value }}"{% if row.type == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+                      </select>
+                      <input type="text" name="config_footer_contacts[{{ loop.index0 }}][value]" value="{{ row.value|e }}" placeholder="01999-982225 or name@mail.com" class="form-control" aria-label="Number or email" />
+                      <input type="text" name="config_footer_contacts[{{ loop.index0 }}][label]" value="{{ row.label|e }}" placeholder="Text shown (optional)" class="form-control" aria-label="Text shown" />
+                      <button type="button" class="st-del" title="Remove" aria-label="Remove"><i class="fa fa-trash-o"></i></button>
+                    </div>
+                    {% endfor %}
+                  </div>
+                  <button type="button" class="st-btn st-btn-ghost st-add" data-add="contacts"><i class="fa fa-plus"></i> Add contact</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Quick links</span>
+                <div class="col-sm-10">
+                  <div class="st-rows" data-list="links">
+                    {% for row in config_footer_links %}
+                    <div class="st-row">
+                      <input type="text" name="config_footer_links[{{ loop.index0 }}][title]" value="{{ row.title|e }}" placeholder="Link text" class="form-control" aria-label="Link text" />
+                      <input type="text" name="config_footer_links[{{ loop.index0 }}][url]" value="{{ row.url|e }}" placeholder="index.php?route=... or https://..." class="form-control" aria-label="Link address" />
+                      <button type="button" class="st-del" title="Remove" aria-label="Remove"><i class="fa fa-trash-o"></i></button>
+                    </div>
+                    {% endfor %}
+                  </div>
+                  <button type="button" class="st-btn st-btn-ghost st-add" data-add="links"><i class="fa fa-plus"></i> Add link</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Shop address</span>
+                <div class="col-sm-10">
+                  <div class="st-rows" data-list="shops">
+                    {% for row in config_footer_shops %}
+                    <div class="st-row st-row-shop">
+                      <input type="text" name="config_footer_shops[{{ loop.index0 }}][name]" value="{{ row.name|e }}" placeholder="Shop name" class="form-control" aria-label="Shop name" />
+                      <textarea name="config_footer_shops[{{ loop.index0 }}][address]" rows="2" placeholder="Address" class="form-control" aria-label="Address">{{ row.address|e }}</textarea>
+                      <button type="button" class="st-del" title="Remove" aria-label="Remove"><i class="fa fa-trash-o"></i></button>
+                    </div>
+                    {% endfor %}
+                  </div>
+                  <button type="button" class="st-btn st-btn-ghost st-add" data-add="shops"><i class="fa fa-plus"></i> Add address</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="col-sm-2 control-label">Social links</span>
+                <div class="col-sm-10">
+                  <div class="st-rows" data-list="socials">
+                    {% for row in config_footer_socials %}
+                    <div class="st-row">
+                      <select name="config_footer_socials[{{ loop.index0 }}][network]" class="form-control st-w-type" aria-label="Network">
+                        {% for value, text in {'facebook': 'Facebook', 'instagram': 'Instagram', 'youtube': 'YouTube', 'tiktok': 'TikTok', 'whatsapp': 'WhatsApp', 'messenger': 'Messenger', 'x': 'X (Twitter)', 'linkedin': 'LinkedIn'} %}<option value="{{ value }}"{% if row.network == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+                      </select>
+                      <input type="text" name="config_footer_socials[{{ loop.index0 }}][url]" value="{{ row.url|e }}" placeholder="https://..." class="form-control" aria-label="Page address" />
+                      <button type="button" class="st-del" title="Remove" aria-label="Remove"><i class="fa fa-trash-o"></i></button>
+                    </div>
+                    {% endfor %}
+                  </div>
+                  <button type="button" class="st-btn st-btn-ghost st-add" data-add="socials"><i class="fa fa-plus"></i> Add social link</button>
+                </div>
+              </div>
+            </section>
+            <section class="st-card">
+              <div class="st-key">
+                <label for="input-bdcourier-key">BD Courier API key</label>
+                <div class="st-key-row">
+                  <input type="password" name="config_bdcourier_api_key" value="{{ config_bdcourier_api_key }}" id="input-bdcourier-key" class="form-control" autocomplete="off" spellcheck="false" placeholder="Paste your API key" />
+                  <button type="button" class="st-btn st-btn-ghost" onclick="var i = document.getElementById('input-bdcourier-key'); i.type = i.type === 'password' ? 'text' : 'password'; this.textContent = i.type === 'password' ? 'Show' : 'Hide';">Show</button>
+                </div>
+                <p class="st-key-note">{{ config_bdcourier_api_key ? 'A key is saved. Leave it as is, or paste a new one and save.' : 'No key yet: the fraud checker stays off until you add one.' }}</p>
+              </div>
+            </section>
+          </div>
+
+          {# all other settings: not shown, but their current values are sent with the form #}
+          <ul class="nav nav-tabs st-tabs" role="tablist" hidden>
+            <li class="active"><a href="#tab-general" data-toggle="tab">{{ tab_general }}</a></li>
+            <li><a href="#tab-store" data-toggle="tab">{{ tab_store }}</a></li>
+            <li><a href="#tab-option" data-toggle="tab">{{ tab_option }}</a></li>
+            <li><a href="#tab-image" data-toggle="tab">{{ tab_image }}</a></li>
+            <li><a href="#tab-mail" data-toggle="tab">{{ tab_mail }}</a></li>
+            <li><a href="#tab-server" data-toggle="tab">{{ tab_server }}</a></li>
+          </ul>
+          <div class="tab-content" hidden>
+            <div class="tab-pane active" id="tab-general">
+              {# Theme and Default Layout are not edited here; their saved values are sent back unchanged #}
+              <input type="hidden" name="config_theme" value="{{ config_theme }}" />
+              <input type="hidden" name="config_layout_id" value="{{ config_layout_id }}" />
+            </div>
+            <div class="tab-pane" id="tab-store">
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-owner">{{ entry_owner }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_owner" value="{{ config_owner }}" placeholder="{{ entry_owner }}" id="input-owner" class="form-control" />
+                  {% if error_owner %}
+                  <div class="text-danger">{{ error_owner }}</div>
+                  {% endif %} </div>
+              </div>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-address">{{ entry_address }}</label>
+                <div class="col-sm-10">
+                  <textarea name="config_address" placeholder="{{ entry_address }}" rows="5" id="input-address" class="form-control">{{ config_address }}</textarea>
+                  {% if error_address %}
+                  <div class="text-danger">{{ error_address }}</div>
+                  {% endif %} </div>
+              </div>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-telephone">{{ entry_telephone }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_telephone" value="{{ config_telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone" class="form-control" />
+                  {% if error_telephone %}
+                  <div class="text-danger">{{ error_telephone }}</div>
+                  {% endif %} </div>
+              </div>              
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-image">{{ entry_image }}</label>
+                <div class="col-sm-10"><a href="" id="thumb-image" data-toggle="image" class="img-thumbnail"><img src="{{ thumb }}" alt="" title="" data-placeholder="{{ placeholder }}" /></a>
+                  <input type="hidden" name="config_image" value="{{ config_image }}" id="input-image" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-open"><span data-toggle="tooltip" data-container="#tab-general" title="{{ help_open }}">{{ entry_open }}</span></label>
+                <div class="col-sm-10">
+                  <textarea name="config_open" rows="5" placeholder="{{ entry_open }}" id="input-open" class="form-control">{{ config_open }}</textarea>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-comment"><span data-toggle="tooltip" data-container="#tab-general" title="{{ help_comment }}">{{ entry_comment }}</span></label>
+                <div class="col-sm-10">
+                  <textarea name="config_comment" rows="5" placeholder="{{ entry_comment }}" id="input-comment" class="form-control">{{ config_comment }}</textarea>
+                </div>
+              </div>
+              {% if locations %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label"><span data-toggle="tooltip" data-container="#tab-general" title="{{ help_location }}">{{ entry_location }}</span></label>
+                <div class="col-sm-10"> {% for location in locations %}
+                  <div class="checkbox">
+                    <label> {% if location.location_id in config_location %}
+                      <input type="checkbox" name="config_location[]" value="{{ location.location_id }}" checked="checked" />
+                      {{ location.name }}
+                      {% else %}
+                      <input type="checkbox" name="config_location[]" value="{{ location.location_id }}" />
+                      {{ location.name }}
+                      {% endif %} </label>
+                  </div>
+                  {% endfor %} </div>
+              </div>
+              {% endif %} </div>
+            <div class="tab-pane" id="tab-option">
+              <fieldset>
+                <legend>{{ text_product }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_product_count }}">{{ entry_product_count }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_product_count %}
+                      <input type="radio" name="config_product_count" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_product_count" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_product_count %}
+                      <input type="radio" name="config_product_count" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_product_count" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group required">
+                  <label class="col-sm-2 control-label" for="input-admin-limit"><span data-toggle="tooltip" title="{{ help_limit_admin }}">{{ entry_limit_admin }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_limit_admin" value="{{ config_limit_admin }}" placeholder="{{ entry_limit_admin }}" id="input-admin-limit" class="form-control" />
+                    {% if error_limit_admin %}
+                    <div class="text-danger">{{ error_limit_admin }}</div>
+                    {% endif %} </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_review }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_review }}">{{ entry_review }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_review_status %}
+                      <input type="radio" name="config_review_status" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_review_status" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_review_status %}
+                      <input type="radio" name="config_review_status" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_review_status" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_review_guest }}">{{ entry_review_guest }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_review_guest %}
+                      <input type="radio" name="config_review_guest" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_review_guest" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_review_guest %}
+                      <input type="radio" name="config_review_guest" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_review_guest" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_account }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_customer_online }}">{{ entry_customer_online }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_customer_online %}
+                      <input type="radio" name="config_customer_online" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_customer_online" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_customer_online %}
+                      <input type="radio" name="config_customer_online" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_customer_online" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_customer_activity }}">{{ entry_customer_activity }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_customer_activity %}
+                      <input type="radio" name="config_customer_activity" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_customer_activity" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_customer_activity %}
+                      <input type="radio" name="config_customer_activity" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_customer_activity" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label">{{ entry_customer_search }}</label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_customer_search %}
+                      <input type="radio" name="config_customer_search" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_customer_search" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_customer_search %}
+                      <input type="radio" name="config_customer_search" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_customer_search" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-customer-group"><span data-toggle="tooltip" title="{{ help_customer_group }}">{{ entry_customer_group }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_customer_group_id" id="input-customer-group" class="form-control">
+                      
+                      {% for customer_group in customer_groups %}
+                      {% if customer_group.customer_group_id == config_customer_group_id %}
+                      
+                      <option value="{{ customer_group.customer_group_id }}" selected="selected">{{ customer_group.name }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_customer_group_display }}">{{ entry_customer_group_display }}</span></label>
+                  <div class="col-sm-10"> {% for customer_group in customer_groups %}
+                    <div class="checkbox">
+                      <label> {% if customer_group.customer_group_id in config_customer_group_display %}
+                        <input type="checkbox" name="config_customer_group_display[]" value="{{ customer_group.customer_group_id }}" checked="checked" />
+                        {{ customer_group.name }}
+                        {% else %}
+                        <input type="checkbox" name="config_customer_group_display[]" value="{{ customer_group.customer_group_id }}" />
+                        {{ customer_group.name }}
+                        {% endif %} </label>
+                    </div>
+                    {% endfor %}
+                    {% if error_customer_group_display %}
+                    <div class="text-danger">{{ error_customer_group_display }}</div>
+                    {% endif %} </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_customer_price }}">{{ entry_customer_price }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_customer_price %}
+                      <input type="radio" name="config_customer_price" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_customer_price" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_customer_price %}
+                      <input type="radio" name="config_customer_price" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_customer_price" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-login-attempts"><span data-toggle="tooltip" title="{{ help_login_attempts }}">{{ entry_login_attempts }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_login_attempts" value="{{ config_login_attempts }}" placeholder="{{ entry_login_attempts }}" id="input-login-attempts" class="form-control" />
+                    {% if error_login_attempts %}
+                    <div class="text-danger">{{ error_login_attempts }}</div>
+                    {% endif %} </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-account"><span data-toggle="tooltip" title="{{ help_account }}">{{ entry_account }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_account_id" id="input-account" class="form-control">
+                      <option value="0">{{ text_none }}</option>
+                      
+                      {% for information in informations %}
+                      {% if information.information_id == config_account_id %}
+                      
+                      <option value="{{ information.information_id }}" selected="selected">{{ information.title }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ information.information_id }}">{{ information.title }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_checkout }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-invoice-prefix"><span data-toggle="tooltip" title="{{ help_invoice_prefix }}">{{ entry_invoice_prefix }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_invoice_prefix" value="{{ config_invoice_prefix }}" placeholder="{{ entry_invoice_prefix }}" id="input-invoice-prefix" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_checkout_guest }}">{{ entry_checkout_guest }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_checkout_guest %}
+                      <input type="radio" name="config_checkout_guest" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_checkout_guest" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_checkout_guest %}
+                      <input type="radio" name="config_checkout_guest" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_checkout_guest" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-checkout"><span data-toggle="tooltip" title="{{ help_checkout }}">{{ entry_checkout }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_checkout_id" id="input-checkout" class="form-control">
+                      <option value="0">{{ text_none }}</option>
+                      
+                      {% for information in informations %}
+                      {% if information.information_id == config_checkout_id %}
+                      
+                      <option value="{{ information.information_id }}" selected="selected">{{ information.title }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ information.information_id }}">{{ information.title }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-order-status"><span data-toggle="tooltip" title="{{ help_order_status }}">{{ entry_order_status }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_order_status_id" id="input-order-status" class="form-control">
+                      
+                      {% for order_status in order_statuses %}
+                      {% if order_status.order_status_id == config_order_status_id %}
+                      
+                      <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-process-status"><span data-toggle="tooltip" title="{{ help_processing_status }}">{{ entry_processing_status }}</span></label>
+                  <div class="col-sm-10">
+                    <div class="well well-sm" style="height: 150px; overflow: auto;"> {% for order_status in order_statuses %}
+                      <div class="checkbox">
+                        <label> {% if order_status.order_status_id in config_processing_status %}
+                          <input type="checkbox" name="config_processing_status[]" value="{{ order_status.order_status_id }}" checked="checked" />
+                          {{ order_status.name }}
+                          {% else %}
+                          <input type="checkbox" name="config_processing_status[]" value="{{ order_status.order_status_id }}" />
+                          {{ order_status.name }}
+                          {% endif %} </label>
+                      </div>
+                      {% endfor %} </div>
+                    {% if error_processing_status %}
+                    <div class="text-danger">{{ error_processing_status }}</div>
+                    {% endif %} </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-complete-status"><span data-toggle="tooltip" title="{{ help_complete_status }}">{{ entry_complete_status }}</span></label>
+                  <div class="col-sm-10">
+                    <div class="well well-sm" style="height: 150px; overflow: auto;"> {% for order_status in order_statuses %}
+                      <div class="checkbox">
+                        <label> {% if order_status.order_status_id in config_complete_status %}
+                          <input type="checkbox" name="config_complete_status[]" value="{{ order_status.order_status_id }}" checked="checked" />
+                          {{ order_status.name }}
+                          {% else %}
+                          <input type="checkbox" name="config_complete_status[]" value="{{ order_status.order_status_id }}" />
+                          {{ order_status.name }}
+                          {% endif %} </label>
+                      </div>
+                      {% endfor %} </div>
+                    {% if error_complete_status %}
+                    <div class="text-danger">{{ error_complete_status }}</div>
+                    {% endif %} </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-fraud-status"><span data-toggle="tooltip" title="{{ help_fraud_status }}">{{ entry_fraud_status }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_fraud_status_id" id="input-fraud-status" class="form-control">
+                      
+                      {% for order_status in order_statuses %}
+                      {% if order_status.order_status_id == config_fraud_status_id %}
+                      
+                      <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-api"><span data-toggle="tooltip" title="{{ help_api }}">{{ entry_api }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_api_id" id="input-api" class="form-control">
+                      <option value="0">{{ text_none }}</option>
+                      
+                      {% for api in apis %}
+                      {% if api.api_id == config_api_id %}
+                      
+                      <option value="{{ api.api_id }}" selected="selected">{{ api.username }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ api.api_id }}">{{ api.username }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_stock }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_stock_display }}">{{ entry_stock_display }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_stock_display %}
+                      <input type="radio" name="config_stock_display" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_stock_display" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_stock_display %}
+                      <input type="radio" name="config_stock_display" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_stock_display" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_stock_warning }}">{{ entry_stock_warning }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_stock_warning %}
+                      <input type="radio" name="config_stock_warning" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_stock_warning" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_stock_warning %}
+                      <input type="radio" name="config_stock_warning" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_stock_warning" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_stock_checkout }}">{{ entry_stock_checkout }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_stock_checkout %}
+                      <input type="radio" name="config_stock_checkout" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_stock_checkout" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_stock_checkout %}
+                      <input type="radio" name="config_stock_checkout" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_stock_checkout" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_affiliate }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-affiliate-group">{{ entry_affiliate_group }}</label>
+                  <div class="col-sm-10">
+                    <select name="config_affiliate_group_id" id="input-affiliate-group" class="form-control">
+                      
+                      {% for customer_group in customer_groups %}
+                      {% if customer_group.customer_group_id == config_affiliate_group_id %}
+                      
+                      <option value="{{ customer_group.customer_group_id }}" selected="selected">{{ customer_group.name }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_affiliate_approval }}">{{ entry_affiliate_approval }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_affiliate_approval %}
+                      <input type="radio" name="config_affiliate_approval" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_affiliate_approval" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_affiliate_approval %}
+                      <input type="radio" name="config_affiliate_approval" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_affiliate_approval" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_affiliate_auto }}">{{ entry_affiliate_auto }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_affiliate_auto %}
+                      <input type="radio" name="config_affiliate_auto" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_affiliate_auto" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_affiliate_auto %}
+                      <input type="radio" name="config_affiliate_auto" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_affiliate_auto" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-affiliate-commission"><span data-toggle="tooltip" title="{{ help_affiliate_commission }}">{{ entry_affiliate_commission }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_affiliate_commission" value="{{ config_affiliate_commission }}" placeholder="{{ entry_affiliate_commission }}" id="input-affiliate-commission" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-affiliate"><span data-toggle="tooltip" title="{{ help_affiliate }}">{{ entry_affiliate }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_affiliate_id" id="input-affiliate" class="form-control">
+                      <option value="0">{{ text_none }}</option>
+                      
+                      {% for information in informations %}
+                      {% if information.information_id == config_affiliate_id %}
+                      
+                      <option value="{{ information.information_id }}" selected="selected">{{ information.title }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ information.information_id }}">{{ information.title }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_return }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-return"><span data-toggle="tooltip" title="{{ help_return }}">{{ entry_return }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_return_id" id="input-return" class="form-control">
+                      <option value="0">{{ text_none }}</option>
+                      
+                      {% for information in informations %}
+                      {% if information.information_id == config_return_id %}
+                      
+                      <option value="{{ information.information_id }}" selected="selected">{{ information.title }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ information.information_id }}">{{ information.title }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-return-status"><span data-toggle="tooltip" title="{{ help_return_status }}">{{ entry_return_status }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_return_status_id" id="input-return-status" class="form-control">
+                      
+                      {% for return_status in return_statuses %}
+                      {% if return_status.return_status_id == config_return_status_id %}
+                      
+                      <option value="{{ return_status.return_status_id }}" selected="selected">{{ return_status.name }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ return_status.return_status_id }}">{{ return_status.name }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_captcha }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_captcha }}">{{ entry_captcha }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_captcha" id="input-captcha" class="form-control">
+                      <option value="">{{ text_none }}</option>
+                      
+                      {% for captcha in captchas %}
+                      {% if captcha.value == config_captcha %}
+                      
+                      <option value="{{ captcha.value }}" selected="selected">{{ captcha.text }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="{{ captcha.value }}">{{ captcha.text }}</option>
+                      
+                      {% endif %}
+                      {% endfor %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label">{{ entry_captcha_page }}</label>
+                  <div class="col-sm-10">
+                    <div class="well well-sm" style="height: 150px; overflow: auto;"> {% for captcha_page in captcha_pages %}
+                      <div class="checkbox">
+                        <label> {% if captcha_page.value in config_captcha_page %}
+                          <input type="checkbox" name="config_captcha_page[]" value="{{ captcha_page.value }}" checked="checked" />
+                          {{ captcha_page.text }}
+                          {% else %}
+                          <input type="checkbox" name="config_captcha_page[]" value="{{ captcha_page.value }}" />
+                          {{ captcha_page.text }}
+                          {% endif %} </label>
+                      </div>
+                      {% endfor %} </div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="tab-pane" id="tab-image">
+            </div>
+            <div class="tab-pane" id="tab-mail">
+              <fieldset>
+                <legend>{{ text_general }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-engine"><span data-toggle="tooltip" title="{{ help_mail_engine }}">{{ entry_mail_engine }}</span></label>
+                  <div class="col-sm-10">
+                    <select name="config_mail_engine" id="input-mail-engine" class="form-control">
+                      
+                      {% if config_mail_engine == 'mail' %}
+                      
+                      <option value="mail" selected="selected">{{ text_mail }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="mail">{{ text_mail }}</option>
+                      
+                      {% endif %}
+                      {% if config_mail_engine == 'smtp' %}
+                      
+                      <option value="smtp" selected="selected">{{ text_smtp }}</option>
+                      
+                      {% else %}
+                      
+                      <option value="smtp">{{ text_smtp }}</option>
+                      
+                      {% endif %}
+                    
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-parameter"><span data-toggle="tooltip" title="{{ help_mail_parameter }}">{{ entry_mail_parameter }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_parameter" value="{{ config_mail_parameter }}" placeholder="{{ entry_mail_parameter }}" id="input-mail-parameter" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-smtp-hostname"><span data-toggle="tooltip" title="{{ help_mail_smtp_hostname }}">{{ entry_mail_smtp_hostname }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_smtp_hostname" value="{{ config_mail_smtp_hostname }}" placeholder="{{ entry_mail_smtp_hostname }}" id="input-mail-smtp-hostname" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-smtp-username">{{ entry_mail_smtp_username }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_smtp_username" value="{{ config_mail_smtp_username }}" placeholder="{{ entry_mail_smtp_username }}" id="input-mail-smtp-username" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-smtp-password"><span data-toggle="tooltip" title="{{ help_mail_smtp_password }}">{{ entry_mail_smtp_password }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_smtp_password" value="{{ config_mail_smtp_password }}" placeholder="{{ entry_mail_smtp_password }}" id="input-mail-smtp-password" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-smtp-port">{{ entry_mail_smtp_port }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_smtp_port" value="{{ config_mail_smtp_port }}" placeholder="{{ entry_mail_smtp_port }}" id="input-mail-smtp-port" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-smtp-timeout">{{ entry_mail_smtp_timeout }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_mail_smtp_timeout" value="{{ config_mail_smtp_timeout }}" placeholder="{{ entry_mail_smtp_timeout }}" id="input-mail-smtp-timeout" class="form-control" />
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_mail_alert }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_mail_alert }}">{{ entry_mail_alert }}</span></label>
+                  <div class="col-sm-10">
+                    <div class="well well-sm" style="height: 150px; overflow: auto;"> {% for mail_alert in mail_alerts %}
+                      <div class="checkbox">
+                        <label> {% if mail_alert.value in config_mail_alert %}
+                          <input type="checkbox" name="config_mail_alert[]" value="{{ mail_alert.value }}" checked="checked" />
+                          {{ mail_alert.text }}
+                          {% else %}
+                          <input type="checkbox" name="config_mail_alert[]" value="{{ mail_alert.value }}" />
+                          {{ mail_alert.text }}
+                          {% endif %} </label>
+                      </div>
+                      {% endfor %} </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-mail-alert-email"><span data-toggle="tooltip" title="{{ help_mail_alert_email }}">{{ entry_mail_alert_email }}</span></label>
+                  <div class="col-sm-10">
+                    <textarea name="config_mail_alert_email" rows="5" placeholder="{{ entry_mail_alert_email }}" id="input-alert-email" class="form-control">{{ config_mail_alert_email }}</textarea>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="tab-pane" id="tab-server">
+              <fieldset>
+                <legend>{{ text_general }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_maintenance }}">{{ entry_maintenance }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_maintenance %}
+                      <input type="radio" name="config_maintenance" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_maintenance" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_maintenance %}
+                      <input type="radio" name="config_maintenance" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_maintenance" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-robots"><span data-toggle="tooltip" title="{{ help_robots }}">{{ entry_robots }}</span></label>
+                  <div class="col-sm-10">
+                    <textarea name="config_robots" rows="5" placeholder="{{ entry_robots }}" id="input-robots" class="form-control">{{ config_robots }}</textarea>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-compression"><span data-toggle="tooltip" title="{{ help_compression }}">{{ entry_compression }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_compression" value="{{ config_compression }}" placeholder="{{ entry_compression }}" id="input-compression" class="form-control" />
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_security }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_secure }}">{{ entry_secure }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_secure %}
+                      <input type="radio" name="config_secure" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_secure" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_secure %}
+                      <input type="radio" name="config_secure" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_secure" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_password }}">{{ entry_password }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_password %}
+                      <input type="radio" name="config_password" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_password" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_password %}
+                      <input type="radio" name="config_password" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_password" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_shared }}">{{ entry_shared }}</span></label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_shared %}
+                      <input type="radio" name="config_shared" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_shared" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_shared %}
+                      <input type="radio" name="config_shared" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_shared" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-encryption"><span data-toggle="tooltip" title="{{ help_encryption }}">{{ entry_encryption }}</span></label>
+                  <div class="col-sm-10">
+                    <textarea name="config_encryption" rows="5" placeholder="{{ entry_encryption }}" id="input-encryption" class="form-control">{{ config_encryption }}</textarea>
+                    {% if error_encryption %}
+                    <div class="text-danger">{{ error_encryption }}</div>
+                    {% endif %} </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_upload }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-file-max-size"><span data-toggle="tooltip" title="{{ help_file_max_size }}">{{ entry_file_max_size }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_file_max_size" value="{{ config_file_max_size }}" placeholder="{{ entry_file_max_size }}" id="input-file-max-size" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-file-ext-allowed"><span data-toggle="tooltip" title="{{ help_file_ext_allowed }}">{{ entry_file_ext_allowed }}</span></label>
+                  <div class="col-sm-10">
+                    <textarea name="config_file_ext_allowed" rows="5" placeholder="{{ entry_file_ext_allowed }}" id="input-file-ext-allowed" class="form-control">{{ config_file_ext_allowed }}</textarea>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-file-mime-allowed"><span data-toggle="tooltip" title="{{ help_file_mime_allowed }}">{{ entry_file_mime_allowed }}</span></label>
+                  <div class="col-sm-10">
+                    <textarea name="config_file_mime_allowed" rows="5" placeholder="{{ entry_file_mime_allowed }}" id="input-file-mime-allowed" class="form-control">{{ config_file_mime_allowed }}</textarea>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{{ text_error }}</legend>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label">{{ entry_error_display }}</label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_error_display %}
+                      <input type="radio" name="config_error_display" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_error_display" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_error_display %}
+                      <input type="radio" name="config_error_display" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_error_display" value="0" />
+                      {{ text_no }}
+                      {% endif %} </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="col-sm-2 control-label">{{ entry_error_log }}</label>
+                  <div class="col-sm-10">
+                    <label class="radio-inline"> {% if config_error_log %}
+                      <input type="radio" name="config_error_log" value="1" checked="checked" />
+                      {{ text_yes }}
+                      {% else %}
+                      <input type="radio" name="config_error_log" value="1" />
+                      {{ text_yes }}
+                      {% endif %} </label>
+                    <label class="radio-inline"> {% if not config_error_log %}
+                      <input type="radio" name="config_error_log" value="0" checked="checked" />
+                      {{ text_no }}
+                      {% else %}
+                      <input type="radio" name="config_error_log" value="0" />
+                      {{ text_no }}
+                      {% endif %}</label>
+                  </div>
+                </div>
+                <div class="form-group required">
+                  <label class="col-sm-2 control-label" for="input-error-filename">{{ entry_error_filename }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="config_error_filename" value="{{ config_error_filename }}" placeholder="{{ entry_error_filename }}" id="input-error-filename" class="form-control" />
+                    {% if error_log %}
+                    <div class="text-danger">{{ error_log }}</div>
+                    {% endif %} </div>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+          {# Local tab removed; these five are needed by the whole site, so they are still posted on save #}
+          <input type="hidden" name="config_country_id" value="{{ config_country_id }}" />
+          <input type="hidden" name="config_zone_id" value="{{ config_zone_id }}" />
+          <input type="hidden" name="config_language" value="{{ config_language }}" />
+          <input type="hidden" name="config_admin_language" value="{{ config_admin_language }}" />
+          <input type="hidden" name="config_currency" value="{{ config_currency }}" />        </form>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript"><!--
+// Footer lists: "Add" appends a blank row; each new row gets a fresh index so field names never collide.
+(function () {
+	var rowIndex = 1000;
+	var templates = {
+		contacts: '<select name="config_footer_contacts[#][type]" class="form-control st-w-type" aria-label="Contact type"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option></select><input type="text" name="config_footer_contacts[#][value]" placeholder="01999-982225 or name@mail.com" class="form-control" aria-label="Number or email" /><input type="text" name="config_footer_contacts[#][label]" placeholder="Text shown (optional)" class="form-control" aria-label="Text shown" />',
+		links: '<input type="text" name="config_footer_links[#][title]" placeholder="Link text" class="form-control" aria-label="Link text" /><input type="text" name="config_footer_links[#][url]" placeholder="index.php?route=... or https://..." class="form-control" aria-label="Link address" />',
+		shops: '<input type="text" name="config_footer_shops[#][name]" placeholder="Shop name" class="form-control" aria-label="Shop name" /><textarea name="config_footer_shops[#][address]" rows="2" placeholder="Address" class="form-control" aria-label="Address"></textarea>',
+		socials: '<select name="config_footer_socials[#][network]" class="form-control st-w-type" aria-label="Network"><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="messenger">Messenger</option><option value="x">X (Twitter)</option><option value="linkedin">LinkedIn</option></select><input type="text" name="config_footer_socials[#][url]" placeholder="https://..." class="form-control" aria-label="Page address" />'
+	};
+	$('#st-footer').on('click', '.st-add', function () {
+		var list = $(this).data('add');
+		var $row = $('<div class="st-row' + (list == 'shops' ? ' st-row-shop' : '') + '">' + templates[list].replace(/#/g, rowIndex++) + '<button type="button" class="st-del" title="Remove" aria-label="Remove"><i class="fa fa-trash-o"></i></button></div>');
+		$('#st-footer .st-rows[data-list="' + list + '"]').append($row);
+		$row.find('.form-control').first().focus();
+	});
+	$('#st-footer').on('click', '.st-del', function () {
+		$(this).closest('.st-row').remove();
+	});
+}());
+//--></script> </div>
+<style>
+/* Settings page: same look as the other admin screens (cards, rounded fields, slate + sky). Markup of the fields is untouched. */
+.st-page { color: #0f172a; }
+.st-page > .container-fluid { padding-bottom: 32px; }
+.st-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px 20px 18px; }
+.st-head { min-width: 0; }
+.st-page .st-crumbs { display: flex; flex-wrap: wrap; margin: 0 0 4px; padding: 0; background: none; font-size: 12.5px; }
+.st-page .st-crumbs > li + li:before { padding: 0 6px; color: #cbd5e1; content: "›"; }
+.st-page .st-crumbs a { color: #64748b; }
+.st-page .st-crumbs a:hover { color: #0369a1; text-decoration: none; }
+.st-title { margin: 0; color: #0f172a; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.st-actions { display: flex; gap: 8px; }
+.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.st-btn:hover, .st-btn:focus { text-decoration: none; }
+.st-btn-primary { background: #1e293b; color: #fff; }
+.st-btn-primary:hover, .st-btn-primary:focus { background: #0f172a; color: #fff; }
+.st-btn[disabled] { opacity: .55; cursor: not-allowed; }
+.st-btn-ghost { border-color: #e2e8f0; background: #fff; color: #334155; }
+.st-btn-ghost:hover, .st-btn-ghost:focus { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
+.st-page .alert { border-radius: 10px; }
+
+.st-panel { border: 0; background: none; }
+.st-simple { display: grid; gap: 16px; }
+.st-key { max-width: 560px; padding: 4px 0 12px; }
+.st-key > label { display: block; margin: 0 0 6px; color: #334155; font-size: 13px; font-weight: 600; }
+.st-key-row { display: flex; gap: 8px; }
+.st-key-row .form-control { flex: 1; height: 40px; border-color: #e2e8f0; border-radius: 10px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.st-key-note { margin: 6px 0 0; color: #64748b; font-size: 12.5px; }
+.st-card { padding: 4px 20px 8px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.st-card-title { margin: 18px 0 2px; color: #0f172a; font-size: 16px; font-weight: 700; }
+.st-card-sub { margin: 0 0 8px; color: #64748b; font-size: 13px; }
+.st-card > .form-group:first-of-type { border-top: 0; }
+.st-pic a[data-toggle="image"] { display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; cursor: pointer; }
+.st-pic a[data-toggle="image"]:hover { border-color: #38bdf8; background: #f0f9ff; }
+.st-pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.st-pic-logo a[data-toggle="image"] { width: 260px; height: 90px; padding: 8px; }
+.st-pic-og a[data-toggle="image"] { width: 260px; height: 137px; }
+.st-pic-og img { width: 100%; height: 100%; object-fit: cover; }
+.st-pic-icon a[data-toggle="image"] { width: 72px; height: 72px; padding: 10px; }
+.st-shop { display: grid; gap: 8px; }
+.st-shop textarea.form-control { min-height: 60px; }
+.st-form .input-group-addon { background: #f8fafc; color: #64748b; font-size: 13px; }
+.st-rows { display: grid; gap: 8px; margin-bottom: 10px; }
+.st-rows:empty { display: none; }
+.st-row { display: flex; gap: 8px; align-items: flex-start; }
+.st-row > .form-control { flex: 1 1 0; min-width: 0; }
+.st-row > .st-w-type { flex: 0 0 140px; }
+.st-row-shop > input.form-control { flex: 0 0 34%; }
+.st-form .st-row-shop textarea.form-control { min-height: 40px; }
+.st-del { flex: none; width: 40px; height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #64748b; }
+.st-del:hover, .st-del:focus { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
+.st-add.st-btn { height: 36px; padding: 0 14px; font-size: 13px; }
+@media (max-width: 767px) {
+	.st-row { flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0; }
+	.st-row > .form-control, .st-row > .st-w-type, .st-row-shop > input.form-control { flex: 1 1 100%; }
+	.st-del { margin-left: auto; }
+}
+.st-page .st-tabs[hidden] { display: none; }
+.st-body { padding: 0; }
+
+/* tabs: one segmented bar, scrolls sideways on small screens */
+.st-page .st-tabs { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; scrollbar-width: none; }
+.st-page .st-tabs::-webkit-scrollbar { display: none; }
+.st-page .st-tabs:before, .st-page .st-tabs:after { display: none; }
+.st-page .st-tabs > li { flex: none; float: none; margin: 0; }
+.st-page .st-tabs > li > a { margin: 0; padding: 8px 16px; border: 0; border-radius: 9px; color: #475569; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.st-page .st-tabs > li > a:focus { outline: 0; } .st-page .st-tabs > li > a:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.st-page .st-tabs > li > a:hover, .st-page .st-tabs > li > a:focus { border: 0; background: #f1f5f9; color: #0f172a; }
+.st-page .st-tabs > li.active > a, .st-page .st-tabs > li.active > a:hover, .st-page .st-tabs > li.active > a:focus { border: 0; background: #1e293b; color: #fff; }
+
+/* each section (fieldset) is a card; tabs without sections are one card */
+.st-form .tab-pane > fieldset,
+.st-form .tab-pane:not(:has(> fieldset)) { margin: 0 0 16px; padding: 4px 20px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.st-form .tab-pane > fieldset > legend { float: left; width: 100%; margin: 0; padding: 16px 0 10px; border: 0; color: #0f172a; font-size: 15px; font-weight: 700; }
+
+/* rows: label column on the left, a thin line between settings */
+.st-form .form-group { clear: both; margin: 0; padding: 14px 0; border-top: 1px solid #f1f5f9; }
+.st-form .tab-pane > .form-group:first-child, .st-form legend + .form-group { border-top: 0; }
+@media (min-width: 768px) {
+	.st-form .form-group > .col-sm-2 { width: 26%; max-width: 260px; }
+	.st-form .form-group > .col-sm-10 { width: calc(100% - min(26%, 260px)); }
+}
+.st-form .control-label { padding-top: 10px; color: #334155; font-size: 13.5px; font-weight: 600; text-align: left; }
+.st-form .control-label [data-toggle="tooltip"]:after { color: #94a3b8; }
+.st-form .form-group.required .control-label:before { color: #ef4444; }
+.st-form .form-control { height: 40px; border-color: #e2e8f0; border-radius: 10px; box-shadow: none; color: #0f172a; font-size: 14px; }
+.st-form textarea.form-control { height: auto; min-height: 90px; }
+.st-form select.form-control[multiple] { height: auto; }
+.st-form .form-control:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .18); }
+.st-form .input-group-addon, .st-form .input-group-btn > .btn { border-color: #e2e8f0; }
+.st-form .input-group .form-control:first-child, .st-form .input-group-addon:first-child { border-radius: 10px 0 0 10px; }
+.st-form .input-group .form-control:last-child, .st-form .input-group-addon:last-child, .st-form .input-group-btn:last-child > .btn { border-radius: 0 10px 10px 0; }
+.st-form .help-block { margin: 6px 0 0; color: #64748b; font-size: 12.5px; }
+.st-form .text-danger { margin-top: 6px; font-size: 12.5px; }
+.st-form .radio-inline, .st-form .checkbox-inline { padding-top: 9px; color: #334155; }
+.st-form .well { border-color: #e2e8f0; border-radius: 10px; background: #f8fafc; box-shadow: none; }
+.st-form .img-thumbnail { border-color: #e2e8f0; border-radius: 10px; }
+.st-page :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+@media (max-width: 767px) {
+	.st-top { padding: 12px 12px 14px; }
+	.st-title { font-size: 19px; }
+	.st-actions { width: 100%; }
+	.st-actions .st-btn { flex: 1; }
+	.st-page > .container-fluid { padding-right: 12px; padding-left: 12px; }
+	.st-form .tab-pane > fieldset, .st-form .tab-pane:not(:has(> fieldset)) { padding: 4px 14px; border-radius: 12px; }
+	.st-form .form-group { padding: 12px 0; }
+	.st-form .control-label { padding-top: 0; margin-bottom: 6px; }
+	.st-form .form-group > [class*="col-sm-"] { float: none; width: 100%; padding-right: 0; padding-left: 0; }
+	.st-form .form-group { margin-right: 0; margin-left: 0; }
+	.st-form .form-control { font-size: 16px; } /* stops iOS zoom on focus */
+}
+</style>
+{{ footer }} 

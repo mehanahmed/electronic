@@ -1,0 +1,75 @@
+{# Review form, loaded into the Add / Edit modal on the Reviews page (catalog/review/form). Saved by catalog/review/save. #}
+<form id="form-review-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  <div class="ct-f-2">
+    <div class="ct-f">
+      <label for="rvf-product" title="{{ help_product }}">{{ entry_product }} <span class="ct-req">*</span></label>
+      <input type="text" name="product" value="{{ product }}" placeholder="{{ entry_product }}" id="rvf-product" class="form-control" autocomplete="off" />
+      <input type="hidden" name="product_id" value="{{ product_id }}" />
+      <div class="ct-err" data-err="product"></div>
+    </div>
+    <div class="ct-f">
+      <label for="rvf-author">{{ entry_author }} <span class="ct-req">*</span></label>
+      <input type="text" name="author" value="{{ author }}" placeholder="{{ entry_author }}" id="rvf-author" class="form-control" />
+      <div class="ct-err" data-err="author"></div>
+    </div>
+  </div>
+  <div class="ct-f">
+    <label for="rvf-text">{{ entry_text }} <span class="ct-req">*</span></label>
+    <textarea name="text" rows="6" placeholder="{{ entry_text }}" id="rvf-text" class="form-control">{{ text }}</textarea>
+    <div class="ct-err" data-err="text"></div>
+  </div>
+  <div class="ct-f">
+    <span class="ct-label" id="rvf-rating">{{ entry_rating }} <span class="ct-req">*</span></span>
+    <div class="ct-rating" role="radiogroup" aria-labelledby="rvf-rating">
+      {% for i in 1..10 %}{% set v = i / 2 %}
+      <label><input type="radio" name="rating" value="{{ v }}"{% if rating == v %} checked="checked"{% endif %} /><span>{{ v }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="ct-err" data-err="rating"></div>
+  </div>
+  <div class="ct-f-2">
+    <div class="ct-f">
+      <label for="rvf-date-added">{{ entry_date_added }}</label>
+      <div class="input-group datetime">
+        <input type="text" name="date_added" value="{{ date_added }}" placeholder="{{ entry_date_added }}" data-date-format="YYYY-MM-DD HH:mm:ss" id="rvf-date-added" class="form-control" />
+        <span class="input-group-btn"><button type="button" class="btn btn-default" aria-label="{{ entry_date_added }}"><i class="fa fa-calendar"></i></button></span>
+      </div>
+    </div>
+    <div class="ct-f">
+      <label for="rvf-status">{{ entry_status }}</label>
+      <select name="status" id="rvf-status" class="form-control">
+        <option value="1"{% if status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+        <option value="0"{% if not status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+      </select>
+    </div>
+  </div>
+</form>
+<script type="text/javascript"><!--
+$('#form-review-edit .datetime').datetimepicker({
+	language: '{{ datepicker }}',
+	pickDate: true,
+	pickTime: true
+});
+
+$('#rvf-product').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				response($.map(json, function(item) {
+					return {
+						label: item['name'],
+						value: item['product_id']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		$('#rvf-product').val(item['label']);
+		$('#form-review-edit input[name=\'product_id\']').val(item['value']);
+	}
+});
+//--></script>

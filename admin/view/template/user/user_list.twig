@@ -1,0 +1,550 @@
+{{ header }}{{ column_left }}
+{# Users: card list in the same look as Attributes / Options (view/stylesheet/bx-list.css). Add and edit open the user dialog below. #}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+
+    <section class="ct-card">
+      <div class="ct-toolbar">
+        <div class="us-head">
+          <h1 class="us-title">{{ heading_title }}</h1>
+          <p class="us-sub">People who can sign in to this admin panel.</p>
+        </div>
+        <div class="ct-actions">
+          <label class="ct-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="us-filter" placeholder="Search users" aria-label="Search users on this page" autocomplete="off" />
+          </label>
+          <button type="button" class="ct-btn ct-btn-danger" id="us-delete" hidden>{{ button_delete }} <span id="us-sel"></span></button>
+          <a href="{{ add }}" class="ct-btn ct-btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3Z"/></svg> {{ button_add }}</a>
+        </div>
+      </div>
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-user">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th class="ct-col-check"><input type="checkbox" class="ct-check" id="us-all" aria-label="Select all on this page" /></th>
+                <th>Name</th>
+                <th class="us-col-username"><a href="{{ sort_username }}" class="ct-sort{% if sort == 'username' %} is-{{ order|lower }}{% endif %}">{{ column_username }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th class="us-col-email">Email</th>
+                <th class="us-col-group">Role</th>
+                <th class="us-col-status"><a href="{{ sort_status }}" class="ct-sort{% if sort == 'status' %} is-{{ order|lower }}{% endif %}">{{ column_status }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th class="us-col-date"><a href="{{ sort_date_added }}" class="ct-sort{% if sort == 'date_added' %} is-{{ order|lower }}{% endif %}">{{ column_date_added }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th class="ct-col-action">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in users %}
+              {% set label = user.name ?: user.username %}
+              <tr class="ct-row" data-name="{{ (user.name ~ ' ' ~ user.username ~ ' ' ~ user.email ~ ' ' ~ user.group)|lower|e }}">
+                <td class="ct-col-check"><input type="checkbox" class="ct-check" name="selected[]" value="{{ user.user_id }}" aria-label="Select {{ label|e }}"{% if user.user_id in selected %} checked="checked"{% endif %} /></td>
+                <td>
+                  <a href="{{ user.edit }}" class="us-user">
+                    <span class="us-avatar" aria-hidden="true">{% if user.thumb %}<img src="{{ user.thumb }}" alt="" />{% else %}{{ label|slice(0, 1)|upper|e }}{% endif %}</span>
+                    <span class="us-who">
+                      <span class="us-name">{{ label|e }}{% if user.is_self %} <span class="us-you">You</span>{% endif %}</span>
+                    </span>
+                  </a>
+                </td>
+                <td class="us-col-username">{{ user.username|e }}</td>
+                <td class="us-col-email">{% if user.email %}<a href="mailto:{{ user.email|e }}" class="us-email">{{ user.email|e }}</a>{% endif %}</td>
+                <td class="us-col-group">{% if user.group %}<span class="us-group">{{ user.group|e }}</span>{% endif %}</td>
+                <td class="us-col-status"><span class="us-status{% if user.enabled %} is-on{% endif %}">{{ user.status }}</span></td>
+                <td class="us-col-date">{{ user.date_added }}</td>
+                <td class="ct-col-action">
+                  <button type="button" class="ct-icon us-more" data-user-id="{{ user.user_id }}" data-name="{{ label|e }}" data-self="{{ user.is_self ? 1 : 0 }}" data-enabled="{{ user.enabled ? 1 : 0 }}" aria-haspopup="menu" aria-expanded="false" aria-controls="us-menu"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg><span class="sr-only">Actions for {{ label|e }}</span></button>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="8" class="ct-empty">{{ text_no_results }}</td></tr>
+              {% endfor %}
+              <tr class="ct-nomatch" hidden><td colspan="8">Nobody on this page matches that search.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </form>
+
+      <footer class="ct-foot">
+        <span class="ct-results">{{ results }}</span>
+        {{ pagination }}
+      </footer>
+    </section>
+  </div>
+</div>
+<div class="us-menu" id="us-menu" role="menu" aria-label="User actions" hidden>
+  <button type="button" role="menuitem" data-act="name"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Change name</button>
+  <button type="button" role="menuitem" data-act="avatar"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Change avatar</button>
+  <button type="button" role="menuitem" data-act="password"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Change password</button>
+  <button type="button" role="menuitem" data-act="role"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/></svg>Change role</button>
+  <div class="us-menu-sep" role="separator" data-danger></div>
+  <button type="button" role="menuitem" data-act="ban" data-danger><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Ban</span></button>
+  <button type="button" role="menuitem" data-act="delete" class="is-danger" data-danger><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>Delete</button>
+</div>
+{# one small dialog per ⋮ menu item; each saves through user/user/save with the user's other details unchanged #}
+<div class="bx-pf ua-dlg" id="ua-name" data-act="name" role="dialog" aria-modal="true" aria-labelledby="ua-name-title" aria-describedby="ua-name-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="ua-name-title">Change name</h2>
+        <p id="ua-name-desc">For <span data-ua-who></span></p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="ua-firstname">{{ entry_firstname }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="firstname" id="ua-firstname" maxlength="32" autocomplete="off" required /><div class="bx-pf-err" data-err="firstname"></div></div>
+        <div class="bx-pf-field"><label for="ua-lastname">{{ entry_lastname }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="lastname" id="ua-lastname" maxlength="32" autocomplete="off" required /><div class="bx-pf-err" data-err="lastname"></div></div>
+      </div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" data-ua-submit><span class="bx-pf-spin" hidden></span><span data-ua-label>Save name</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf ua-dlg" id="ua-avatar" data-act="avatar" role="dialog" aria-modal="true" aria-labelledby="ua-avatar-title" aria-describedby="ua-avatar-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="ua-avatar-title">Change avatar</h2>
+        <p id="ua-avatar-desc">For <span data-ua-who></span></p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="ua-avatar">
+        <span class="bx-pf-avatar ua-avatar-pic" id="ua-thumb"><img src="" alt="" data-placeholder="" /></span>
+        <input type="hidden" name="image" id="ua-image" />
+        <div class="bx-pf-avatar-actions">
+          <button type="button" class="bx-pf-btn bx-pf-btn-ghost bx-pf-btn-sm" data-photo-target="ua-image" data-photo-thumb="ua-thumb">Upload photo</button>
+          <button type="button" class="bx-pf-btn bx-pf-btn-text bx-pf-btn-sm" data-photo-clear data-photo-target="ua-image" data-photo-thumb="ua-thumb">Remove</button>
+        </div>
+        <p class="ua-note">A square picture works best. It shows in the user list and the account menu.</p>
+      </div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" data-ua-submit><span class="bx-pf-spin" hidden></span><span data-ua-label>Save avatar</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf ua-dlg" id="ua-password" data-act="password" role="dialog" aria-modal="true" aria-labelledby="ua-password-title" aria-describedby="ua-password-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="ua-password-title">Change password</h2>
+        <p id="ua-password-desc">Set a new password for <span data-ua-who></span></p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-field ua-field"><label for="ua-password">New password <span class="req" aria-hidden="true">*</span></label><div class="bx-pf-wrap"><input class="bx-pf-input" type="password" name="password" id="ua-password" autocomplete="new-password" required /><button type="button" class="bx-pf-eye" data-target="ua-password" aria-label="Show password" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="bx-pf-err" data-err="password"></div></div>
+      <div class="bx-pf-field ua-field"><label for="ua-confirm">{{ entry_confirm }} <span class="req" aria-hidden="true">*</span></label><div class="bx-pf-wrap"><input class="bx-pf-input" type="password" name="confirm" id="ua-confirm" autocomplete="new-password" required /><button type="button" class="bx-pf-eye" data-target="ua-confirm" aria-label="Show password" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="bx-pf-err" data-err="confirm"></div></div>
+      <p class="ua-note">4 to 40 characters. The user signs in with it next time.</p>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" data-ua-submit><span class="bx-pf-spin" hidden></span><span data-ua-label>Update password</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf ua-dlg" id="ua-role" data-act="role" role="dialog" aria-modal="true" aria-labelledby="ua-role-title" aria-describedby="ua-role-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="ua-role-title">Change role</h2>
+        <p id="ua-role-desc">What <span data-ua-who></span> can see and change in the admin</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-field ua-field"><label for="ua-group">{{ entry_user_group }}</label><select class="bx-pf-input" name="user_group_id" id="ua-group"></select><div class="bx-pf-err" data-err="user_group_id"></div></div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" data-ua-submit><span class="bx-pf-spin" hidden></span><span data-ua-label>Save role</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf ua-dlg" id="ua-ban" data-act="ban" role="dialog" aria-modal="true" aria-labelledby="ua-ban-title" aria-describedby="ua-ban-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="ua-ban-title">Ban user</h2>
+        <p id="ua-ban-desc"><span data-ua-who></span></p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <p class="ua-msg" data-ua-ban-msg></p>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-danger" data-ua-submit><span class="bx-pf-spin" hidden></span><span data-ua-label>Ban user</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf ua-dlg" id="ua-delete" data-act="delete" role="dialog" aria-modal="true" aria-labelledby="ua-delete-title" aria-describedby="ua-delete-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="ua-delete-title">Delete user</h2>
+        <p id="ua-delete-desc"><span data-ua-who></span></p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <p class="ua-msg"><strong data-ua-name></strong> will be removed for good, with their sign-in. This cannot be undone.</p>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-danger" data-ua-submit><span class="bx-pf-spin" hidden></span><span data-ua-label>Delete user</span></button>
+    </div>
+  </form>
+</div>
+<style>
+.us-head { min-width: 0; }
+.us-title { margin: 0; color: #0f172a; font-size: 18px; font-weight: 700; }
+.us-sub { margin: 2px 0 0; color: #64748b; font-size: 13px; }
+.us-user { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+.us-user:hover, .us-user:focus { color: inherit; text-decoration: none; }
+.us-user:hover .us-name { color: #0369a1; }
+.us-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: #e0f2fe; color: #0369a1; font-size: 15px; font-weight: 700; }
+.us-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.us-who { display: flex; flex-direction: column; min-width: 0; }
+.us-name { overflow: hidden; color: #1e293b; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.us-you { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.us-col-username { width: 150px; color: #334155; }
+.us-col-email { width: 240px; }
+.us-email { color: #475569; overflow-wrap: anywhere; }
+.us-email:hover, .us-email:focus { color: #0369a1; }
+.us-col-group { width: 160px; }
+.us-col-status { width: 130px; }
+.us-col-date { width: 140px; color: #64748b !important; white-space: nowrap; }
+.us-group { display: inline-flex; padding: 2px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12.5px; font-weight: 600; }
+.us-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: 12.5px; font-weight: 600; }
+.us-status:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.us-status.is-on { background: #dcfce7; color: #15803d; }
+@media (min-width: 768px) {
+	.ct-page .ct-actions { flex-wrap: nowrap; align-items: center; }
+	.ct-page .ct-actions .ct-search { flex: 0 1 260px; min-width: 180px; }
+}
+.us-more[aria-expanded="true"] { border-color: #cbd5e1; background: #f1f5f9; color: #0f172a; }
+.us-menu { position: fixed; z-index: 1050; min-width: 200px; padding: 6px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .16); }
+.us-menu[hidden] { display: none; }
+.us-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: #334155; font-size: 13.5px; text-align: left; cursor: pointer; }
+.us-menu button svg { flex: none; color: #64748b; }
+.us-menu button:hover, .us-menu button:focus { background: #f1f5f9; color: #0f172a; outline: 0; }
+.us-menu button:focus-visible { box-shadow: inset 0 0 0 2px #38bdf8; }
+.us-menu button.is-danger, .us-menu button.is-danger svg { color: #dc2626; }
+.us-menu button.is-danger:hover, .us-menu button.is-danger:focus { background: #fef2f2; }
+.us-menu-sep { height: 1px; margin: 6px 4px; background: #e2e8f0; }
+.us-menu [hidden] { display: none; }
+.ua-dlg .bx-pf-panel { max-width: 440px; }
+.ua-dlg .bx-pf-head p span { color: #0f172a; font-weight: 600; }
+.ua-field + .ua-field { margin-top: 14px; }
+.ua-note { margin: 12px 0 8px; color: #64748b; font-size: 12.5px; }
+.ua-msg { margin: 0 0 12px; color: #334155; font-size: 14px; line-height: 1.55; }
+.ua-avatar { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 4px; text-align: center; }
+.ua-avatar .bx-pf-avatar.ua-avatar-pic { width: 112px; height: 112px; }
+.ua-avatar .ua-note { margin: 0; }
+.bx-pf-btn-danger { border-color: #dc2626; background: #dc2626; color: #fff; }
+.bx-pf-btn-danger:hover { border-color: #b91c1c; background: #b91c1c; }
+@media (max-width: 767px) {
+	.us-col-username, .us-col-email, .us-col-group, .us-col-date { display: none; }
+	.us-col-status { width: auto; }
+}
+</style>
+<script>
+// list: select, bulk delete, delete one, search this page (same delete route as before: user/user/delete)
+$(function() {
+	var $form = $('#form-user'), $boxes = $form.find('input[name="selected[]"]'), $all = $('#us-all'), $del = $('#us-delete'), $rows = $form.find('.ct-row');
+
+	function sync() {
+		var n = $boxes.filter(':checked').length, $shown = $boxes.filter(function() { return !$(this).closest('.ct-row').prop('hidden'); }), on = $shown.filter(':checked').length;
+		$boxes.each(function() { $(this).closest('.ct-row').toggleClass('is-selected', this.checked); });
+		$del.prop('hidden', !n);
+		$('#us-sel').text(n ? '(' + n + ')' : '');
+		$all.prop('checked', $shown.length > 0 && on === $shown.length).prop('indeterminate', on > 0 && on < $shown.length);
+	}
+	$boxes.on('change', sync);
+	$all.on('change', function() { var c = this.checked; $boxes.each(function() { if (!$(this).closest('.ct-row').prop('hidden')) this.checked = c; }); sync(); });
+
+	$del.on('click', function() { if (confirm('{{ text_confirm }}')) $form.submit(); });
+
+	// ⋮ menu: one shared menu, placed under the clicked button (fixed, so the table's scroll box can't clip it)
+	var menu = document.getElementById('us-menu'), btn = null;
+	document.body.appendChild(menu);
+	var items = function() { return [].slice.call(menu.querySelectorAll('button:not([hidden])')); };
+
+	function closeMenu(refocus) {
+		if (menu.hidden) return;
+		menu.hidden = true;
+		btn.setAttribute('aria-expanded', 'false');
+		if (refocus) btn.focus();
+	}
+	function openMenu(b) {
+		btn = b;
+		var self = b.getAttribute('data-self') === '1', enabled = b.getAttribute('data-enabled') === '1';
+		// no ban or delete on your own account, so you can't lock yourself out
+		menu.querySelectorAll('[data-danger]').forEach(function(el) { el.hidden = self; });
+		menu.querySelector('[data-act="ban"] span').textContent = enabled ? 'Ban' : 'Unban';
+		menu.hidden = false;
+		var r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+		menu.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+		menu.style.top = (r.bottom + 6 + h > window.innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+		b.setAttribute('aria-expanded', 'true');
+		items()[0].focus();
+	}
+
+	$form.on('click', '.us-more', function(e) {
+		e.stopPropagation();
+		if (!menu.hidden && btn === this) { closeMenu(true); return; }
+		closeMenu(false);
+		openMenu(this);
+	});
+	document.addEventListener('click', function(e) { if (!menu.contains(e.target)) closeMenu(false); });
+	window.addEventListener('scroll', function() { closeMenu(false); }, true);
+	window.addEventListener('resize', function() { closeMenu(false); });
+	menu.addEventListener('keydown', function(e) {
+		var list = items(), i = list.indexOf(document.activeElement);
+		if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMenu(true); }
+		else if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+		else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+		else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+		else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+	});
+
+	menu.addEventListener('click', function(e) {
+		var item = e.target.closest('[data-act]');
+		if (!item) return;
+		var act = item.getAttribute('data-act'), b = btn, id = b.getAttribute('data-user-id'), name = b.getAttribute('data-name');
+		closeMenu(false);
+
+		bxUserAction(act, id, name, b);
+	});
+
+	$('#us-filter').on('input', function() {
+		var q = $.trim(this.value).toLowerCase(), hit = 0;
+		$rows.each(function() { var show = !q || this.getAttribute('data-name').indexOf(q) !== -1; this.hidden = !show; hit += show; });
+		$form.find('.ct-nomatch').prop('hidden', !$rows.length || hit > 0);
+		sync();
+	});
+
+	$('.ct-card [data-toggle="tooltip"]').tooltip({ container: 'body' });
+	sync();
+});
+</script>
+<div class="bx-pf" id="bx-ud" role="dialog" aria-modal="true" aria-labelledby="bx-ud-title" aria-describedby="bx-ud-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="bx-ud-title">{{ text_edit }}</h2>
+        <p id="bx-ud-desc">Account details, access group and password.</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+
+      <div class="bx-pf-avatar-row">
+        <span class="bx-pf-avatar" id="bx-ud-thumb"><img src="" alt="" data-placeholder="" /></span>
+        <input type="hidden" name="image" id="bx-ud-image" />
+        <div class="bx-pf-avatar-meta">
+          <strong id="bx-ud-name"></strong>
+          <span id="bx-ud-sub"></span>
+          <div class="bx-pf-avatar-actions">
+            <button type="button" class="bx-pf-btn bx-pf-btn-ghost bx-pf-btn-sm" data-photo-target="bx-ud-image" data-photo-thumb="bx-ud-thumb">Change photo</button>
+            <button type="button" class="bx-pf-btn bx-pf-btn-text bx-pf-btn-sm" data-photo-clear data-photo-target="bx-ud-image" data-photo-thumb="bx-ud-thumb">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="bx-ud-firstname">{{ entry_firstname }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="firstname" id="bx-ud-firstname" autocomplete="off" required /><div class="bx-pf-err" data-err="firstname"></div></div>
+        <div class="bx-pf-field"><label for="bx-ud-lastname">{{ entry_lastname }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="lastname" id="bx-ud-lastname" autocomplete="off" required /><div class="bx-pf-err" data-err="lastname"></div></div>
+        <div class="bx-pf-field"><label for="bx-ud-username">{{ entry_username }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="username" id="bx-ud-username" autocomplete="off" required /><div class="bx-pf-err" data-err="username"></div></div>
+        <div class="bx-pf-field"><label for="bx-ud-email">{{ entry_email }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="email" name="email" id="bx-ud-email" autocomplete="off" required /><div class="bx-pf-err" data-err="email"></div></div>
+        <div class="bx-pf-field"><label for="bx-ud-group">{{ entry_user_group }}</label><select class="bx-pf-input" name="user_group_id" id="bx-ud-group"></select></div>
+        <div class="bx-pf-field"><span class="bx-pf-label" id="bx-ud-status-label">{{ entry_status }}</span>
+          <label class="bx-pf-switch"><input type="hidden" name="status" value="0" /><input type="checkbox" name="status" value="1" role="switch" aria-labelledby="bx-ud-status-label" /><span>Active — can sign in</span></label>
+        </div>
+      </div>
+
+      <div class="bx-pf-section">
+        <h3>{{ entry_password }}</h3>
+        <p id="bx-ud-pw-hint"></p>
+      </div>
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="bx-ud-password">New password <span class="req" aria-hidden="true" data-new-only>*</span></label><div class="bx-pf-wrap"><input class="bx-pf-input" type="password" name="password" id="bx-ud-password" autocomplete="new-password" /><button type="button" class="bx-pf-eye" data-target="bx-ud-password" aria-label="Show password" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="bx-pf-err" data-err="password"></div></div>
+        <div class="bx-pf-field"><label for="bx-ud-confirm">{{ entry_confirm }} <span class="req" aria-hidden="true" data-new-only>*</span></label><div class="bx-pf-wrap"><input class="bx-pf-input" type="password" name="confirm" id="bx-ud-confirm" autocomplete="new-password" /><button type="button" class="bx-pf-eye" data-target="bx-ud-confirm" aria-label="Show password" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="bx-pf-err" data-err="confirm"></div></div>
+      </div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" id="bx-ud-save"><span class="bx-pf-spin" hidden></span><span>Save user</span></button>
+    </div>
+  </form>
+</div>
+<script>
+// user dialog: the list's add and edit buttons open it (user/user/add and /edit only redirect here); bxDialog() is in common.js
+(function() {
+	var d = bxDialog(document.getElementById('bx-ud')), form = d.form, userId = 0;
+	var save = document.getElementById('bx-ud-save'), spin = save.querySelector('.bx-pf-spin');
+	var token = '&user_token=' + getURLVar('user_token');
+
+	function open(id) {
+		d.clearErrors();
+		$.getJSON('index.php?route=user/user/info' + token + (id ? '&user_id=' + id : ''), function(u) {
+			userId = u.user_id;
+			var isNew = !userId;
+			['firstname', 'lastname', 'username', 'email', 'image'].forEach(function(k) { form.elements[k].value = u[k]; });
+			form.elements.password.value = ''; form.elements.confirm.value = '';
+			form.querySelector('[type=checkbox][name=status]').checked = !!u.status;
+			var group = form.elements.user_group_id;
+			group.innerHTML = '';
+			u.user_groups.forEach(function(g) { group.add(new Option(g.name, g.user_group_id, false, g.user_group_id === u.user_group_id)); });
+			var img = document.querySelector('#bx-ud-thumb img');
+			img.src = u.thumb; img.setAttribute('data-placeholder', u.placeholder);
+			document.getElementById('bx-ud-title').textContent = isNew ? '{{ text_add }}' : '{{ text_edit }}';
+			document.getElementById('bx-ud-name').textContent = isNew ? 'New user' : u.firstname + ' ' + u.lastname;
+			document.getElementById('bx-ud-sub').textContent = isNew ? 'Fill in the details below' : '@' + u.username;
+			document.getElementById('bx-ud-pw-hint').textContent = isNew ? 'Set a password for this user.' : 'Leave both fields empty to keep the current password.';
+			form.querySelectorAll('[data-new-only]').forEach(function(el) { el.hidden = !isNew; });
+			d.open();
+		}).fail(function() { bxToast('Could not load this user. Please reload the page.', true); });
+	}
+
+	// add (+) and edit (pencil) buttons
+	$(document).on('click', 'a[href*="route=user/user/add"], a[href*="route=user/user/edit"]', function(e) {
+		e.preventDefault();
+		$(this).tooltip('hide');
+		var m = this.href.match(/[?&]user_id=(\d+)/);
+		open(m ? m[1] : 0);
+	});
+	// old links and bookmarks are redirected here with &dialog=add or &dialog=edit&user_id=N
+	if (getURLVar('dialog')) {
+		var id = getURLVar('dialog') === 'edit' ? getURLVar('user_id') : 0;
+		history.replaceState(null, '', location.href.replace(/&dialog=\w+/, '').replace(/&user_id=\d+/, ''));
+		open(id);
+	}
+
+	// ⋮ menu actions, one dialog each (#ua-name, #ua-avatar, #ua-password, #ua-role, #ua-ban, #ua-delete)
+	var dialogs = {}, current = null;
+	document.querySelectorAll('.ua-dlg').forEach(function(el) { dialogs[el.getAttribute('data-act')] = bxDialog(el); });
+
+	window.bxUserAction = function(act, id, name, row) {
+		var ad = dialogs[act], f = ad.form;
+		ad.clearErrors();
+		f.querySelectorAll('[data-ua-who]').forEach(function(el) { el.textContent = name; });
+
+		if (act === 'delete') {
+			f.querySelector('[data-ua-name]').textContent = name;
+			current = { act: act, row: row };
+			ad.open();
+			f.querySelector('.bx-pf-foot [data-pf-close]').focus(); // no field to type in: start on Cancel
+			return;
+		}
+
+		$.getJSON('index.php?route=user/user/info' + token + '&user_id=' + id, function(u) {
+			current = { act: act, user: u };
+			if (act === 'name') { f.elements.firstname.value = u.firstname; f.elements.lastname.value = u.lastname; }
+			if (act === 'avatar') {
+				f.elements.image.value = u.image;
+				var img = f.querySelector('#ua-thumb img');
+				img.src = u.thumb; img.setAttribute('data-placeholder', u.placeholder);
+			}
+			if (act === 'password') { f.elements.password.value = ''; f.elements.confirm.value = ''; }
+			if (act === 'role') {
+				var group = f.elements.user_group_id;
+				group.innerHTML = '';
+				u.user_groups.forEach(function(g) { group.add(new Option(g.name, g.user_group_id, false, g.user_group_id === u.user_group_id)); });
+			}
+			if (act === 'ban') {
+				var ban = !!u.status;
+				f.closest('.ua-dlg').querySelector('h2').textContent = ban ? 'Ban user' : 'Unban user';
+				f.querySelector('[data-ua-label]').textContent = ban ? 'Ban user' : 'Unban user';
+				f.querySelector('[data-ua-submit]').className = 'bx-pf-btn ' + (ban ? 'bx-pf-btn-danger' : 'bx-pf-btn-primary');
+				f.querySelector('[data-ua-ban-msg]').textContent = ban
+					? name + ' will not be able to sign in to the admin until you unban them. Nothing else is changed.'
+					: name + ' will be able to sign in to the admin again.';
+			}
+			ad.open();
+			if (act === 'ban') f.querySelector('.bx-pf-foot [data-pf-close]').focus();
+			if (act === 'avatar') f.querySelector('[data-photo-target]').focus();
+		}).fail(function() { bxToast('Could not load this user. Please reload the page.', true); });
+	};
+
+	Object.keys(dialogs).forEach(function(act) {
+		var ad = dialogs[act], f = ad.form, btn = f.querySelector('[data-ua-submit]'), spin = btn.querySelector('.bx-pf-spin');
+
+		f.addEventListener('submit', function(e) {
+			e.preventDefault();
+			ad.clearErrors();
+
+			// delete: the list form posts the one ticked row to user/user/delete, as before
+			if (act === 'delete') {
+				var $row = $(current.row).closest('.ct-row'), $all = $('#form-user input[name="selected[]"]');
+				$all.prop('checked', false);
+				$row.find('input[name="selected[]"]').prop('checked', true);
+				btn.disabled = true; spin.hidden = false;
+				$('#form-user').submit();
+				return;
+			}
+
+			var u = current.user;
+			// save needs every field: start from the user's current details, change only this dialog's part
+			var data = { username: u.username, firstname: u.firstname, lastname: u.lastname, email: u.email, user_group_id: u.user_group_id, image: u.image, status: u.status, password: '', confirm: '' };
+			if (act === 'name') { data.firstname = f.elements.firstname.value; data.lastname = f.elements.lastname.value; }
+			if (act === 'avatar') data.image = f.elements.image.value;
+			if (act === 'role') data.user_group_id = f.elements.user_group_id.value;
+			if (act === 'ban') data.status = u.status ? 0 : 1;
+			if (act === 'password') {
+				data.password = f.elements.password.value; data.confirm = f.elements.confirm.value;
+				// an empty password means "keep the old one" to the save route, so stop it here
+				if (!data.password) { ad.showErrors({ password: 'Enter a new password.' }); return; }
+			}
+
+			btn.disabled = true; spin.hidden = false;
+			$.post('index.php?route=user/user/save' + token + '&user_id=' + u.user_id, data, null, 'json').done(function(json) {
+				if (json.success) { location.reload(); return; }
+				// errors on fields this dialog doesn't have (username, email) are shown in its alert box
+				var err = json.error || {}, extra = [];
+				Object.keys(err).forEach(function(k) { if (k !== 'warning' && !f.elements[k]) extra.push(err[k]); });
+				if (extra.length) err.warning = (err.warning ? err.warning + ' ' : '') + extra.join(' ') + ' Fix it with Edit (click the name).';
+				ad.showErrors(err);
+			}).fail(ad.fail).always(function() { btn.disabled = false; spin.hidden = true; });
+		});
+	});
+
+	form.addEventListener('submit', function(e) {
+		e.preventDefault();
+		d.clearErrors();
+		save.disabled = true; spin.hidden = false;
+		$.post('index.php?route=user/user/save' + token + (userId ? '&user_id=' + userId : ''), $(form).serialize(), null, 'json').done(function(json) {
+			if (!json.success) { d.showErrors(json.error || {}); return; }
+			location.reload(); // the list shows the success message and the updated row
+		}).fail(d.fail).always(function() { save.disabled = false; spin.hidden = true; });
+	});
+})();
+</script>
+{{ footer }}

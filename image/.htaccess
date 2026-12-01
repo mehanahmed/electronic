@@ -1,0 +1,4 @@
+# Uploaded pictures only: never run a script from this folder, whatever its name (x.php.gif included).
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)(\.|$)">
+ Require all denied
+</FilesMatch>

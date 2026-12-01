@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html dir="{{ direction }}" lang="{{ lang }}">
+<head>
+<meta charset="UTF-8" />
+<title>{{ title }}</title>
+<base href="{{ base }}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* A4 dispatch note, same look as the invoice (view/template/sale/order_invoice.twig) */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: #e9e9ec; font-family: 'Open Sans', Arial, sans-serif; color: #3a3a3a; font-size: 12px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.dn { width: 210mm; min-height: 297mm; margin: 24px auto; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .12); display: flex; flex-direction: column; }
+.dn-body { padding: 56px 64px 0; flex: 1 0 auto; }
+.dn-label { font-size: 10.5px; font-weight: 700; color: #262626; text-transform: uppercase; letter-spacing: .2px; }
+
+/* brand + title */
+.dn-top { display: flex; align-items: center; justify-content: space-between; }
+.dn-brand { display: flex; align-items: center; height: 58px; }
+.dn-mark { width: 58px; height: 58px; border-radius: 50%; background: #111; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.dn-mark.has-logo { background: none; border-radius: 0; width: auto; max-width: 150px; }
+.dn-mark img { max-width: 100%; max-height: 58px; display: block; }
+.dn-brand-text { margin-left: 15px; }
+.dn-company { font-size: 22px; font-weight: 800; color: #262626; letter-spacing: .2px; line-height: 1; text-transform: uppercase; }
+.dn-slogan { font-size: 8.5px; font-weight: 600; letter-spacing: 2px; color: #333; text-transform: uppercase; margin-top: 3px; }
+.dn-title { text-align: right; }
+.dn-title h1 { margin: 0; font-size: 30px; font-weight: 400; letter-spacing: 1.5px; color: #262626; line-height: 1; }
+.dn-title .no { font-size: 15px; color: #555; margin-top: 4px; }
+
+/* ship to + order details */
+.dn-cards { display: flex; gap: 18px; margin-top: 44px; }
+.dn-card { flex: 1; border: 1px solid #e0e0e6; border-radius: 6px; padding: 16px 18px; }
+.dn-card .dn-label { display: block; margin-bottom: 10px; }
+.dn-ship .name { font-size: 15px; font-weight: 700; color: #262626; margin-bottom: 4px; }
+.dn-ship .addr { color: #444; line-height: 17px; }
+.dn-ship .phone { margin-top: 10px; font-size: 16px; font-weight: 700; color: #262626; letter-spacing: .3px; }
+.dn-ship .email { color: #555; margin-top: 2px; }
+.dn-meta { width: 100%; border-collapse: collapse; }
+.dn-meta td { padding: 3px 0; vertical-align: top; color: #444; }
+.dn-meta td:first-child { width: 112px; font-size: 10.5px; font-weight: 700; color: #777; text-transform: uppercase; letter-spacing: .2px; }
+
+/* amount to collect */
+.dn-collect { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 14px 18px; border-radius: 6px; background: #f3f3f6; border-left: 4px solid #262626; }
+.dn-collect.is-cod { background: #fff4e5; border-left-color: #f7941d; }
+.dn-collect .how { color: #555; margin-top: 2px; }
+.dn-collect .amount { font-size: 26px; font-weight: 700; color: #262626; letter-spacing: .3px; white-space: nowrap; }
+.dn-collect.is-cod .amount { color: #e8452c; }
+
+/* items */
+.dn-items { width: 100%; border-collapse: collapse; margin-top: 26px; border-top: 1.5px solid #3a3a3a; border-bottom: 1.5px solid #3a3a3a; }
+.dn-items th { background: #f3f3f6; height: 40px; font-size: 10.5px; font-weight: 700; color: #262626; text-transform: uppercase; text-align: left; padding: 0 12px; letter-spacing: .2px; }
+.dn-items td { font-size: 12px; color: #444; padding: 10px 12px; border-top: 1px solid #e6e6ea; vertical-align: middle; line-height: 16px; }
+.dn-items tbody tr:first-child td { border-top: 0; }
+.dn-items .c-no { width: 6%; }
+.dn-items .c-item b { color: #262626; font-weight: 600; }
+.dn-items .c-ref { width: 22%; }
+.dn-items .c-weight { width: 11%; text-align: right; white-space: nowrap; }
+.dn-items .c-qty { width: 8%; text-align: center; }
+.dn-items td.c-qty { font-size: 15px; font-weight: 700; color: #262626; }
+.dn-items .c-check { width: 8%; text-align: center; }
+.dn-items .sub { display: block; color: #666; font-size: 11px; }
+.dn-box { display: inline-block; width: 16px; height: 16px; border: 1.5px solid #3a3a3a; border-radius: 3px; vertical-align: middle; }
+.dn-count { margin-top: 8px; text-align: right; color: #555; }
+
+/* note */
+.dn-note { margin-top: 22px; padding: 12px 16px; border: 1px dashed #c9c9d1; border-radius: 6px; color: #444; }
+.dn-note .dn-label { display: block; margin-bottom: 4px; }
+
+/* signatures */
+.dn-sign { display: flex; justify-content: space-between; margin-top: 56px; }
+.dn-sign > div { width: 190px; text-align: center; border-top: 1px solid #3a3a3a; padding-top: 6px; }
+.dn-bar { background: #efeff2; height: 34px; margin-top: 40px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: #555; padding: 0 64px; text-align: center; flex: none; }
+
+@media print {
+  body { background: #fff; }
+  .dn { margin: 0; box-shadow: none; min-height: 296mm; page-break-after: always; break-after: page; }
+  .dn:last-child { page-break-after: auto; break-after: auto; }
+  .dn-items tr { page-break-inside: avoid; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+{% for order in orders %}
+{% set ship = order.shipping_address|split('<br />') %}
+{% set cod = 'cash' in order.payment_method|lower or 'cod' == order.payment_method|lower %}
+{% set qty = 0 %}{% for product in order.product %}{% set qty = qty + product.quantity %}{% endfor %}
+<div class="dn">
+  <div class="dn-body">
+    <div class="dn-top">
+      <div class="dn-brand">
+        {% if order.store_logo %}
+        <div class="dn-mark has-logo"><img src="{{ order.store_logo }}" alt="{{ order.store_name }}" /></div>
+        {% else %}
+        <div class="dn-mark"></div>
+        {% endif %}
+        <div class="dn-brand-text">
+          <div class="dn-company">{{ order.store_name }}</div>
+          <div class="dn-slogan">{{ order.store_url|replace({'https://': '', 'http://': ''}) }}</div>
+        </div>
+      </div>
+      <div class="dn-title">
+        <h1>DISPATCH NOTE</h1>
+        <div class="no">Order #{{ order.order_id }}</div>
+      </div>
+    </div>
+
+    <div class="dn-cards">
+      <div class="dn-card dn-ship">
+        <span class="dn-label">{{ text_shipping_address }}</span>
+        <div class="name">{{ ship|first }}</div>
+        <div class="addr">{{ ship|slice(1)|join(', ') }}</div>
+        {% if order.telephone %}<div class="phone">{{ order.telephone }}</div>{% endif %}
+        {% if order.email %}<div class="email">{{ order.email }}</div>{% endif %}
+      </div>
+      <div class="dn-card">
+        <span class="dn-label">{{ text_order_detail }}</span>
+        <table class="dn-meta">
+          <tr><td>{{ text_order_id|replace({':': ''}) }}</td><td>#{{ order.order_id }}</td></tr>
+          {% if order.invoice_no %}<tr><td>{{ text_invoice_no|replace({':': ''}) }}</td><td>{{ order.invoice_no }}</td></tr>{% endif %}
+          <tr><td>{{ text_date_added|replace({':': ''}) }}</td><td>{{ order.date_added }}</td></tr>
+          {% if order.shipping_method %}<tr><td>{{ text_shipping_method|replace({':': ''}) }}</td><td>{{ order.shipping_method }}</td></tr>{% endif %}
+          {% if order.payment_method %}<tr><td>Payment</td><td>{{ order.payment_method }}</td></tr>{% endif %}
+        </table>
+      </div>
+    </div>
+
+    <div class="dn-collect{% if cod %} is-cod{% endif %}">
+      <div>
+        <div class="dn-label">{{ cod ? 'Collect on delivery' : 'Order total' }}</div>
+        <div class="how">{{ cod ? 'Collect this amount from the customer' : 'Paid by ' ~ order.payment_method }}</div>
+      </div>
+      <div class="amount">{{ order.total }}</div>
+    </div>
+
+    <table class="dn-items">
+      <thead>
+        <tr>
+          <th class="c-no">No</th>
+          <th class="c-item">{{ column_product }}</th>
+          <th class="c-ref">{{ column_reference }} / {{ column_location }}</th>
+          <th class="c-weight">{{ column_weight }}</th>
+          <th class="c-qty">{{ column_quantity }}</th>
+          <th class="c-check">Packed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in order.product %}
+        <tr>
+          <td class="c-no">{{ loop.index }}.</td>
+          <td class="c-item"><b>{{ product.name }}</b>
+            {% if product.model and product.model != product.name %}<span class="sub">{{ product.model }}</span>{% endif %}
+            {% for option in product.option %}<span class="sub">{{ option.name }}: {{ option.value }}</span>{% endfor %}</td>
+          <td class="c-ref">
+            {% if product.sku %}<span class="sub">{{ text_sku }} {{ product.sku }}</span>{% endif %}
+            {% if product.upc %}<span class="sub">{{ text_upc }} {{ product.upc }}</span>{% endif %}
+            {% if product.ean %}<span class="sub">{{ text_ean }} {{ product.ean }}</span>{% endif %}
+            {% if product.mpn %}<span class="sub">{{ text_mpn }} {{ product.mpn }}</span>{% endif %}
+            {% if product.location %}<span class="sub">{{ product.location }}</span>{% endif %}
+            {% if not (product.sku or product.upc or product.ean or product.mpn or product.location) %}<span class="sub">&mdash;</span>{% endif %}
+          </td>
+          <td class="c-weight">{{ product.weight }}</td>
+          <td class="c-qty">{{ product.quantity }}</td>
+          <td class="c-check"><span class="dn-box" aria-hidden="true"></span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="dn-count">{{ order.product|length }} product{{ order.product|length == 1 ? '' : 's' }} &middot; {{ qty }} item{{ qty == 1 ? '' : 's' }} in total</div>
+
+    {% if order.comment %}
+    <div class="dn-note">
+      <span class="dn-label">{{ text_comment|replace({':': ''}) }}</span>
+      {{ order.comment }}
+    </div>
+    {% endif %}
+
+    <div class="dn-sign">
+      <div class="dn-label">Packed by</div>
+      <div class="dn-label">Courier / Received by</div>
+    </div>
+  </div>
+
+  <div class="dn-bar">{{ order.store_name }} &bull; {{ order.store_address|replace({'<br />': ', '})|striptags }} &bull; {{ order.store_telephone }}</div>
+</div>
+{% endfor %}
+</body>
+</html>

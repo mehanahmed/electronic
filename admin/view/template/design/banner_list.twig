@@ -1,0 +1,82 @@
+{{ header }}{{ column_left }}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+    <h1 class="sr-only">{{ heading_title }}</h1>
+
+    <section class="ct-card">
+      {# home page hero, laid out as on the store: slider left, two banners stacked right; each opens its Edit pop-up #}
+      <div class="ct-hero">
+        <div class="ct-values-head">
+          <span class="ct-label">Home page hero</span>
+          <span class="ct-hint">Laid out as on the home page. Click a banner to change its pictures.</span>
+        </div>
+        <div class="ct-hero-grid">
+          {% for slot in ['main', 'top', 'bottom'] %}
+          {% set h = hero[slot] %}
+          {% if slot == 'top' %}<div class="ct-hero-side">{% endif %}
+          <div class="ct-hero-slot ct-hero-{{ slot }}{% if not h.enabled %} is-off{% endif %}" data-slide="0">
+            {% if h.edit %}
+            <a href="{{ h.edit }}" class="ct-hero-link" aria-label="{{ button_edit }} {{ h.name }}">
+              {% for slide in h.slides %}<img src="{{ slide.src }}" alt="{{ slide.title }}" class="ct-hero-pic{% if loop.first %} is-on{% endif %}"{% if not loop.first %} loading="lazy"{% endif %} />{% else %}<span class="ct-hero-empty">No pictures yet</span>{% endfor %}
+            </a>
+            <span class="ct-hero-chip">{{ h.name }}{% if slot == 'main' and h.slides|length > 1 %} · <span data-slide-no>1</span>/{{ h.slides|length }}{% endif %}{% if not h.enabled %} · {{ text_disabled }}{% endif %}</span>
+            {% if h.slides|length > 1 %}
+            <button type="button" class="ct-hero-nav ct-hero-prev" data-slide-step="-1" aria-label="Previous picture">‹</button>
+            <button type="button" class="ct-hero-nav ct-hero-next" data-slide-step="1" aria-label="Next picture">›</button>
+            {% endif %}
+            {% else %}
+            <span class="ct-hero-empty">No banner named “{{ h.name }}”</span>
+            {% endif %}
+          </div>
+          {% if slot == 'bottom' %}</div>{% endif %}
+          {% endfor %}
+        </div>
+
+        {# promo row further down the home page: every picture of "Home Promo", side by side #}
+        {% set p = hero.promo %}
+        <div class="ct-values-head ct-promo-head">
+          <span class="ct-label">Home page promo row</span>
+        </div>
+        <div class="ct-promo-grid" style="--ct-promo-cols: {{ max(p.slides|length, 2) }}">
+          {% for slide in p.slides %}
+          <div class="ct-hero-slot ct-hero-promo{% if not p.enabled %} is-off{% endif %}">
+            <a href="{{ p.edit }}" class="ct-hero-link" aria-label="{{ button_edit }} {{ p.name }}: {{ slide.title }}"><img src="{{ slide.src }}" alt="{{ slide.title }}" class="ct-hero-pic is-on" loading="lazy" /></a>
+            {% if loop.first %}<span class="ct-hero-chip">{{ p.name }}{% if not p.enabled %} · {{ text_disabled }}{% endif %}</span>{% endif %}
+          </div>
+          {% else %}
+          <div class="ct-hero-slot ct-hero-promo">
+            {% if p.edit %}<a href="{{ p.edit }}" class="ct-hero-link"><span class="ct-hero-empty">No pictures yet</span></a>{% else %}<span class="ct-hero-empty">No banner named “{{ p.name }}”</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="modal fade ct-modal" id="ct-modal" tabindex="-1" role="dialog" aria-labelledby="ct-modal-title">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="ct-modal-title">{{ text_add }}</h4>
+      </div>
+      <div class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="ct-btn ct-btn-ghost" data-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="ct-btn ct-btn-primary" id="ct-save"><i class="fa fa-circle-o-notch fa-spin ct-spin" aria-hidden="true" hidden></i> {{ button_save }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// hero slider preview: arrows step through the pictures (delegated, so it survives the card reload)
+$(document).on('click', '[data-slide-step]', function() {
+	var $slot = $(this).closest('.ct-hero-slot'), $pics = $slot.find('.ct-hero-pic'), i = (+$slot.attr('data-slide') + +$(this).attr('data-slide-step') + $pics.length) % $pics.length;
+	$pics.removeClass('is-on').eq(i).addClass('is-on');
+	$slot.attr('data-slide', i).find('[data-slide-no]').text(i + 1);
+});
+ctModalForm({ route: 'design/banner', id: 'banner_id', form: '#form-banner-edit', token: '{{ user_token }}', titleAdd: '{{ text_add }}', titleEdit: '{{ text_edit }}', onReload: function() {} });
+</script>
+{{ footer }}

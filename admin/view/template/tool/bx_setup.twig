@@ -1,0 +1,165 @@
+{{ header }}{{ column_left }}
+{% set failed_count = result.failed|length %}
+{% set done_count = result.done|length %}
+{% set state = failed_count ? 'fail' : (done_count ? 'done' : 'ok') %}
+<div id="content" class="ct-page bxs">
+  <div class="container-fluid">
+    <div class="bxs-wrap">
+
+      {# status header #}
+      <section class="bxs-hero bxs-{{ state }}" role="{{ state == 'fail' ? 'alert' : 'status' }}">
+        <div class="bxs-hero-icon" aria-hidden="true">
+          {% if state == 'fail' %}
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          {% elseif state == 'done' %}
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          {% endif %}
+        </div>
+        <div class="bxs-hero-text">
+          <p class="bxs-eyebrow">Database setup</p>
+          {% if state == 'fail' %}
+          <h1>Setup needs your attention</h1>
+          <p>Some steps could not run. Nothing was deleted. The database user may need the <b>CREATE</b> and <b>ALTER</b> rights on <code>{{ database }}</code>: ask your host, then try again.</p>
+          {% elseif state == 'done' %}
+          <h1>Your database is set up</h1>
+          <p>{{ done_count }} change{{ done_count == 1 ? '' : 's' }} made. Every existing order, product and customer was kept.</p>
+          {% else %}
+          <h1>Your database is up to date</h1>
+          <p>Every table and column this shop's features need is already there. Nothing had to change.</p>
+          {% endif %}
+        </div>
+        <div class="bxs-hero-actions">
+          {% if ready %}
+          <a href="{{ continue }}" class="bxs-btn bxs-btn-primary">Continue <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="{{ retry }}" class="bxs-btn bxs-btn-ghost">Check again</a>
+          {% else %}
+          <a href="{{ retry }}" class="bxs-btn bxs-btn-primary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg> Try again</a>
+          {% endif %}
+        </div>
+      </section>
+
+      {# summary #}
+      <div class="bxs-stats">
+        <div class="bxs-stat"><span class="bxs-stat-num">{{ done_count }}</span><span class="bxs-stat-label">Change{{ done_count == 1 ? '' : 's' }} made</span></div>
+        <div class="bxs-stat"><span class="bxs-stat-num">{{ tables_ready }}<small>/{{ tables|length }}</small></span><span class="bxs-stat-label">Tables ready</span></div>
+        <div class="bxs-stat{{ failed_count ? ' is-bad' : '' }}"><span class="bxs-stat-num">{{ failed_count }}</span><span class="bxs-stat-label">Problem{{ failed_count == 1 ? '' : 's' }}</span></div>
+      </div>
+
+      {# what setup did #}
+      {% if done_count or failed_count %}
+      <section class="bxs-card">
+        <h2>What setup did</h2>
+        <ol class="bxs-steps">
+          {% for label in result.failed|keys %}
+          <li class="is-fail">
+            <span class="bxs-step-dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+            <div><p>{{ label|replace({'`': ''})|e }}</p><code class="bxs-error">{{ result.failed[label]|e }}</code></div>
+          </li>
+          {% endfor %}
+          {% for label in result.done %}
+          <li class="is-ok">
+            <span class="bxs-step-dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><p>{{ label|replace({'`': ''})|e }}</p></div>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      {# tables #}
+      <section class="bxs-card">
+        <div class="bxs-card-head">
+          <h2>Tables this shop's features use</h2>
+          <span class="bxs-safe"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Only adds, never deletes</span>
+        </div>
+        <ul class="bxs-tables">
+          {% for table in tables %}
+          {% set t_state = table.state %}
+          <li class="is-{{ t_state }}">
+            <span class="bxs-table-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></span>
+            <code>{{ table.name }}</code>
+            <span class="bxs-pill">{{ t_state == 'fail' ? 'Needs fixing' : (t_state == 'new' ? 'Updated now' : 'Ready') }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="bxs-note">Setup creates missing tables, adds missing columns and lengthens columns that are too short. It never deletes, empties or shortens anything, so it is safe to run again at any time.</p>
+      </section>
+
+    </div>
+  </div>
+</div>
+<style>
+.bxs { --s-ink: #0f172a; --s-text: #334155; --s-muted: #64748b; --s-line: #e2e8f0; --s-soft: #f8fafc; --s-sky: #38bdf8; --s-sky-soft: #e0f2fe; --s-ok: #16a34a; --s-ok-soft: #dcfce7; --s-bad: #dc2626; --s-bad-soft: #fee2e2; }
+.bxs-wrap { max-width: 880px; margin: 8px auto 40px; display: grid; gap: 16px; }
+.bxs h1, .bxs h2 { font-family: inherit; color: var(--s-ink); letter-spacing: -.01em; }
+
+.bxs-hero { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; padding: 24px 26px; border: 1px solid var(--s-line); border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12); position: relative; overflow: hidden; }
+.bxs-hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--s-accent); }
+.bxs-hero.bxs-done { --s-accent: var(--s-ok); --s-accent-soft: var(--s-ok-soft); }
+.bxs-hero.bxs-ok { --s-accent: var(--s-sky); --s-accent-soft: var(--s-sky-soft); }
+.bxs-hero.bxs-fail { --s-accent: var(--s-bad); --s-accent-soft: var(--s-bad-soft); }
+.bxs-hero-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--s-accent-soft); color: var(--s-accent); }
+.bxs-hero.bxs-ok .bxs-hero-icon { color: #0369a1; }
+.bxs-eyebrow { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--s-muted); }
+.bxs-hero h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; line-height: 1.25; }
+.bxs-hero p { margin: 0; color: var(--s-text); font-size: 14px; line-height: 1.55; }
+.bxs-hero code { padding: 1px 6px; border-radius: 6px; background: var(--s-soft); border: 1px solid var(--s-line); color: var(--s-ink); font-size: 12px; }
+.bxs-hero-actions { display: flex; flex-direction: column; gap: 8px; }
+
+.bxs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 11px; border: 1px solid transparent; font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none !important; transition: background .15s, border-color .15s, transform .15s; }
+.bxs-btn:active { transform: translateY(1px); }
+.bxs-btn-primary { background: #1e293b; color: #fff !important; }
+.bxs-btn-primary:hover, .bxs-btn-primary:focus-visible { background: #0f172a; }
+.bxs-btn-ghost { border-color: var(--s-line); background: #fff; color: var(--s-text) !important; }
+.bxs-btn-ghost:hover, .bxs-btn-ghost:focus-visible { border-color: #cbd5e1; background: var(--s-soft); }
+.bxs-btn:focus-visible { outline: 2px solid var(--s-sky); outline-offset: 2px; }
+
+.bxs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.bxs-stat { padding: 16px 18px; border: 1px solid var(--s-line); border-radius: 14px; background: #fff; }
+.bxs-stat-num { display: block; font-size: 26px; font-weight: 700; line-height: 1.1; color: var(--s-ink); font-variant-numeric: tabular-nums; }
+.bxs-stat-num small { font-size: 15px; font-weight: 600; color: var(--s-muted); }
+.bxs-stat-label { display: block; margin-top: 4px; font-size: 13px; color: var(--s-muted); }
+.bxs-stat.is-bad { border-color: #fecaca; background: #fff7f7; }
+.bxs-stat.is-bad .bxs-stat-num { color: var(--s-bad); }
+
+.bxs-card { padding: 20px 24px; border: 1px solid var(--s-line); border-radius: 18px; background: #fff; }
+.bxs-card h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+.bxs-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.bxs-card-head h2 { margin: 0; }
+.bxs-safe { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--s-ok-soft); color: #15803d; font-size: 12px; font-weight: 600; }
+
+.bxs-steps { list-style: none; margin: 0; padding: 0; }
+.bxs-steps li { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 0 0 14px; }
+.bxs-steps li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 26px; bottom: 2px; width: 2px; background: var(--s-line); }
+.bxs-step-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; }
+.bxs-steps .is-ok .bxs-step-dot { background: var(--s-ok-soft); color: var(--s-ok); }
+.bxs-steps .is-fail .bxs-step-dot { background: var(--s-bad-soft); color: var(--s-bad); }
+.bxs-steps p { margin: 3px 0 0; color: var(--s-ink); font-size: 14px; }
+.bxs-error { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 12px; white-space: normal; word-break: break-word; }
+
+.bxs-tables { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.bxs-tables li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--s-line); border-radius: 12px; background: var(--s-soft); }
+.bxs-tables code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; background: none; color: var(--s-ink); font-size: 13px; }
+.bxs-table-icon { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #fff; border: 1px solid var(--s-line); color: var(--s-muted); }
+.bxs-pill { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff; border: 1px solid var(--s-line); color: var(--s-muted); }
+.bxs-tables .is-new { border-color: #bbf7d0; background: #f0fdf4; }
+.bxs-tables .is-new .bxs-table-icon { color: var(--s-ok); border-color: #bbf7d0; }
+.bxs-tables .is-new .bxs-pill { border-color: #bbf7d0; background: var(--s-ok-soft); color: #15803d; }
+.bxs-tables .is-fail { border-color: #fecaca; background: #fff7f7; }
+.bxs-tables .is-fail .bxs-table-icon { color: var(--s-bad); border-color: #fecaca; }
+.bxs-tables .is-fail .bxs-pill { border-color: #fecaca; background: var(--s-bad-soft); color: #b91c1c; }
+.bxs-note { margin: 0; color: var(--s-muted); font-size: 13px; line-height: 1.55; }
+
+@media (max-width: 720px) {
+	.bxs-hero { grid-template-columns: 1fr; padding: 20px; }
+	.bxs-hero-actions { flex-direction: row; flex-wrap: wrap; }
+	.bxs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	.bxs-stat { padding: 12px; }
+	.bxs-stat-num { font-size: 22px; }
+	.bxs-card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .bxs-btn { transition: none; } }
+</style>
+{{ footer }}

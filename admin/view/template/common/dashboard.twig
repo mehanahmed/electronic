@@ -1,0 +1,159 @@
+{{ header }}{{ column_left }}
+<div id="content">
+<div class="container-fluid">
+    <div class="bx-top">
+    <div class="bx-welcome">
+      <div class="bx-welcome-text">
+        <h1>Welcome {{ welcome_name }} <span class="bx-wave" aria-hidden="true">&#128075;</span></h1>
+        <p>Here's an overview of your business activity.</p>
+      </div>
+    </div>
+    <div class="bx-filterbar">
+      <span class="bx-filterbar-label"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Date range</span>
+  <div class="bx-drp" id="bx-drp"></div>
+    </div>
+    </div>
+    <div class="bx-stats">
+      {% for card in stat_cards %}
+      <div class="tile bx-stat bx-stat-{{ card.key }}" data-stat="{{ card.key }}">
+        <span class="bx-stat-icon" aria-hidden="true"><i class="fa {{ card.icon }}"></i></span>
+        <div class="bx-stat-label">{{ card.title }}</div>
+        <div class="bx-stat-value">&ndash;</div>
+        <div class="bx-stat-foot"><span class="bx-trend" style="display: none;"></span> <span class="bx-stat-caption">&nbsp;</span></div>
+        {% if card.href %}<a class="bx-stat-link" href="{{ card.href }}"><span class="bx-sr">{{ card.title }}</span></a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>{% if error_install %}
+    <div class="alert alert-danger alert-dismissible">
+      <button type="button" class="close pull-right" data-dismiss="alert">&times;</button>
+      <i class="fa fa-exclamation-circle"></i> {{ error_install }}</div>
+    {% endif %}
+    {% for row in rows %}
+    <div class="row">{% for dashboard_1 in row %}
+      {% set class = 'col-lg-%s %s'|format(dashboard_1.width, 'col-md-3 col-sm-6') %}
+      {% for dashboard_2 in row %}
+      {% if dashboard_2.width > 3 %}
+      {% set class = 'col-lg-%s %s'|format(dashboard_1.width, 'col-md-12 col-sm-12') %}
+      {% endif %}
+      {% endfor %}
+      <div class="{{ class }}">{{ dashboard_1.output }}</div>
+      {% endfor %}</div>
+    {% if loop.first %}
+    <div class="bx-insights">
+      <div class="panel panel-default bx-card bx-card-top">
+        <div class="panel-heading"><h3 class="panel-title">Top Selling Products</h3></div>
+        <ul class="bx-plist" id="bx-top"><li class="bx-empty">Loading&hellip;</li></ul>
+      </div>
+      <div class="panel panel-default bx-card bx-card-stock">
+        <div class="panel-heading"><h3 class="panel-title">Low Stock Alert</h3></div>
+        <div id="bx-stock"><p class="bx-empty">Loading&hellip;</p></div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}</div>
+    {{ security }}
+  <script type="text/javascript"><!--
+// Top Selling Products and Low Stock cards, following the date picker (bx:range)
+(function() {
+	function esc(t) { return $('<div>').text(t).html(); }
+	function row(item, right) {
+		var tag = item.href ? 'a href="' + esc(item.href) + '"' : 'div';
+		return '<li><' + tag + ' class="bx-prow"><img src="' + esc(item.image) + '" alt="" width="40" height="40" /><span class="bx-pname">' + esc(item.name) + '</span>' + right + '</' + (item.href ? 'a' : 'div') + '></li>';
+	}
+
+	function top(list) {
+		var $el = $('#bx-top');
+		$el.siblings('.bx-card-more').remove();
+		if (!list) { $el.closest('.bx-card').hide(); return; }
+		if (!list.length) { $el.html('<li class="bx-empty">No sales in this period.</li>'); return; }
+		$el.html($.map(list, function(p, i) {
+			return row(p, '<span class="bx-pmeta"><b>' + p.quantity + ' sold</b><small>' + esc(p.revenue) + '</small></span>').replace('><img', '><span class="bx-rank">' + (i + 1) + '</span><img');
+		}).join(''));
+	}
+
+	function stock(data) {
+		var $el = $('#bx-stock');
+		if (!data) { $el.closest('.bx-card').hide(); return; }
+		if (!data.total) { $el.html('<p class="bx-empty">All products are well stocked.</p>'); return; }
+		var head = '<div class="bx-stock-sum"><span><b>' + data.total + '</b> low stock</span><span class="bx-out"><b>' + data.out + '</b> out of stock</span></div>';
+		var items = $.map(data.items, function(p) {
+			var q = p.quantity <= 0 ? '<span class="bx-qty bx-qty-out">Out of stock</span>' : '<span class="bx-qty">' + p.quantity + ' left</span>';
+			return row(p, q);
+		}).join('');
+		$el.html(head + '<ul class="bx-plist">' + items + '</ul>');
+		$el.siblings('.bx-card-more').remove();
+		$el.after('<a class="bx-card-more" href="' + esc(data.href) + '">View all products</a>');
+	}
+
+	$(document).on('bx:range', function(e, from, to) {
+		$.ajax({
+			url: 'index.php?route=common/dashboard/insights&user_token={{ user_token }}&from=' + from + '&to=' + to,
+			dataType: 'json',
+			success: function(json) {
+				if (json.error) return;
+				top(json.top); stock(json.stock);
+				// footers keep the three cards' bottoms lined up
+				$('.bx-card-top').find('.bx-card-more').remove();
+				if (json.orders_href) $('#bx-top').after($('<a class="bx-card-more">View all orders</a>').attr('href', json.orders_href));
+			},
+			error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+		});
+	});
+})();
+
+// Date range picker in the welcome banner (view/javascript/bx-daterange.js).
+// The chosen range reloads the Orders / Sales / Customers cards via common/dashboard/summary.
+(function() {
+	function load(from, to) {
+		$(document).trigger('bx:range', [from, to]); // Revenue Analytics chart, Top Selling, Low Stock
+		$('.bx-stat[data-stat]').addClass('bx-loading');
+		$.ajax({
+			url: 'index.php?route=common/dashboard/summary&user_token={{ user_token }}&from=' + from + '&to=' + to,
+			dataType: 'json',
+			success: function(json) {
+				if (json.error) { alert(json.error); return; }
+				$('.bx-stat[data-stat]').each(function() {
+					var data = json[$(this).data('stat')], $trend = $(this).find('.bx-trend');
+					if (!data) return;
+					$(this).find('.bx-stat-value').text(data.total);
+					$trend.removeClass('bx-up bx-down').toggle(data.percentage !== null);
+					if (data.percentage !== null) {
+						$trend.text((data.percentage > 0 ? '+' : '') + data.percentage + '%').addClass(data.percentage > 0 ? 'bx-up' : data.percentage < 0 ? 'bx-down' : '');
+					}
+					$(this).find('.bx-stat-caption').text(data.percentage === null ? 'No earlier data' : 'vs previous period');
+				});
+			},
+			complete: function() { $('.bx-stat[data-stat]').removeClass('bx-loading'); },
+			error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+		});
+	}
+
+	var drp = bxDateRange(document.getElementById('bx-drp'), { preset: 'thisMonth', onChange: load });
+	load(drp.from(), drp.to());
+})();
+
+$('#button-setting').on('click', function() {
+	$.ajax({
+		url: 'index.php?route=common/developer&user_token={{ user_token }}',
+		dataType: 'html',
+		beforeSend: function() {
+			$('#button-setting').button('loading');
+		},
+		complete: function() {
+			$('#button-setting').button('reset');
+		},
+		success: function(html) {
+			$('#modal-developer').remove();
+			
+			$('body').prepend('<div id="modal-developer" class="modal">' + html + '</div>');
+			
+			$('#modal-developer').modal('show');
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});	
+});	
+//--></script> 
+</div>
+{{ footer }}

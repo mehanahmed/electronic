@@ -1,0 +1,131 @@
+{{ header }}{{ column_left }}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+    <h1 class="sr-only">{{ heading_title }}</h1>
+
+    <section class="ct-card">
+      <div class="ct-toolbar">
+        <h2 class="ct-heading">{{ heading_title }}</h2>
+        <div class="ct-actions">
+          <button type="button" class="ct-btn ct-btn-danger" id="ct-delete" hidden>{{ button_delete }} <span id="ct-sel"></span></button>
+          <a href="{{ add }}" class="ct-btn ct-btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3Z"/></svg> {{ button_add }}</a>
+        </div>
+      </div>
+
+      {# server-side filters: same names and URL as before #}
+      <div class="ct-filters" id="filter-review">
+        <div class="ct-f">
+          <label class="ct-label" for="input-product">{{ entry_product }}</label>
+          <input type="text" name="filter_product" value="{{ filter_product }}" placeholder="{{ entry_product }}" id="input-product" class="form-control" />
+        </div>
+        <div class="ct-f">
+          <label class="ct-label" for="input-author">{{ entry_author }}</label>
+          <input type="text" name="filter_author" value="{{ filter_author }}" placeholder="{{ entry_author }}" id="input-author" class="form-control" />
+        </div>
+        <div class="ct-f">
+          <label class="ct-label" for="input-status">{{ entry_status }}</label>
+          <select name="filter_status" id="input-status" class="form-control">
+            <option value=""></option>
+            <option value="1"{% if filter_status == '1' %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+            <option value="0"{% if filter_status == '0' %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+          </select>
+        </div>
+        <div class="ct-f">
+          <label class="ct-label" for="input-date-added">{{ entry_date_added }}</label>
+          <div class="input-group date">
+            <input type="text" name="filter_date_added" value="{{ filter_date_added }}" placeholder="{{ entry_date_added }}" data-date-format="YYYY-MM-DD" id="input-date-added" class="form-control" />
+            <span class="input-group-btn"><button type="button" class="btn btn-default" aria-label="{{ entry_date_added }}"><i class="fa fa-calendar"></i></button></span>
+          </div>
+        </div>
+        <button type="button" id="button-filter" class="ct-btn ct-btn-ghost"><i class="fa fa-filter" aria-hidden="true"></i> {{ button_filter }}</button>
+      </div>
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-review">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th class="ct-col-check"><input type="checkbox" class="ct-check" id="ct-all" aria-label="Select all on this page" /></th>
+                {% set arrows %}<svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg>{% endset %}
+                <th><a href="{{ sort_product }}" class="ct-sort{% if sort == 'pd.name' %} is-{{ order|lower }}{% endif %}">{{ column_product }} {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm"><a href="{{ sort_author }}" class="ct-sort{% if sort == 'r.author' %} is-{{ order|lower }}{% endif %}">{{ column_author }} {{ arrows }}</a></th>
+                <th><a href="{{ sort_rating }}" class="ct-sort{% if sort == 'r.rating' %} is-{{ order|lower }}{% endif %}">{{ column_rating }} {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm"><a href="{{ sort_status }}" class="ct-sort{% if sort == 'r.status' %} is-{{ order|lower }}{% endif %}">{{ column_status }} {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm"><a href="{{ sort_date_added }}" class="ct-sort{% if sort == 'r.date_added' %} is-{{ order|lower }}{% endif %}">{{ column_date_added }} {{ arrows }}</a></th>
+                <th class="ct-col-action"><span class="sr-only">{{ column_action }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if reviews %}
+              {% for review in reviews %}
+              <tr class="ct-row">
+                <td class="ct-col-check"><input type="checkbox" class="ct-check" name="selected[]" value="{{ review.review_id }}" aria-label="Select review by {{ review.author }}"{% if review.review_id in selected %} checked="checked"{% endif %} /></td>
+                <td>
+                  <a href="{{ review.edit }}" class="ct-title">{{ review.name }}</a>
+                  <div class="ct-sub ct-only-sm">{{ review.author }} · {{ review.date_added }}</div>
+                </td>
+                <td class="ct-col-hide-sm">{{ review.author }}</td>
+                <td><span class="ct-stars" role="img" aria-label="{{ review.rating }} / 5">{% for i in 1..5 %}<span class="{{ i <= review.rating ? 'is-on' }}" aria-hidden="true">★</span>{% endfor %}</span></td>
+                <td class="ct-col-hide-sm"><span class="ct-badge {{ review.enabled ? 'ct-badge-on' : 'ct-badge-off' }}">{{ review.status }}</span></td>
+                <td class="ct-col-hide-sm">{{ review.date_added }}</td>
+                <td class="ct-col-action">
+                  <a href="{{ review.edit }}" class="ct-icon" data-toggle="tooltip" title="{{ button_edit }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="sr-only">{{ button_edit }}</span></a>
+                  <button type="button" class="ct-icon ct-icon-danger" data-delete-one data-toggle="tooltip" title="{{ button_delete }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span class="sr-only">{{ button_delete }}</span></button>
+                </td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr><td colspan="7" class="ct-empty">{{ text_no_results }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+      <footer class="ct-foot">
+        <span class="ct-results">{{ results }}</span>
+        {{ pagination }}
+      </footer>
+    </section>
+  </div>
+</div>
+<div class="modal fade ct-modal" id="ct-modal" tabindex="-1" role="dialog" aria-labelledby="ct-modal-title">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="ct-modal-title">{{ text_add }}</h4>
+      </div>
+      <div class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="ct-btn ct-btn-ghost" data-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="ct-btn ct-btn-primary" id="ct-save"><i class="fa fa-circle-o-notch fa-spin ct-spin" aria-hidden="true" hidden></i> {{ button_save }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function ctInit() {
+	ctList('#form-review', '{{ text_confirm }}');
+	$('.ct-card .date').datetimepicker({ language: '{{ datepicker }}', pickTime: false });
+}
+ctInit();
+ctModalForm({ route: 'catalog/review', id: 'review_id', form: '#form-review-edit', token: '{{ user_token }}', titleAdd: '{{ text_add }}', titleEdit: '{{ text_edit }}', onReload: ctInit });
+
+// filters: same URL as before; Enter in a filter field applies them
+$(document).on('click', '#button-filter', function() {
+	var url = 'index.php?route=catalog/review&user_token={{ user_token }}';
+	var filter_product = $('input[name=\'filter_product\']').val();
+	if (filter_product) url += '&filter_product=' + encodeURIComponent(filter_product);
+	var filter_author = $('input[name=\'filter_author\']').val();
+	if (filter_author) url += '&filter_author=' + encodeURIComponent(filter_author);
+	var filter_status = $('select[name=\'filter_status\']').val();
+	if (filter_status !== '') url += '&filter_status=' + encodeURIComponent(filter_status);
+	var filter_date_added = $('input[name=\'filter_date_added\']').val();
+	if (filter_date_added) url += '&filter_date_added=' + encodeURIComponent(filter_date_added);
+	location = url;
+});
+$(document).on('keydown', '#filter-review input', function(e) { if (e.which === 13) $('#button-filter').trigger('click'); });
+</script>
+{{ footer }}

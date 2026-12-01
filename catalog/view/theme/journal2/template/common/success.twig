@@ -1,0 +1,150 @@
+{{ header }}
+<div id="container" class="container j-container success-page">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li itemscope itemtype="http://data-vocabulary.org/Breadcrumb"><a href="{{ breadcrumb.href }}" itemprop="url"><span itemprop="title">{{ breadcrumb.text }}</span></a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}{{ column_right }}
+    {% if column_left and column_right %}
+      {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+      {% set class = 'col-sm-9' %}
+    {% else %}
+      {% set class = 'col-sm-12' %}
+    {% endif %}
+    {% if bx_order %}
+    {# order confirmation (checkout/success with the order this visitor just placed); other success pages use the plain layout below #}
+    {% set o = bx_order %}
+    <link rel="stylesheet" href="catalog/view/theme/journal2/css/brothers-checkout.css?v=35"/>
+    <div id="content" class="{{ class }} bx-success">
+      <ol class="bx-co-steps" aria-label="Checkout progress">
+        <li class="is-done">Shopping cart</li>
+        <li class="is-done">Secure checkout</li>
+        <li class="is-current" aria-current="step">Order complete</li>
+      </ol>
+
+      <section class="bx-ok-hero">
+        <span class="bx-ok-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg></span>
+        <h1>Thank you{% if o.firstname %}, {{ o.firstname|e }}{% endif %}!</h1>
+        <p class="bx-ok-lead">Your order has been placed.</p>
+        <div class="bx-ok-number">
+          <span>Order number</span>
+          <strong>#{{ o.order_id }}</strong>
+          <button type="button" class="bx-ok-copy" data-copy="{{ o.order_id }}">Copy</button>
+        </div>
+        <p class="bx-ok-note">
+          {% if o.email %}We'll email a confirmation to <strong>{{ o.email|e }}</strong>. {% endif %}Keep your order number handy if you contact us about this order.
+        </p>
+        <div class="bx-ok-actions">
+          <a class="bx-ok-btn" href="{{ continue }}">Continue shopping</a>
+          <a class="bx-ok-btn is-secondary" href="index.php?route=information/track&amp;order_id={{ o.order_id }}">Track order</a>
+        </div>
+      </section>
+
+      <div class="bx-ok-grid">
+        <div class="bx-ok-col">
+          <section class="bx-ok-card">
+            <h2>Order details</h2>
+            <dl class="bx-ok-facts">
+              <div><dt>Order number</dt><dd>#{{ o.order_id }}</dd></div>
+              <div><dt>Placed on</dt><dd>{{ o.date }}</dd></div>
+              <div><dt>Total</dt><dd class="is-strong">{{ o.total }}</dd></div>
+              <div><dt>Payment</dt><dd>
+                {{ o.payment_method|e }}
+                {% if o.payment_state == 'cod' %}<span class="bx-ok-pill is-info">Pay on delivery</span>
+                {% elseif o.payment_state == 'paid' %}<span class="bx-ok-pill is-ok">Payment confirmed</span>
+                {% elseif o.payment_state == 'free' %}<span class="bx-ok-pill is-ok">No payment needed</span>
+                {% else %}<span class="bx-ok-pill is-wait">Payment pending</span>{% endif %}
+              </dd></div>
+              {% if o.shipping_method %}<div><dt>Delivery</dt><dd>{{ o.shipping_method|e }}</dd></div>{% endif %}
+              {% if o.status %}<div><dt>Order status</dt><dd>{{ o.status|e }}</dd></div>{% endif %}
+            </dl>
+          </section>
+
+          <section class="bx-ok-card">
+            <h2>Delivering to</h2>
+            <div class="bx-ok-address">
+              <p><strong>{{ o.name|e }}</strong></p>
+              {% if o.telephone %}<p>{{ o.telephone|e }}</p>{% endif %}
+              {% if o.address %}<p>{{ o.address|e }}</p>{% endif %}
+            </div>
+          </section>
+
+          <section class="bx-ok-card">
+            <h2>What happens next</h2>
+            <ol class="bx-ok-next">
+              <li><strong>We prepare your order.</strong> Our team checks the order and packs your items.</li>
+              <li><strong>It's on the way.</strong> We deliver to the address above{% if o.telephone %} and call {{ o.telephone|e }} if the rider needs directions{% endif %}.</li>
+              {% if o.payment_state == 'cod' %}
+              <li><strong>Pay when it arrives.</strong> Pay {{ o.total }} in cash to the delivery person.</li>
+              {% elseif o.payment_state == 'pending' %}
+              <li><strong>Payment.</strong> We haven't received confirmation of your payment yet. We'll be in touch if anything is needed.</li>
+              {% endif %}
+            </ol>
+          </section>
+        </div>
+
+        <div class="bx-ok-col">
+          <section class="bx-ok-card">
+            <h2>Order summary</h2>
+            <ul class="bx-ok-items">
+              {% for p in o.products %}
+              <li>
+                {% if p.image %}<img src="{{ p.image }}" alt="" width="56" height="56" loading="lazy"/>{% else %}<span class="bx-ok-noimg"></span>{% endif %}
+                <div class="bx-ok-item">
+                  <p class="bx-ok-item-name">{{ p.name|e }}</p>
+                  {% if p.options %}
+                  <ul class="bx-co-opts">{% for op in p.options %}<li><span>{{ op.name|e }}</span> {{ op.value|e }}</li>{% endfor %}</ul>
+                  {% endif %}
+                  <p class="bx-ok-qty">Qty {{ p.quantity }}</p>
+                </div>
+                <strong class="bx-ok-price">{{ p.total }}</strong>
+              </li>
+              {% endfor %}
+            </ul>
+            <dl class="bx-ok-totals">
+              {% for t in o.totals %}
+              <div class="{{ t.code == 'total' ? 'is-total' : '' }}"><dt>{{ t.title|e }}</dt><dd>{{ t.text }}</dd></div>
+              {% endfor %}
+            </dl>
+          </section>
+
+          <section class="bx-ok-card bx-ok-help">
+            <h2>Need help?</h2>
+            <p>Questions about this order? Mention order <strong>#{{ o.order_id }}</strong>.</p>
+            <div class="bx-ok-actions is-left">
+              {% if o.store_phone %}<a class="bx-ok-btn is-secondary" href="tel:{{ o.store_phone|replace({' ': '', '-': ''}) }}">Call {{ o.store_phone }}</a>{% endif %}
+              <a class="bx-ok-link" href="{{ o.contact }}">Contact us</a>
+            </div>
+          </section>
+        </div>
+      </div>
+      {{ content_bottom }}
+    </div>
+    <script>
+      // copy the order number (falls back silently where the clipboard API is unavailable)
+      $('.bx-ok-copy').on('click', function () {
+        var $b = $(this);
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText($b.data('copy') + '').then(function () {
+          $b.text('Copied');
+          setTimeout(function () { $b.text('Copy'); }, 1500);
+        });
+      });
+    </script>
+    {% else %}
+    <div id="content" class="{{ class }}">
+      {{ content_top }}
+      <h1 class="heading-title bx-cart-title">{{ heading_title }}</h1>{# bx-cart-title: visible page-title style (Journal paints .heading-title white) #}
+      {{ text_message }}
+      <div class="buttons">
+        <div class="pull-right"><a href="{{ continue }}" class="btn-primary button">{{ button_continue }}</a></div>
+      </div>
+      {{ content_bottom }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{{ footer }}
+

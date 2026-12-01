@@ -1,0 +1,23 @@
+{# Attribute form, loaded into the Add / Edit modal on the Attributes page (catalog/attribute/form). Saved by catalog/attribute/save. #}
+<form id="form-attribute-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  {% for language in languages %}
+  <div class="ct-f">
+    <label for="atf-name{{ language.language_id }}">{% if languages|length > 1 %}<img src="language/{{ language.code }}/{{ language.code }}.png" alt="{{ language.name }}" /> {% endif %}{{ entry_name }} <span class="ct-req" aria-hidden="true">*</span></label>
+    <input type="text" name="attribute_description[{{ language.language_id }}][name]" value="{{ attribute_description[language.language_id] ? attribute_description[language.language_id].name }}" placeholder="{{ entry_name }}" id="atf-name{{ language.language_id }}" class="form-control" />
+    <div class="ct-err" data-err="name.{{ language.language_id }}"></div>
+  </div>
+  {% endfor %}
+  <div class="ct-f">
+    <label for="atf-group">{{ entry_attribute_group }}{% if attribute_id %} <span class="ct-req" aria-hidden="true">*</span>{% endif %}</label>
+    <select name="attribute_group_id" id="atf-group" class="form-control">
+      <option value="0">{{ attribute_id ? '' : '— None (create as a new attribute group) —' }}</option>
+      {% for attribute_group in attribute_groups %}
+      <option value="{{ attribute_group.attribute_group_id }}"{% if attribute_group.attribute_group_id == attribute_group_id %} selected="selected"{% endif %}>{{ attribute_group.name }}</option>
+      {% endfor %}
+    </select>
+    <div class="ct-err" data-err="attribute_group"></div>
+  </div>
+  {# sort order is not edited here any more, but the saved value is sent back unchanged #}
+  <input type="hidden" name="sort_order" value="{{ sort_order }}" />
+</form>

@@ -1,0 +1,16 @@
+{
+  "name": "Brothers Electronics",
+  "short_name": "Brothers",
+  "description": "Phones, laptops, gadgets and accessories from Brothers Electronics, Dhaka.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#38bdf8",
+  "icons": [
+    { "src": "/image/catalog/LOGO/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/image/catalog/LOGO/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/image/catalog/LOGO/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

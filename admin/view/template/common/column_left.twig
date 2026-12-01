@@ -1,0 +1,40 @@
+<nav id="column-left">
+  <div id="navigation"><span class="bx-nav-label">{{ text_navigation }}</span><button type="button" id="bx-menu-toggle" title="{{ text_toggle_menu }}" aria-label="{{ text_toggle_menu }}"><i class="fa fa-angle-double-left"></i></button></div>
+  <ul id="menu">
+    {% set i = 0 %}
+    {% for menu in menus %}
+    <li id="{{ menu.id }}">{% if menu.href %}<a href="{{ menu.href }}"><i class="fa {{ menu.icon }} fw"></i> <span class="bx-label">{{ menu.name }}</span></a>{% else %}<a href="#collapse{{ i }}" data-toggle="collapse" class="parent collapsed"><i class="fa {{ menu.icon }} fw"></i> <span class="bx-label">{{ menu.name }}</span></a>{% endif %}
+      {% if menu.children %}
+      <ul id="collapse{{ i }}" class="collapse">
+        {% for children_1 in menu.children %}
+        <li>{% if children_1.href %}<a href="{{ children_1.href }}">{{ children_1.name }}</a>{% else %}<a href="#collapse{{ i }}" data-toggle="collapse" class="parent collapsed">{{ children_1.name }}</a>{% endif %}
+          {% if children_1.children %}
+          <ul id="collapse{{ i }}" class="collapse">
+            {% for children_2 in children_1.children %}
+            <li>{% if children_2.href %}<a href="{{ children_2.href }}">{{ children_2.name }}</a>{% else %}<a href="#collapse{{ i }}" data-toggle="collapse" class="parent collapsed">{{ children_2.name }}</a>{% endif %}
+              {% if children_2.children %}
+              <ul id="collapse{{ i }}" class="collapse">
+                {% for children_3 in children_2.children %}
+                <li><a href="{{ children_3.href }}">{{ children_3.name }}</a></li>
+                {% endfor %}
+              </ul>
+              {% endif %} </li>
+            {% set i = i + 1 %}
+            
+            {% endfor %}
+          </ul>
+          {% endif %}</li>
+        {% set i = i + 1 %}
+        {% endfor %}
+      </ul>
+      {% endif %}</li>
+    {% set i = i + 1 %}
+    {% endfor %}
+  </ul>
+  <div id="bx-user">
+    <button type="button" class="bx-user-toggle" aria-haspopup="true" aria-expanded="false">{% if user_image %}<img src="{{ user_image }}" alt="" class="img-circle" />{% else %}<span class="bx-avatar" aria-hidden="true">{{ user_name|first|upper }}</span>{% endif %}<span class="bx-label"><small>{{ text_logged_as }}</small>{{ user_name }}</span><i class="fa fa-angle-up"></i></button>
+    <ul class="bx-user-menu">
+      <li><a href="{{ logout }}"><i class="fa fa-sign-out fa-fw"></i> {{ text_logout }}</a></li>
+    </ul>
+  </div>
+</nav>

@@ -1,0 +1,59 @@
+{# "Texts & pictures" tab of the landing page form (design/landing_page/editor): every text, picture spot and video of the design #}
+<div class="lp-colors">
+  <span class="ct-label">Colours</span>
+  <div class="lp-col-grid">
+    <div class="lp-col-item lp-col-btn">
+      <input type="color" name="content[button_color]" value="{{ button_color }}" data-default="#38BDF8" id="lp-col-btn" aria-label="Order button colour" />
+      <label for="lp-col-btn"><b>Order button</b><small class="lp-col-code">{{ button_color }}</small></label>
+      <button type="button" class="ct-btn ct-btn-ghost" data-color-reset>Reset</button>
+    </div>
+    {% for color in colors %}
+    <div class="lp-col-item">
+      <input type="color" name="content[colors][{{ color.hex }}]" value="{{ color.current }}" data-default="{{ color.hex }}" id="lp-col{{ loop.index }}" aria-label="Colour {{ color.hex }}" />
+      <label for="lp-col{{ loop.index }}"><b class="lp-col-code">{{ color.current }}</b><small>used {{ color.uses }}&times;, design colour {{ color.hex }}</small></label>
+      <button type="button" class="ct-btn ct-btn-ghost" data-color-reset>Reset</button>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<style>
+.lp-colors { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+.lp-col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.lp-col-item { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.lp-col-item input[type=color] { width: 40px; height: 40px; flex: none; padding: 0; border: 1px solid #cbd5e1; border-radius: 6px; background: none; cursor: pointer; }
+.lp-col-item label { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; line-height: 1.3; font-weight: 400; cursor: pointer; }
+.lp-col-item small { color: #64748b; }
+.lp-col-item .ct-btn { padding: 4px 8px; min-height: 0; font-size: 12px; }
+.lp-col-btn { border-color: #38BDF8; }
+</style>
+<script>
+// show the picked colour's code; Reset = the design's colour
+$('.lp-colors').on('input', 'input[type=color]', function() { $(this).siblings('label').find('.lp-col-code').text(this.value.toUpperCase()); });
+$('.lp-colors').on('click', '[data-color-reset]', function() { var $i = $(this).siblings('input'); $i.val($i.attr('data-default').toLowerCase()).trigger('input'); });
+</script>
+{% if fields %}
+{% for field in fields %}
+<div class="lp-ed-item ct-f">
+  {% if field.type == 'picture' %}
+  <span class="ct-label">{{ field.label }} {{ loop.index }}</span>
+  <div class="lp-ed-pic">
+    <a href="" id="lp-ed-thumb{{ field.no }}" data-toggle="image" title="Click to pick a picture"><img src="{{ field.thumb }}" alt="" data-placeholder="{{ placeholder }}" /></a>
+    <input type="hidden" name="content[pictures][{{ field.key }}]" value="{{ field.current }}" id="lp-ed-image{{ field.no }}" />
+    <button type="button" class="ct-btn ct-btn-ghost" data-pic-clear>Use product picture</button>
+  </div>
+  {% elseif field.type == 'video' %}
+  <label for="lp-ed{{ field.no }}">{{ field.label }}</label>
+  <input type="url" name="content[videos][{{ field.key }}]" value="{{ field.current }}" id="lp-ed{{ field.no }}" class="form-control" placeholder="https://youtu.be/... (empty = no video on the page)" />
+  <div class="ct-err" data-err="content.{{ field.key }}"></div>
+  {% elseif field.long %}
+  <label for="lp-ed{{ field.no }}">{{ field.label }}</label>
+  <textarea name="content[texts][{{ field.key }}]" id="lp-ed{{ field.no }}" class="form-control" rows="3">{{ field.current|e }}</textarea>
+  {% else %}
+  <label for="lp-ed{{ field.no }}">{{ field.label }}</label>
+  <input type="text" name="content[texts][{{ field.key }}]" value="{{ field.current|e }}" id="lp-ed{{ field.no }}" class="form-control" />
+  {% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="ct-note">This design has no texts to change.</p>
+{% endif %}

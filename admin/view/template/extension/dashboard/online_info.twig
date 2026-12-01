@@ -1,0 +1,7 @@
+<div class="tile bx-stat bx-stat-online">
+  <span class="bx-stat-icon" aria-hidden="true"><i class="fa fa-users"></i></span>
+  <div class="bx-stat-label">{{ heading_title }}</div>
+  <div class="bx-stat-value">{{ total }}</div>
+  <div class="bx-stat-foot"><span class="bx-live"></span> Online now</div>
+  {% if online %}<a class="bx-stat-link" href="{{ online }}"><span class="bx-sr">{{ heading_title }}: {{ text_view }}</span></a>{% endif %}
+</div>

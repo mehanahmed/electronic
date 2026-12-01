@@ -1,0 +1,234 @@
+<div class="panel panel-default" id="courier-panel">
+  <div class="panel-heading">
+    <h3 class="panel-title"><i class="fa fa-truck"></i> Courier</h3>
+  </div>
+  <div class="panel-body">
+    <div class="courier-alert"></div>
+    {% if shipment %}
+    <table class="table table-bordered" style="margin-bottom:0">
+      <tr><td style="width:180px">Courier</td><td><span class="cp-shipped">{% if shipment.logo %}<span class="cp-logo"><img src="{{ shipment.logo }}" alt="" width="28" height="28" /></span>{% endif %}<strong>{{ shipment.courier_name }}</strong></span></td></tr>
+      <tr><td>Tracking / consignment</td><td><strong>{{ shipment.tracking_code|e }}</strong>{% if shipment.consignment_id != shipment.tracking_code %} <span class="text-muted">(ID {{ shipment.consignment_id|e }})</span>{% endif %}
+        {% if shipment.track %} &nbsp;<a href="{{ shipment.track }}" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> Track</a>{% endif %}</td></tr>
+      <tr><td>Cash to collect</td><td>{{ shipment.cod }}</td></tr>
+      <tr><td>Status</td><td><span class="label label-info" id="courier-status">{{ shipment.status|e }}</span>
+        {% if shipment.api %}<button type="button" class="btn btn-default btn-xs" id="courier-refresh" style="margin-left:8px"><i class="fa fa-refresh"></i> Refresh</button>{% endif %}
+        <small class="text-muted" style="margin-left:8px">Sent {{ shipment.date_added }}</small></td></tr>
+    </table>
+    {% elseif not enabled %}
+    <p style="margin:0">No courier is turned on. <a href="{{ settings }}">Open Courier settings</a> to add your Steadfast, Pathao or RedX API keys.</p>
+    {% else %}
+    <form id="courier-form" class="form-horizontal" autocomplete="off">
+      <input type="hidden" name="order_id" value="{{ order_id }}" />
+      {% set picked = default in enabled|keys ? default : enabled|keys|first %}
+      <div class="form-group">
+        <label class="col-sm-2 control-label" for="courier-pick">Courier</label>
+        <div class="col-sm-10">
+          {# a native <select> can't show logos, so a Bootstrap dropdown sets the hidden courier input #}
+          <input type="hidden" name="courier" value="{{ picked }}" data-api="{{ enabled[picked].api ? 1 : 0 }}" />
+          <div class="dropdown cp-dd">
+            <button type="button" id="courier-pick" class="form-control cp-dd-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <span class="cp-dd-current">{% if enabled[picked].logo %}<span class="cp-logo"><img src="{{ enabled[picked].logo }}" alt="" width="20" height="20" /></span>{% endif %}<span>{{ enabled[picked].name }}</span></span>
+              <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="courier-pick">
+              {% for code, courier in enabled %}
+              <li{% if code == picked %} class="active"{% endif %}><a href="#" data-code="{{ code }}" data-api="{{ courier.api ? 1 : 0 }}"><span class="cp-logo">{% if courier.logo %}<img src="{{ courier.logo }}" alt="" width="20" height="20" />{% else %}<span class="cp-initial" aria-hidden="true">{{ courier.name|first|upper }}</span>{% endif %}</span><span>{{ courier.name }}</span></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      {# customer, address, cash and weight come from the order; not shown, still sent #}
+      <input type="hidden" name="name" value="{{ name }}" />
+      <input type="hidden" name="phone" value="{{ phone }}" />
+      <input type="hidden" name="address" value="{{ address }}" />
+      <input type="hidden" name="cod_amount" value="{{ cod_amount }}" />
+      <input type="hidden" name="weight" value="{{ weight }}" />
+      <input type="hidden" name="value" value="{{ value }}" />
+      <div class="form-group" data-for="manual">
+        <label class="col-sm-2 control-label" for="courier-tracking">Tracking number</label>
+        <div class="col-sm-10"><input type="text" name="tracking_code" id="courier-tracking" class="form-control" maxlength="64" placeholder="From the courier's receipt or booking" /></div>
+      </div>
+      <div class="form-group" data-for="pathao">
+        <label class="col-sm-2 control-label" for="courier-pathao-city">Pathao area</label>
+        <div class="col-sm-4"><select name="pathao_city" id="courier-pathao-city" class="form-control" data-list="city"><option value="">City…</option></select></div>
+        <div class="col-sm-3"><select name="pathao_zone" class="form-control" data-list="zone" aria-label="Zone" disabled><option value="">Zone…</option></select></div>
+        <div class="col-sm-3"><select name="pathao_area" class="form-control" data-list="area" aria-label="Area (optional)" disabled><option value="">Area (optional)</option></select></div>
+      </div>
+      <div class="form-group" data-for="ecourier">
+        <label class="col-sm-2 control-label" for="courier-ec-city">eCourier area</label>
+        <div class="col-sm-3"><select name="ec_city" id="courier-ec-city" class="form-control" data-ec="ec_city"><option value="">City…</option></select></div>
+        <div class="col-sm-3"><select name="ec_thana" class="form-control" data-ec="ec_thana" aria-label="Thana" disabled><option value="">Thana…</option></select></div>
+        <div class="col-sm-2"><select name="ec_postcode" class="form-control" data-ec="ec_postcode" aria-label="Post code" disabled><option value="">Post code…</option></select></div>
+        <div class="col-sm-2"><select name="ec_area" class="form-control" data-ec="ec_area" aria-label="Area" disabled><option value="">Area…</option></select></div>
+      </div>
+      <div class="form-group" data-for="redx">
+        <label class="col-sm-2 control-label" for="courier-redx-area">RedX area</label>
+        <div class="col-sm-10">
+          <input type="text" id="courier-redx-area" class="form-control" list="courier-redx-areas" placeholder="Type to search the area…" />
+          <datalist id="courier-redx-areas"></datalist>
+          <input type="hidden" name="redx_area" /><input type="hidden" name="redx_area_name" />
+        </div>
+      </div>
+      <div class="form-group" data-api-only>
+        <label class="col-sm-2 control-label" for="courier-note">Note</label>
+        <div class="col-sm-10"><input type="text" name="note" value="{{ note }}" id="courier-note" class="form-control" placeholder="Delivery instructions (optional)" /></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <div class="col-sm-offset-2 col-sm-10"><button type="submit" class="btn btn-primary" id="courier-send"><i class="fa fa-paper-plane"></i> Send to courier</button></div>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<style>
+#courier-panel .cp-logo { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 3px; border: 1px solid #eef2f6; border-radius: 8px; background: #fff; }
+#courier-panel .cp-logo img { width: 100%; height: 100%; object-fit: contain; }
+#courier-panel .cp-initial { color: #475569; font-weight: 700; }
+#courier-panel .cp-shipped { display: inline-flex; align-items: center; gap: 10px; }
+#courier-panel .cp-dd-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; background: #fff; }
+#courier-panel .cp-dd-current, #courier-panel .cp-dd .dropdown-menu a { display: flex; align-items: center; gap: 8px; }
+#courier-panel .cp-dd .dropdown-menu { width: 100%; }
+#courier-panel .cp-dd .dropdown-menu a { padding: 6px 12px; }
+#courier-panel .cp-dd .cp-logo { width: 26px; height: 26px; padding: 2px; border-radius: 6px; }
+</style><script>
+(function() {
+	var token = '&user_token={{ user_token }}', $panel = $('#courier-panel'), $alert = $panel.find('.courier-alert');
+	function say(type, msg) { $alert.html($('<div class="alert alert-' + type + '"></div>').text(msg)); }
+	function reload() { $panel.parent().load('index.php?route=sale/courier/panel' + token + '&order_id={{ order_id }}'); }
+
+	$('#courier-refresh').on('click', function() {
+		var $b = $(this).prop('disabled', true);
+		$.post('index.php?route=sale/courier/refresh' + token, { order_id: {{ order_id }} }, function(json) {
+			if (json.error) { say('danger', json.error); } else { $('#courier-status').text(json.status); }
+		}, 'json').fail(function() { say('danger', 'Request failed.'); }).always(function() { $b.prop('disabled', false); });
+	});
+
+	var $form = $('#courier-form');
+	if (!$form.length) return;
+
+	// order's district / upazila, used to preselect the matching list option
+	var want = { city: {{ area_city|json_encode }}, zone: {{ area_zone|json_encode }}, postcode: {{ area_postcode|json_encode }} }, picked = {};
+	function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+	// exact name match first, then a name starting with the wanted text (e.g. "Mirpur" -> "Mirpur 1")
+	function pick($select, text) {
+		var w = norm(text), $opts = $select.find('option').filter(function() { return this.value; }), hit;
+		if (!w) return false;
+		hit = $opts.filter(function() { return norm($(this).text()) === w; }).first();
+		if (!hit.length) hit = $opts.filter(function() { return norm($(this).text()).indexOf(w) === 0; }).first();
+		if (!hit.length) return false;
+		$select.val(hit.val()).trigger('change');
+		return true;
+	}
+
+	function fill($select, type, parent, placeholder) {
+		$select.prop('disabled', true).html('<option value="">Loading…</option>');
+		$.getJSON('index.php?route=sale/courier/locations' + token + '&type=' + type + '&parent_id=' + (parent || 0), function(json) {
+			if (json.error) { say('danger', json.error); $select.html('<option value="">' + placeholder + '</option>'); return; }
+			$select.html('<option value="">' + placeholder + '</option>');
+			json.items.forEach(function(i) { $select.append($('<option></option>').val(i.id).text(i.name)); });
+			$select.prop('disabled', false);
+			if (!picked[type]) { // only once, so a manual change sticks
+				picked[type] = true;
+				// city and zone are required by Pathao; area is optional
+				if (!pick($select, want[type]) && type != 'area') reveal('pathao');
+			}
+		});
+	}
+
+	// eCourier: city -> thana -> post code -> area, each list keyed by the names chosen above it
+	var ecOrder = ['ec_city', 'ec_thana', 'ec_postcode', 'ec_area'];
+	var ecLabel = { ec_city: 'City…', ec_thana: 'Thana…', ec_postcode: 'Post code…', ec_area: 'Area…' };
+	function ecSelect(type) { return $form.find('[data-ec="' + type + '"]'); }
+	function ecFill(type) {
+		var $s = ecSelect(type);
+		$s.prop('disabled', true).html('<option value="">Loading…</option>');
+		$.getJSON('index.php?route=sale/courier/locations' + token + '&type=' + type, {
+			city: ecSelect('ec_city').val() || '', thana: ecSelect('ec_thana').val() || '', postcode: ecSelect('ec_postcode').val() || ''
+		}, function(json) {
+			$s.html('<option value="">' + ecLabel[type] + '</option>');
+			if (json.error) { say('danger', json.error); return; }
+			json.items.forEach(function(i) { $s.append($('<option></option>').val(i.id).text(i.name)); });
+			$s.prop('disabled', false);
+			// preselect from the order once (district, upazila, postcode); a list with one choice takes it
+			if (!picked[type]) {
+				picked[type] = true;
+				var hint = { ec_city: want.city, ec_thana: want.zone, ec_postcode: want.postcode, ec_area: want.zone }[type];
+				if (!pick($s, hint)) {
+					if (json.items.length === 1) $s.val(json.items[0].id).trigger('change'); else reveal('ecourier');
+				}
+			}
+		});
+	}
+	$form.find('[data-ec]').on('change', function() {
+		var next = ecOrder.indexOf($(this).data('ec')) + 1;
+		ecOrder.slice(next).forEach(function(t) { ecSelect(t).prop('disabled', true).html('<option value="">' + ecLabel[t] + '</option>'); });
+		if (this.value && ecOrder[next]) ecFill(ecOrder[next]);
+	});
+
+	var loaded = {}, manual = {};
+	function reveal(courier) { manual[courier] = true; showFor($form.find('[name=courier]').val()); }
+	function showFor(courier) {
+		var api = $form.find('[name=courier]').attr('data-api') == 1;
+		$form.find('[data-for]').hide().filter('[data-for="' + (api ? courier : 'manual') + '"]').show();
+		$form.find('[data-api-only]').toggle(api);
+		// area rows stay hidden while they fill from the order; shown only when something could not be matched
+		if (!manual[courier]) $form.find('[data-for=pathao],[data-for=ecourier],[data-for=redx]').hide();
+		$('#courier-send').html(api ? '<i class="fa fa-paper-plane"></i> Send to courier' : '<i class="fa fa-save"></i> Save tracking number');
+		if (courier == 'pathao' && !loaded.pathao) { loaded.pathao = true; fill($form.find('[data-list=city]'), 'city', 0, 'City…'); }
+		if (courier == 'ecourier' && !loaded.ecourier) { loaded.ecourier = true; ecFill('ec_city'); }
+		if (courier == 'redx' && !loaded.redx) {
+			loaded.redx = true;
+			$.getJSON('index.php?route=sale/courier/locations' + token + '&type=redx', function(json) {
+				if (json.error) { say('danger', json.error); return; }
+				var $list = $('#courier-redx-areas');
+				json.items.forEach(function(i) { $list.append($('<option></option>').attr('data-id', i.id).val(i.name)); });
+				// preselect "Upazila (District)" from the order: exact area+district, then area alone, then area prefix
+				var area = norm(want.zone), district = norm(want.city), names = json.items.map(function(i) { return i.name; }), hit;
+				function split(n) { var m = n.match(/^(.*?)(?: \((.*)\))?$/); return { a: norm(m[1]), d: norm(m[2]) }; }
+				if (area) {
+					hit = names.filter(function(n) { var s = split(n); return s.a === area && s.d === district; })[0]
+						|| names.filter(function(n) { return split(n).a === area; })[0]
+						|| names.filter(function(n) { var s = split(n); return s.a.indexOf(area) === 0 && (!district || s.d === district); })[0];
+				}
+				if (hit) $('#courier-redx-area').val(hit).trigger('change');
+				else reveal('redx');
+			});
+		}
+	}
+	$form.find('.cp-dd .dropdown-menu a').on('click', function(e) {
+		e.preventDefault();
+		var $a = $(this);
+		$form.find('[name=courier]').val($a.data('code')).attr('data-api', $a.data('api'));
+		$a.closest('li').addClass('active').siblings().removeClass('active');
+		$form.find('.cp-dd-current').html($a.html());
+		$form.find('#courier-pick').trigger('focus');
+		showFor($a.data('code'));
+	});
+	showFor($form.find('[name=courier]').val());
+
+	$form.find('[data-list=city]').on('change', function() {
+		$form.find('[data-list=area]').prop('disabled', true).html('<option value="">Area (optional)</option>');
+		if (this.value) fill($form.find('[data-list=zone]'), 'zone', this.value, 'Zone…'); else $form.find('[data-list=zone]').prop('disabled', true).html('<option value="">Zone…</option>');
+	});
+	$form.find('[data-list=zone]').on('change', function() {
+		if (this.value) fill($form.find('[data-list=area]'), 'area', this.value, 'Area (optional)');
+	});
+	// RedX: the typed area must match a name from the list
+	$('#courier-redx-area').on('input change', function() {
+		var opt = $('#courier-redx-areas option').filter(function() { return this.value === $('#courier-redx-area').val(); }).first();
+		$form.find('[name=redx_area]').val(opt.length ? opt.attr('data-id') : '');
+		$form.find('[name=redx_area_name]').val(opt.length ? opt.val().replace(/ \(.*\)$/, '') : '');
+	});
+
+	$form.on('submit', function(e) {
+		e.preventDefault();
+		var $b = $('#courier-send').prop('disabled', true);
+		$alert.empty();
+		$.post('index.php?route=sale/courier/send' + token, $form.serialize(), function(json) {
+			if (json.error) { say('danger', json.error); return; }
+			reload();
+		}, 'json').fail(function() { say('danger', 'Request failed.'); }).always(function() { $b.prop('disabled', false); });
+	});
+})();
+</script>

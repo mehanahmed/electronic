@@ -1,0 +1,131 @@
+{{ header }}
+<link rel="stylesheet" href="catalog/view/theme/journal2/css/brothers-checkout.css?v=35"/>
+<div id="container" class="container j-container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li itemscope itemtype="http://data-vocabulary.org/Breadcrumb"><a href="{{ breadcrumb.href }}" itemprop="url"><span itemprop="title">{{ breadcrumb.text }}</span></a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}{{ column_right }}
+    {% if column_left and column_right %}
+      {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+      {% set class = 'col-sm-9' %}
+    {% else %}
+      {% set class = 'col-sm-12' %}
+    {% endif %}
+    {# Cart in the checkout's style. Same form fields, actions and cart.remove() calls as before.
+       Not rendered: the coupon / estimate-shipping / gift-certificate boxes ({{ modules }}) - no coupons or
+       vouchers are in use and delivery is priced at checkout. To bring them back, output {{ module }} for each. #}
+    <div id="content" class="{{ class }} bx-success bx-cart">{{ content_top }}
+      <ol class="bx-co-steps" aria-label="Checkout progress">
+        <li class="is-current" aria-current="step">Shopping cart</li>
+        <li><a href="{{ checkout }}">Secure checkout</a></li>
+        <li>Order complete</li>
+      </ol>
+
+      {% set item_count = 0 %}{% for product in products %}{% set item_count = item_count + product.quantity %}{% endfor %}
+      <header class="bx-cart-head">
+        <h1 class="bx-cart-title">{{ heading_title }}</h1>
+        <span>{{ item_count + vouchers|length }} {{ (item_count + vouchers|length) == 1 ? 'item' : 'items' }}</span>
+      </header>
+
+      {% if attention %}<div class="bx-cart-alert is-info" role="status">{{ attention }}</div>{% endif %}
+      {% if success %}<div class="bx-cart-alert is-ok" role="status">{{ success }}</div>{% endif %}
+      {% if error_warning %}<div class="bx-cart-alert is-warn" role="alert">{{ error_warning }}</div>{% endif %}
+
+      <div class="bx-cart-grid">
+        <form class="bx-ok-card bx-cart-items" action="{{ action }}" method="post" enctype="multipart/form-data">
+          <ul class="bx-cart-list">
+            {% for product in products %}
+            <li class="bx-cart-row{% if not product.stock %} is-short{% endif %}">
+              <a class="bx-cart-img" href="{{ product.href }}">{% if product.thumb %}<img src="{{ product.thumb }}" alt="" width="88" height="88" loading="lazy"/>{% endif %}</a>
+              <div class="bx-cart-info">
+                <a class="bx-cart-name" href="{{ product.href }}">{{ product.name }}</a>
+                {% if product.option %}
+                <ul class="bx-co-opts">{% for option in product.option %}<li><span>{{ option.name|e }}</span> {{ option.value|e }}</li>{% endfor %}</ul>
+                {% endif %}
+                {% if product.recurring %}<p class="bx-cart-meta">{{ text_recurring_item }}: {{ product.recurring }}</p>{% endif %}
+                {% if product.reward %}<p class="bx-cart-meta">{{ product.reward }}</p>{% endif %}
+                {% if product.quantity > 1 %}<p class="bx-cart-meta">{{ product.price }} each</p>{% endif %}
+                {% if not product.stock %}<p class="bx-cart-stock">Not enough stock for this quantity</p>{% endif %}
+                <div class="bx-cart-controls">
+                  <div class="bx-cart-qty">
+                    <button type="button" class="bx-qty-btn" data-step="-1" aria-label="Decrease quantity of {{ product.name }}">&minus;</button>
+                    <input type="text" name="quantity[{{ product.cart_id }}]" value="{{ product.quantity }}" inputmode="numeric" aria-label="Quantity of {{ product.name }}"/>
+                    <button type="button" class="bx-qty-btn" data-step="1" aria-label="Increase quantity of {{ product.name }}">+</button>
+                  </div>
+                  <button type="button" class="bx-cart-remove" onclick="cart.remove('{{ product.cart_id }}');">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>{{ button_remove }}
+                  </button>
+                </div>
+              </div>
+              <strong class="bx-cart-line">{{ product.total }}</strong>
+            </li>
+            {% endfor %}
+            {% for voucher in vouchers %}
+            <li class="bx-cart-row">
+              <span class="bx-cart-img"></span>
+              <div class="bx-cart-info">
+                <span class="bx-cart-name">{{ voucher.description }}</span>
+                <div class="bx-cart-controls">
+                  <button type="button" class="bx-cart-remove" onclick="voucher.remove('{{ voucher.key }}');">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>{{ button_remove }}
+                  </button>
+                </div>
+              </div>
+              <strong class="bx-cart-line">{{ voucher.amount }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+          <noscript><button type="submit" class="bx-ok-btn is-secondary">{{ button_update }}</button></noscript>
+        </form>
+
+        <aside class="bx-ok-card bx-cart-summary">
+          <h2>Order summary</h2>
+          <dl class="bx-ok-totals">
+            {% for total in totals %}
+            <div class="{{ loop.last ? 'is-total' : '' }}"><dt>{{ total.title }}</dt><dd>{{ total.text }}</dd></div>
+            {% endfor %}
+          </dl>
+          <p class="bx-cart-note">Delivery charge is added at checkout, based on your address.</p>
+          <a class="bx-ok-btn bx-cart-go" href="{{ checkout }}">Proceed to checkout</a>
+          <a class="bx-ok-link bx-cart-back" href="{{ continue }}">Continue shopping</a>
+        </aside>
+      </div>
+
+      {% if totals %}{% set grand = totals|last %}
+      {# phones only: total + checkout pinned above the bottom nav #}
+      <div class="bx-cart-bar">
+        <div class="bx-cart-bar-total"><span>{{ grand.title }}</span><strong>{{ grand.text }}</strong></div>
+        <a href="{{ checkout }}" class="bx-cart-bar-btn">Checkout</a>
+      </div>
+      {% endif %}
+      <script>
+        (function () {
+          // -/+ and typed quantities save on their own (the form posts to checkout/cart/edit as before)
+          var $items = $('.bx-cart-items'), form = $items[0], timer;
+          // #content has a transform, which would pin the bar to it instead of the screen
+          $('.bx-cart-bar').appendTo('body');
+          if ($('.bx-cart-bar').length) $('body').addClass('bx-has-cart-bar');
+          function save() {
+            clearTimeout(timer);
+            timer = setTimeout(function () { $items.addClass('is-saving'); form.submit(); }, 600);
+          }
+          $items.on('click', '.bx-qty-btn', function () {
+            var $input = $(this).siblings('input'), qty = (parseInt($input.val(), 10) || 1) + Number($(this).data('step'));
+            if (qty < 1) return; // going below 1 is the Remove button's job
+            $input.val(qty);
+            save();
+          });
+          $items.on('change', 'input[name^="quantity"]', function () {
+            if (!(parseInt(this.value, 10) > 0)) this.value = 1;
+            save();
+          });
+          $items.on('keydown', 'input[name^="quantity"]', function (e) { if (e.key === 'Enter') { e.preventDefault(); $(this).trigger('change'); } });
+        })();
+      </script>
+      {{ content_bottom }}</div>
+  </div>
+</div>
+{{ footer }}

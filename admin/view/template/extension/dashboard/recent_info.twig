@@ -1,0 +1,38 @@
+<div class="panel panel-default bx-card bx-card-orders">
+  <span class="bx-stat-icon" aria-hidden="true"><i class="fa fa-shopping-cart"></i></span>
+  <div class="panel-heading">
+    <h3 class="panel-title">{{ heading_title }}</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <td class="text-right">{{ column_order_id }}</td>
+          <td>{{ column_customer }}</td>
+          <td>{{ column_status }}</td>
+          <td>{{ column_date_added }}</td>
+          <td class="text-right">{{ column_total }}</td>
+          <td class="text-right">{{ column_action }}</td>
+        </tr>
+      </thead>
+      <tbody>
+        {% if orders %}
+        {% for order in orders %}
+        <tr>
+          <td class="text-right bx-order-id">#{{ order.order_id }}</td>
+          <td>{{ order.customer }}</td>
+          <td><span class="bx-status" data-status="{{ order.status|lower }}">{{ order.status }}</span></td>
+          <td>{{ order.date_added }}</td>
+          <td class="text-right">{{ order.total }}</td>
+          <td class="text-right"><a href="{{ order.view }}" data-toggle="tooltip" title="{{ button_view }}" class="btn btn-info"><i class="fa fa-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+          <td class="text-center" colspan="6">{{ text_no_results }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>

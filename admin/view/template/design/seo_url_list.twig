@@ -1,0 +1,161 @@
+{{ header }}{{ column_left }}
+{# SEO URL list (design/seo_url): page-type tabs, search by keyword / query / page name, Add / Edit in a modal. Card look from view/stylesheet/bx-list.css, as on Banners and Manufacturers. #}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+    <h1 class="sr-only">{{ heading_title }}</h1>
+
+    <section class="ct-card">
+      <nav class="su-tabs" aria-label="Page type">
+        <ul class="nav ct-tabs">
+          {% for tab in tabs %}
+          <li{% if tab.active %} class="active"{% endif %}><a href="{{ tab.href }}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }} <span class="su-count">{{ tab.count }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+
+      <div class="ct-toolbar">
+        <form method="get" action="index.php" class="su-find" role="search">
+          <input type="hidden" name="route" value="design/seo_url" />
+          <input type="hidden" name="user_token" value="{{ user_token }}" />
+          {% if filter_type %}<input type="hidden" name="filter_type" value="{{ filter_type }}" />{% endif %}
+          {% if filter_query %}<input type="hidden" name="filter_query" value="{{ filter_query }}" />{% endif %}
+          {% if sort != 'keyword' or order != 'ASC' %}<input type="hidden" name="sort" value="{{ sort }}" /><input type="hidden" name="order" value="{{ order }}" />{% endif %}
+          <label class="ct-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="filter_keyword" value="{{ filter_keyword }}" placeholder="Search by page name or keyword" aria-label="Search SEO URLs by page name, keyword or query" autocomplete="off" />
+          </label>
+          {% if multi_store %}
+          <select name="filter_store_id" class="form-control su-select" aria-label="{{ entry_store }}" onchange="this.form.submit()">
+            <option value="">All stores</option>
+            <option value="0"{% if filter_store_id == '0' %} selected{% endif %}>{{ text_default }}</option>
+            {% for store in stores %}<option value="{{ store.store_id }}"{% if filter_store_id == store.store_id|trim %} selected{% endif %}>{{ store.name }}</option>{% endfor %}
+          </select>
+          {% endif %}
+          {% if multi_language %}
+          <select name="filter_language_id" class="form-control su-select" aria-label="{{ entry_language }}" onchange="this.form.submit()">
+            <option value="">All languages</option>
+            {% for language in languages %}<option value="{{ language.language_id }}"{% if filter_language_id == language.language_id|trim %} selected{% endif %}>{{ language.name }}</option>{% endfor %}
+          </select>
+          {% endif %}
+          <button type="submit" class="ct-btn ct-btn-ghost">Search</button>
+          {% if filter_keyword or filter_query or filter_store_id != '' or filter_language_id %}
+          <a href="index.php?route=design/seo_url&amp;user_token={{ user_token }}{% if filter_type %}&amp;filter_type={{ filter_type }}{% endif %}" class="su-clear">Clear</a>
+          {% endif %}
+        </form>
+        <div class="ct-actions">
+          <button type="button" class="ct-btn ct-btn-danger" id="ct-delete" hidden>{{ button_delete }} <span id="ct-sel"></span></button>
+          <a href="{{ add }}" class="ct-btn ct-btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3Z"/></svg> {{ button_add }}</a>
+        </div>
+      </div>
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-seo-url">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th class="ct-col-check"><input type="checkbox" class="ct-check" id="ct-all" aria-label="Select all on this page" /></th>
+                <th><a href="{{ sort_query }}" class="ct-sort{% if sort == 'query' %} is-{{ order|lower }}{% endif %}">Page
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th><a href="{{ sort_keyword }}" class="ct-sort{% if sort == 'keyword' %} is-{{ order|lower }}{% endif %}">{{ column_keyword }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                {% if multi_store %}<th class="su-col-meta"><a href="{{ sort_store }}" class="ct-sort{% if sort == 'store_id' %} is-{{ order|lower }}{% endif %}">{{ column_store }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>{% endif %}
+                {% if multi_language %}<th class="su-col-meta"><a href="{{ sort_language }}" class="ct-sort{% if sort == 'language_id' %} is-{{ order|lower }}{% endif %}">{{ column_language }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>{% endif %}
+                <th class="ct-col-action"><span class="sr-only">{{ column_action }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set cols = 4 + (multi_store ? 1 : 0) + (multi_language ? 1 : 0) %}
+              {% for seo_url in seo_urls %}
+              {% set title = seo_url.name ?: seo_url.query %}
+              <tr class="ct-row" data-name="{{ (seo_url.name ~ ' ' ~ seo_url.keyword)|lower }}">
+                <td class="ct-col-check"><input type="checkbox" class="ct-check" name="selected[]" value="{{ seo_url.seo_url_id }}" aria-label="Select {{ title }}"{% if seo_url.seo_url_id in selected %} checked="checked"{% endif %} /></td>
+                <td>
+                  <div class="ct-node">
+                    <span class="ct-ico su-ico su-{{ seo_url.type }}" aria-hidden="true">
+                      {% if seo_url.type == 'product' %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+                      {% elseif seo_url.type == 'category' %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                      {% elseif seo_url.type == 'manufacturer' %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><circle cx="7" cy="7" r="1.5"/></svg>
+                      {% elseif seo_url.type == 'information' %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                      {% elseif seo_url.type == 'landing' %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2a2.1 2.1 0 0 0-3-3z"/><path d="M12 15 9 12a15 15 0 0 1 9-9c1 0 3 2 3 3a15 15 0 0 1-9 9z"/></svg>
+                      {% else %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>{% endif %}
+                    </span>
+                    <span class="ct-text">
+                      <a href="{{ seo_url.edit }}" class="ct-title">{{ title }}</a>
+                      <span class="ct-sub">{{ seo_url.type_label }} · {{ seo_url.query }}{% if not seo_url.name and seo_url.type != 'other' %} · <span class="su-missing">page not found</span>{% endif %}</span>
+                    </span>
+                  </div>
+                </td>
+                <td><a href="{{ seo_url.view }}" class="su-keyword" target="_blank" rel="noopener" title="Open on the website">/{{ seo_url.keyword }}</a></td>
+                {% if multi_store %}<td class="su-col-meta">{{ seo_url.store }}</td>{% endif %}
+                {% if multi_language %}<td class="su-col-meta">{{ seo_url.language }}</td>{% endif %}
+                <td class="ct-col-action">
+                  <a href="{{ seo_url.edit }}" class="ct-icon" data-toggle="tooltip" title="{{ button_edit }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="sr-only">{{ button_edit }} {{ title }}</span></a>
+                  <button type="button" class="ct-icon ct-icon-danger" data-delete-one data-toggle="tooltip" title="{{ button_delete }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span class="sr-only">{{ button_delete }} {{ title }}</span></button>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="{{ cols }}" class="ct-empty">{{ filter_keyword ? 'No SEO URL matches “' ~ filter_keyword ~ '”.' : text_no_results }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+      <footer class="ct-foot">
+        <span class="ct-results">{{ results }}</span>
+        {{ pagination }}
+      </footer>
+    </section>
+  </div>
+</div>
+<div class="modal fade ct-modal" id="ct-modal" tabindex="-1" role="dialog" aria-labelledby="ct-modal-title">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="ct-modal-title">{{ text_add }}</h4>
+      </div>
+      <div class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="ct-btn ct-btn-ghost" data-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="ct-btn ct-btn-primary" id="ct-save"><i class="fa fa-circle-o-notch fa-spin ct-spin" aria-hidden="true" hidden></i> {{ button_save }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+.su-tabs { padding: 14px 20px 0; }
+.su-tabs .ct-tabs { margin: 0; }
+.su-count { margin-left: 4px; color: #94a3b8; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ct-tabs > li.active .su-count { color: #0369a1; }
+.su-find { display: flex; flex: 1 1 420px; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.su-find .ct-search { flex: 1 1 260px; max-width: 360px; }
+.su-select { width: auto; height: 40px; border-color: #e2e8f0; border-radius: 10px; box-shadow: none; }
+.su-clear { color: #64748b; font-size: 13px; text-decoration: underline; }
+.su-ico.su-product { background: #e0f2fe; color: #0369a1; }
+.su-ico.su-category { background: #fef3c7; color: #b45309; }
+.su-ico.su-manufacturer { background: #ede9fe; color: #6d28d9; }
+.su-ico.su-information { background: #dcfce7; color: #15803d; }
+.su-ico.su-landing { background: #ffe4e6; color: #be123c; }
+.su-ico.su-other { background: #f1f5f9; color: #475569; }
+.su-keyword { color: #0f172a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+.su-keyword:hover, .su-keyword:focus { color: #0369a1; }
+.su-missing { color: #b91c1c; }
+.su-col-meta { width: 130px; }
+@media (max-width: 767px) {
+	.su-tabs { padding: 12px 12px 0; }
+	.su-tabs .ct-tabs { flex-wrap: nowrap; overflow-x: auto; }
+	.su-tabs .ct-tabs > li > a { white-space: nowrap; }
+	.su-find .ct-search { max-width: none; }
+	.su-col-meta { display: none !important; }
+}
+</style>
+<script>
+function ctInit() { ctList('#form-seo-url', '{{ text_confirm }}'); }
+ctInit();
+ctModalForm({ route: 'design/seo_url', id: 'seo_url_id', form: '#form-seo-url-edit', token: '{{ user_token }}', titleAdd: '{{ text_add }}', titleEdit: '{{ text_edit }}', onReload: ctInit });
+</script>
+{{ footer }}

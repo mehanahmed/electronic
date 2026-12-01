@@ -1,0 +1,26 @@
+# live database password: never commit
+/config.php
+/admin/config.php
+.claude/local/
+
+# database dumps (customer data) and migrations run by hand
+*.sql
+
+# logs
+error_log
+*.log
+
+# generated at runtime: cache, sessions, OCMOD copies, uploads
+/system/storage/
+/journal-cache/
+/image/cache/
+
+# uploaded product, banner and page images (kept on the server)
+/image/catalog/
+/image/data/
+/image/photo_*.jpg
+
+# editor backups
+.claude/backup/
+*.orig
+*.bak

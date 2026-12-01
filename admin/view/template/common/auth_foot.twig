@@ -1,0 +1,14 @@
+</main>
+<script>
+  document.querySelectorAll('.toggle[data-target]').forEach(function (btn) {
+    var input = document.getElementById(btn.getAttribute('data-target'));
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show);
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+</script>
+</body>
+</html>

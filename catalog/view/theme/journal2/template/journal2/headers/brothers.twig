@@ -1,0 +1,410 @@
+<header class="bx-header">
+  <div class="header">
+    <div id="header" class="bx-header-inner">
+      <div class="bx-top">
+        <div class="bx-wrap bx-top-row">
+          {# phone only: opens Journal's category menu via its own .mobile-trigger handler #}
+          <button class="bx-burger" type="button" aria-label="Open menu" onclick="document.querySelector('.bx-menu .mobile-trigger').click()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <a class="bx-logo" href="{{ home | replace('index.php?route=common/home', '') }}">
+            {# logo from admin Settings › Logo #}
+            <img src="{{ logo ?: 'image/catalog/LOGO/logo-horizontal-light.png' }}"{% if logo_size %} width="{{ logo_size[0] }}" height="{{ logo_size[1] }}"{% endif %} alt="{{ name }}"/>
+          </a>
+
+          <div class="bx-search journal-search" role="search">
+            {{ search }}
+          </div>
+
+          <ul class="bx-actions">
+            {% if telephone %}
+            <li class="bx-action bx-action-hotline">
+              <a class="bx-action-link" href="tel:{{ telephone | replace({' ': '', '-': ''}) }}">
+                <span class="bx-chip"><svg class="bx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                <span class="bx-action-text"><strong>Hotline</strong><small>{{ telephone }}</small></span>
+              </a>
+            </li>
+            {% endif %}
+            {# no customer accounts or wishlist on this store (see catalog/controller/startup/bx_no_accounts.php); guests track orders instead #}
+            <li class="bx-action bx-action-track">
+              <a class="bx-action-link" href="index.php?route=information/track">
+                <span class="bx-chip"><svg class="bx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
+                <span class="bx-action-text"><strong>Track order</strong><small>Where's my order?</small></span>
+              </a>
+            </li>
+            <li class="bx-action bx-action-cart journal-cart">
+              {{ cart }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <nav class="bx-menu journal-menu" aria-label="Categories">
+        <div class="bx-wrap">
+          {{ journal2.settings.get('config_mega_menu') }}
+        </div>
+      </nav>
+    </div>
+  </div>
+  {# phones only: fixed bottom navigation (styles in brothers-header.css) #}
+  <nav class="bx-bottom-nav" aria-label="Quick links">
+    <a class="bx-bn-item" data-route="common/home" href="{{ home }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      <span>Home</span>
+    </a>
+    <button class="bx-bn-item" type="button" onclick="document.querySelector('.bx-menu .mobile-trigger').click()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Categories</span>
+    </button>
+    <a class="bx-bn-item bx-bn-cart" data-route="checkout/cart" href="{{ shopping_cart }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Cart</span>
+      <b class="bx-bn-badge" aria-label="items in cart">0</b>
+    </a>
+    <a class="bx-bn-item" data-route="information/track" href="index.php?route=information/track">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+      <span>Track</span>
+    </a>
+    {% if telephone %}
+    <a class="bx-bn-item" href="tel:{{ telephone | replace({' ': '', '-': ''}) }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>Call</span>
+    </a>
+    {% endif %}
+  </nav>
+  <script>
+  /* PWA: catch Chrome/Edge's install offer as early as possible (it can fire before the page is ready) */
+  window.bxInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.bxInstallPrompt = e; });
+  window.addEventListener('appinstalled', function () { window.bxInstallPrompt = null; });
+  /* bottom nav: highlight the current page */
+  (function () {
+    var route = (location.search.match(/[?&]route=([^&]+)/) || [])[1] || (location.pathname === '/' ? 'common/home' : '');
+    var items = document.querySelectorAll('.bx-bn-item[data-route]');
+    for (var i = 0; i < items.length; i++) {
+      var r = items[i].getAttribute('data-route');
+      if (route && (route === r || (r.slice(-1) === '/' && route.indexOf(r) === 0))) {
+        items[i].classList.add('is-active');
+        items[i].setAttribute('aria-current', 'page');
+      }
+    }
+  })();
+  /* cart count badge: mirror the item count from #cart-total, which journal.js rewrites after each cart change */
+  (function () {
+    var total = document.getElementById('cart-total');
+    var heading = total && total.closest('.heading');
+    if (!heading) return;
+    var bottomBadge = document.querySelector('.bx-bn-badge');
+    function sync() {
+      var n = parseInt(total.textContent, 10) || 0;
+      heading.setAttribute('data-count', n);
+      if (bottomBadge) bottomBadge.textContent = n;
+    }
+    sync();
+    new MutationObserver(sync).observe(total, { childList: true, characterData: true, subtree: true });
+  })();
+
+  /* "Order now" on every product card: adds 1 to cart, then goes to checkout (or to the product page when it needs options).
+     Injected here because cards come from ~13 Journal templates; the observer catches grids loaded later (filters, tabs). */
+  document.addEventListener('DOMContentLoaded', function () {
+    var $ = window.jQuery;
+    if (!$) return;
+    var checkout = 'index.php?route=checkout/checkout';
+    function addButtons() {
+      var added = false;
+      $('.product-grid-item .button-group').each(function () {
+        var group = $(this);
+        group.children('.wishlist').remove(); // no wishlist: it needs customer accounts, which this store does not use
+        if (group.children('.bx-order-now').length) return;
+        var m = (group.find('.cart a').attr('onclick') || '').match(/addToCart\('(\d+)'/);
+        if (!m) return; // out of stock / enquiry-only cards keep their own button
+        $('<a class="bx-order-now" role="button" href="#">Order now</a>').attr('data-product-id', m[1]).prependTo(group);
+        added = true;
+      });
+      if (added && $.fn.isotope) $('.product-grid').each(function () { if ($(this).data('isotope')) $(this).isotope('layout'); });
+    }
+    $(document).on('click', '.bx-order-now', function (e) {
+      e.preventDefault();
+      var btn = $(this);
+      if (btn.hasClass('is-loading')) return;
+      btn.addClass('is-loading');
+      $.ajax({ url: 'index.php?route=checkout/cart/add', type: 'post', dataType: 'json',
+               data: { product_id: btn.data('product-id'), quantity: 1 } })
+        .done(function (json) {
+          if (json && json.redirect) { location = json.redirect; return; }
+          if (json && json.success) { location = checkout; return; }
+          btn.removeClass('is-loading'); addToCart(String(btn.data('product-id'))); // let Journal show the error
+        })
+        .fail(function () { btn.removeClass('is-loading'); addToCart(String(btn.data('product-id'))); });
+    });
+    /* home categories section: title + subtitle (Journal's section settings have no subtitle field) */
+    $('.section-category .box-heading.box-sections').first().each(function () {
+      $(this).find('> ul > li > a').first().text('Featured Categories');
+      if (!$(this).children('.bx-section-sub').length) {
+        $('<p class="bx-section-sub">Get your desired product from featured category</p>').appendTo(this);
+      }
+    });
+
+    /* two promo banners just above the brand strip (home page only, where the strip lives) */
+    /* images, links and order come from admin: Design › Banners › "Home Promo" (common/header controller) */
+    var promos = {{ bx_promos ?: '[]' }};
+    $('.carousel-brand').first().each(function () {
+      if ($('.bx-promo-row').length || !promos.length) return;
+      var row = $('<div class="bx-promo-row"></div>');
+      $.each(promos, function (i, p) {
+        $('<a class="bx-promo"></a>').attr('href', p.href)
+          .append($('<img loading="lazy" width="620" height="286">').attr({ src: p.src, alt: p.alt }))
+          .appendTo(row);
+      });
+      row.insertBefore(this);
+    });
+
+    /* brand strip title + subtitle (reuses the carousel's own tab title, which Journal styled white-on-white) */
+    $('.carousel-brand .htabs.box-heading').first().each(function () {
+      $(this).find('a.atab').first().text('Authorized Distributor');
+      if (!$(this).children('.bx-section-sub').length) {
+        $('<p class="bx-section-sub">Our authorized distributor brands</p>').appendTo(this);
+      }
+    });
+
+    /* PWA install: register the (pass-through) service worker, keep Chrome's install prompt for the footer buttons.
+       iPhone Safari has no install prompt, so it gets "Share > Add to Home Screen" instructions instead. */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* http or old browser: buttons fall back to instructions */ });
+    }
+    function appHelp(html) {
+      var box = $('#bx-app-help');
+      if (!box.length) {
+        box = $('<div id="bx-app-help" class="bx-app-help" role="dialog" aria-modal="true" aria-labelledby="bx-app-help-title">' +
+          '<div class="bx-app-help-card"><button type="button" class="bx-app-help-x" aria-label="Close">&times;</button>' +
+          '<h4 id="bx-app-help-title">Install {{ config.get('config_name')|e('js') }}</h4><div class="bx-app-help-body"></div></div></div>').appendTo('body');
+        box.on('click', function (e) { if (e.target === this || $(e.target).is('.bx-app-help-x')) box.removeClass('is-open'); });
+        $(document).on('keydown', function (e) { if (e.key === 'Escape') box.removeClass('is-open'); });
+      }
+      box.find('.bx-app-help-body').html(html);
+      box.addClass('is-open').find('.bx-app-help-x').trigger('focus');
+    }
+    $(document).on('click', '.bx-app-btn', function () {
+      var ua = navigator.userAgent;
+      var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /android/i.test(ua);
+      var isChromium = /chrome|crios|edg\//i.test(ua) && !/opr\/|samsungbrowser/i.test(ua);
+      var wantsIPhone = $(this).data('platform') === 'ios';
+      var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+      if (installed) { appHelp('<p>The app is already installed on this device. Open <b>Brothers</b> from your home screen or app list.</p>'); return; }
+
+      // Best case: the browser offered an install, so show its real "Install app?" window
+      if (window.bxInstallPrompt && !wantsIPhone) {
+        var p = window.bxInstallPrompt;
+        p.prompt();
+        p.userChoice.then(function () { window.bxInstallPrompt = null; });
+        return;
+      }
+
+      // Installing needs HTTPS (only localhost is exempt), e.g. not http://192.168.x.x
+      if (!window.isSecureContext) {
+        appHelp('<p>Installing only works on the secure site. Open <b>https://brotherselectronicsbd.com</b> on your phone, then tap this button again.</p>');
+        return;
+      }
+      if (isIOS) {
+        appHelp('<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <span aria-hidden="true">(square with an up arrow)</span>.</li>' +
+          '<li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>');
+      } else if (wantsIPhone) {
+        appHelp('<p>To install on an iPhone, open <b>brotherselectronicsbd.com</b> in <b>Safari</b> on the iPhone, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>');
+      } else if (isAndroid) {
+        appHelp('<ol><li>Tap the <b>&#8942;</b> menu at the top right of ' + (isChromium ? 'Chrome' : 'your browser') + '.</li>' +
+          '<li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b> to confirm.</li></ol>');
+      } else if (isChromium) {
+        appHelp('<ol><li>Click the <b>install icon</b> at the right end of the address bar <span aria-hidden="true">(a screen with a down arrow)</span>.</li>' +
+          '<li>Or open the <b>&#8942;</b> menu &rarr; <b>Cast, save and share</b> &rarr; <b>Install page as app</b>.</li></ol>' +
+          '<p class="bx-app-help-note">If you closed the install offer before, the browser may hide it for a while; the menu option still works.</p>');
+      } else {
+        appHelp('<p>This browser can\'t install apps. Open <b>brotherselectronicsbd.com</b> in <b>Chrome</b> or <b>Edge</b> (or Safari on iPhone) and tap this button again.</p>');
+      }
+    });
+
+    /* product page: "Buy Now" next to Add to Cart (uses Journal's own add-to-cart, then goes to checkout on success)
+       and a "Save ৳X" badge next to a discounted price. Styles in brothers-theme.css. */
+    $('.product-info #button-cart').first().each(function () {
+      var cartBtn = $(this);
+      if (cartBtn.siblings('.bx-buy-now').length) return;
+      var buyBtn = $('<button type="button" class="bx-buy-now">Buy Now</button>').insertAfter(cartBtn);
+      var buying = false;
+      buyBtn.on('click', function () { buying = true; buyBtn.addClass('is-loading'); cartBtn.trigger('click'); });
+      $(document).ajaxComplete(function (e, xhr, settings) {
+        if (!buying || !/route=checkout\/cart\/add/.test(settings.url || '')) return;
+        buying = false;
+        var json = xhr.responseJSON || {};
+        if (json.success && !json.error) { location = 'index.php?route=checkout/checkout'; }
+        else { buyBtn.removeClass('is-loading'); } // missing option etc.: Journal shows the message
+      });
+    });
+    $('.product-info .right ul.price').first().each(function () {
+      var num = function (el) { return parseInt(($(el).text() || '').replace(/[^\d]/g, ''), 10) || 0; };
+      var oldP = num($(this).find('.price-old')), newP = num($(this).find('.price-new'));
+      if (oldP > newP && newP > 0 && !$(this).find('.bx-save').length) {
+        $('<li class="bx-save"></li>').text('Save ৳' + (oldP - newP).toLocaleString('en-US')).appendTo(this);
+      }
+    });
+
+    /* featured categories slider (desktop): prev/next arrows + mouse drag; layout lives in brothers-theme.css */
+    $('.section-category .product-grid').each(function () {
+      var grid = this, box = $(grid).parent();
+      var chevron = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+      var prev = $('<button type="button" class="bx-cat-arrow bx-prev" aria-label="Previous categories">' + chevron('M15 18l-6-6 6-6') + '</button>');
+      var next = $('<button type="button" class="bx-cat-arrow bx-next" aria-label="Next categories">' + chevron('M9 18l6-6-6-6') + '</button>');
+      box.append(prev, next);
+      function update() {
+        prev.toggleClass('is-off', grid.scrollLeft <= 2);
+        next.toggleClass('is-off', grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 2);
+      }
+      prev.on('click', function () { grid.scrollBy({ left: -grid.clientWidth * 0.8 }); });
+      next.on('click', function () { grid.scrollBy({ left: grid.clientWidth * 0.8 }); });
+      $(grid).on('scroll', update);
+      $(window).on('resize load', update);
+      update();
+
+      var down = false, moved = false, startX = 0, startLeft = 0;
+      grid.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; moved = false; startX = e.clientX; startLeft = grid.scrollLeft;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 5) { moved = true; grid.classList.add('is-dragging'); }
+        if (moved) grid.scrollLeft = startLeft - dx;
+      });
+      window.addEventListener('pointerup', function () {
+        if (!down) return;
+        down = false; grid.classList.remove('is-dragging');
+      });
+      grid.addEventListener('click', function (e) { // a drag must not open the category under the cursor
+        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+      }, true);
+      grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    });
+
+    /* brand logo strip: replace Journal's paged carousel with an endless right-to-left scroll (styles in brothers-theme.css) */
+    $(window).on('load', function () {
+      $('.carousel-brand .swiper-container').each(function () {
+        var box = $(this);
+        // brands left out of the strip (matched on the logo's alt text); their logo images are broken
+        var hidden = ['apple', 'xiaomi'];
+        box.find('.swiper-slide').filter(function () {
+          return hidden.indexOf($.trim($(this).find('img').attr('alt') || '').toLowerCase()) !== -1;
+        }).remove();
+        var first = box.find('.swiper-slide').first();
+        if (!first.length || box.hasClass('bx-marquee-on')) return;
+        var w = first.outerWidth();
+        if (this.swiper && this.swiper.destroy) this.swiper.destroy(true, true);
+        var track = box.find('.swiper-wrapper').removeAttr('style').addClass('bx-marquee');
+        var slides = track.children('.swiper-slide').removeAttr('style').css('width', w);
+        slides.clone().attr('aria-hidden', 'true').find('a').attr('tabindex', '-1').end().appendTo(track); // second copy makes the loop seamless
+        var dist = track[0].scrollWidth / 2;
+        track[0].style.setProperty('--bx-marquee-dist', -dist + 'px');
+        track.css('animation-duration', Math.round(dist / 40) + 's'); // ~40px per second
+        box.addClass('bx-marquee-on');
+      });
+    });
+
+    addButtons();
+    var t;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(addButtons, 100); })
+      .observe(document.body, { childList: true, subtree: true });
+  });
+  </script>
+  {# offer popup: picture, link and timing come from admin › Marketing › Offer Popup (common/header controller) #}
+  <style>
+    .bx-offer { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, .6); opacity: 0; transition: opacity .2s; }
+    .bx-offer.is-open { opacity: 1; }
+    .bx-offer-box { position: relative; max-width: min(92vw, 560px); transform: scale(.96); transition: transform .2s; }
+    .bx-offer.is-open .bx-offer-box { transform: none; }
+    .bx-offer-box img { display: block; max-width: 100%; max-height: 82vh; height: auto; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .4); }
+    /* inside the picture's top-right corner, so it never hangs off the image or the screen edge */
+    .bx-offer-close { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(15, 23, 42, .65); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; transition: background .15s; }
+    .bx-offer-close:hover { background: rgba(15, 23, 42, .9); }
+    .bx-offer-close:focus { outline: 0; box-shadow: none; } /* the theme rings every focused button; keep a ring for keyboard users only (next rule) */
+    .bx-offer-close:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    @media (max-width: 480px) { .bx-offer-close { top: 8px; right: 8px; width: 30px; height: 30px; font-size: 18px; } }
+    @media (prefers-reduced-motion: reduce) { .bx-offer, .bx-offer-box { transition: none; } }
+  </style>
+  <script>
+  (function () {
+    var offer = {{ bx_offer_popup ?: 'null' }};
+    if (!offer) return;
+
+    // how often: once per offer version, once a day, or once per browser session
+    var key = 'bx-offer-popup', now = Date.now();
+    function seen() {
+      try {
+        if (offer.frequency === 'session') return sessionStorage.getItem(key) === offer.version;
+        var s = JSON.parse(localStorage.getItem(key) || 'null');
+        if (!s || s.v !== offer.version) return false;
+        return offer.frequency === 'day' ? now - s.t < 864e5 : true;
+      } catch (e) { return false; }
+    }
+    function remember() {
+      try {
+        if (offer.frequency === 'session') sessionStorage.setItem(key, offer.version);
+        else localStorage.setItem(key, JSON.stringify({ v: offer.version, t: Date.now() }));
+      } catch (e) {}
+    }
+    if (seen()) return;
+
+    function open() {
+      var last = document.activeElement;
+      var wrap = document.createElement('div');
+      wrap.className = 'bx-offer';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      wrap.setAttribute('aria-label', offer.alt || 'Special offer');
+      wrap.tabIndex = -1; // focus goes to the popup itself on open, so the × gets no focus ring until someone tabs to it
+      wrap.style.outline = 'none';
+      var box = document.createElement('div');
+      box.className = 'bx-offer-box';
+      var img = document.createElement('img');
+      img.src = offer.src;
+      img.alt = offer.alt || 'Special offer';
+      var inner = img;
+      if (offer.link) {
+        inner = document.createElement('a');
+        inner.href = offer.link;
+        inner.appendChild(img);
+        inner.addEventListener('click', remember);
+      }
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'bx-offer-close';
+      close.setAttribute('aria-label', 'Close');
+      close.innerHTML = '&times;';
+      box.appendChild(inner);
+      box.appendChild(close);
+      wrap.appendChild(box);
+
+      function shut() {
+        remember();
+        wrap.classList.remove('is-open');
+        document.removeEventListener('keydown', onKey);
+        setTimeout(function () { wrap.remove(); }, 200);
+        if (last && last.focus) last.focus();
+      }
+      function onKey(e) { if (e.key === 'Escape') shut(); if (e.key === 'Tab') { e.preventDefault(); close.focus(); } }
+      close.addEventListener('click', shut);
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) shut(); });
+      document.addEventListener('keydown', onKey);
+
+      // only open once the picture has loaded, so visitors never see an empty box
+      img.onload = function () {
+        document.body.appendChild(wrap);
+        requestAnimationFrame(function () { wrap.classList.add('is-open'); });
+        wrap.focus();
+      };
+    }
+
+    var start = function () { setTimeout(open, Math.max(0, offer.delay) * 1000); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+  </script>
+</header>

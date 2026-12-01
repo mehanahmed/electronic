@@ -1,0 +1,348 @@
+{{ header }}{{ column_left }}
+{# Roles (user groups): same card look as the Users page. The ⋮ menu: Edit (name popup), Permissions (edit page), Delete. #}
+<div id="content" class="rp-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="rp-alert rp-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="rp-alert rp-alert-success" role="status">{{ success }}</div>{% endif %}
+
+    <section class="rp-card">
+      <div class="rp-toolbar">
+        <div class="rp-head">
+          <h1 class="rp-title">{{ heading_title }}</h1>
+          <p class="rp-sub">A role decides which admin pages its users can open and change.</p>
+        </div>
+        <div class="rp-toolbar-actions">
+          <label class="rp-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="rp-filter" placeholder="Search roles" aria-label="Search roles on this page" autocomplete="off" />
+          </label>
+          <button type="button" class="rp-btn rp-btn-danger-ghost" id="rp-delete" hidden>{{ button_delete }}<span id="rp-sel"></span></button>
+          <a href="{{ add }}" class="rp-btn rp-btn-primary" data-role-dialog>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3Z"/></svg>
+            {{ text_add }}
+          </a>
+        </div>
+      </div>
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-user-group">
+        <div class="rp-table-wrap">
+          <table class="rp-table">
+            <thead>
+              <tr>
+                <th class="rp-col-check"><input type="checkbox" class="rp-check" id="rp-all" aria-label="Select all on this page" /></th>
+                <th><a href="{{ sort_name }}" class="rp-sort{% if sort == 'name' %} is-{{ order|lower }}{% endif %}">{{ column_name }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="rp-up" d="M5 0 9 5H1z"/><path class="rp-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th class="rp-col-perm">Can open</th>
+                <th class="rp-col-perm">Can change</th>
+                <th class="rp-col-users">Users</th>
+                <th class="rp-col-date">Create Date</th>
+                <th class="rp-col-action">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if user_groups %}
+              {% for user_group in user_groups %}
+              <tr class="rp-row" data-name="{{ user_group.name|lower|e }}" data-id="{{ user_group.user_group_id }}" data-label="{{ user_group.name|e('html_attr') }}" data-users="{{ user_group.users }}">
+                <td class="rp-col-check"><input type="checkbox" class="rp-check" name="selected[]" value="{{ user_group.user_group_id }}" aria-label="Select {{ user_group.name|e }}"{% if user_group.user_group_id in selected %} checked="checked"{% endif %} /></td>
+                <td>
+                  <a href="{{ user_group.edit }}" class="rp-role" title="Edit permissions of {{ user_group.name|e }}">
+                    <span class="rp-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="rp-who">
+                      <span class="rp-name">{{ user_group.name|e }}</span>
+                    </span>
+                  </a>
+                </td>
+                <td class="rp-col-perm">{% if user_group.access %}{{ user_group.access }} page{{ user_group.access == 1 ? '' : 's' }}{% else %}<span class="rp-muted">None</span>{% endif %}</td>
+                <td class="rp-col-perm">{% if user_group.modify %}{{ user_group.modify }} page{{ user_group.modify == 1 ? '' : 's' }}{% else %}<span class="rp-muted">None</span>{% endif %}</td>
+                <td class="rp-col-users"><span class="rp-pill{% if not user_group.users %} is-empty{% endif %}">{{ user_group.users }} {{ user_group.users == 1 ? 'user' : 'users' }}</span></td>
+                <td class="rp-col-date">{{ user_group.date_added ?: '<span class="rp-muted">—</span>' }}</td>
+                <td class="rp-col-action">
+                  <div class="dropdown rp-menu">
+                    <button type="button" class="rp-dots" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions for {{ user_group.name|e }}">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right">
+                      <li><a href="#" data-rename><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Rename</a></li>
+                      <li><a href="{{ user_group.edit }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Permissions</a></li>
+                      <li role="separator" class="divider"></li>
+                      <li><a href="#" class="rp-danger" data-delete-one><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg> {{ button_delete }}</a></li>
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+              <tr class="rp-nomatch" hidden><td colspan="7">No role on this page matches that search.</td></tr>
+              {% else %}
+              <tr><td colspan="7" class="rp-empty">{{ text_no_results }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+      {% if pagination %}<footer class="rp-foot">{{ pagination }}</footer>{% endif %}
+    </section>
+  </div>
+</div>
+<div class="bx-pf rp-dlg" id="rp-dlg" role="dialog" aria-modal="true" aria-labelledby="rp-dlg-title" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div><h2 id="rp-dlg-title">Add Role</h2></div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-field"><label for="rp-dlg-name">{{ column_name }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="name" id="rp-dlg-name" maxlength="64" autocomplete="off" required /><div class="bx-pf-err" data-err="name"></div></div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" id="rp-dlg-save"><span class="bx-pf-spin" hidden></span><span id="rp-dlg-label">Create</span></button>
+    </div>
+  </form>
+</div>
+{# Rename: name only, for the role in the row. Delete: confirm before posting to user/user_permission/delete (one row or the ticked ones). #}
+<div class="bx-pf rp-dlg" id="rp-rename" role="dialog" aria-modal="true" aria-labelledby="rp-rename-title" aria-describedby="rp-rename-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="rp-rename-title">Rename role</h2>
+        <p id="rp-rename-desc">Users with this role keep it; only the name changes.</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-field"><label for="rp-rename-name">New name <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="name" id="rp-rename-name" maxlength="64" autocomplete="off" required /><div class="bx-pf-err" data-err="name"></div></div>
+      <p class="rp-note">Now: <strong id="rp-rename-old"></strong></p>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" id="rp-rename-save"><span class="bx-pf-spin" hidden></span><span>Save name</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf rp-dlg" id="rp-del-dlg" role="dialog" aria-modal="true" aria-labelledby="rp-del-title" aria-describedby="rp-del-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="rp-del-title">Delete role</h2>
+        <p>This cannot be undone.</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <p class="rp-msg" id="rp-del-desc"></p>
+      <p class="rp-warn" id="rp-del-users" hidden></p>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-danger" id="rp-del-save"><span class="bx-pf-spin" hidden></span><span id="rp-del-label">Delete role</span></button>
+    </div>
+  </form>
+</div>
+<style>
+.rp-dlg .bx-pf-panel { max-width: 460px; }
+.rp-note { margin: 10px 0 8px; color: #64748b; font-size: 12.5px; }
+.rp-note strong { color: #334155; }
+.rp-msg { margin: 0 0 12px; color: #334155; font-size: 14px; line-height: 1.55; }
+.rp-warn { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #fde68a; border-radius: 10px; background: #fffbeb; color: #92400e; font-size: 13px; }
+.rp-warn[hidden] { display: none; }
+.bx-pf-btn-danger { border-color: #dc2626; background: #dc2626; color: #fff; }
+.bx-pf-btn-danger:hover { border-color: #b91c1c; background: #b91c1c; }
+.rp-page { color: #0f172a; }
+.rp-alert { margin: 0 0 16px; padding: 11px 14px; border: 1px solid; border-radius: 10px; font-size: 14px; }
+.rp-alert-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.rp-alert-success { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+
+.rp-card { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.rp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 20px; }
+.rp-head { min-width: 0; }
+.rp-title { margin: 0; color: #0f172a; font-size: 18px; font-weight: 700; }
+.rp-sub { margin: 2px 0 0; color: #64748b; font-size: 13px; }
+.rp-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+.rp-search { position: relative; flex: 0 1 260px; min-width: 180px; margin: 0; font-weight: 400; }
+.rp-search svg { position: absolute; top: 50%; left: 12px; color: #94a3b8; transform: translateY(-50%); pointer-events: none; }
+.rp-search input { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; color: #0f172a; font-size: 14px; }
+.rp-search input:focus { border-color: #38bdf8; background: #fff; outline: 0; box-shadow: 0 0 0 3px rgba(56, 189, 248, .2); }
+
+.rp-table-wrap { overflow-x: auto; }
+.rp-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.rp-table th { height: 44px; padding: 0 16px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+.rp-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px; vertical-align: middle; }
+.rp-table tbody tr:last-child td { border-bottom: 0; }
+.rp-table tbody .rp-row:hover td { background: #fafbfc; }
+.rp-table .rp-row.is-selected td { background: #f0f9ff; }
+.rp-row[hidden], .rp-nomatch[hidden] { display: none; }
+.rp-col-check { width: 48px; }
+.rp-col-perm { width: 130px; white-space: nowrap; }
+.rp-col-users { width: 130px; }
+.rp-col-date { width: 150px; color: #64748b !important; white-space: nowrap; }
+.rp-muted { color: #94a3b8; }
+.rp-col-action { width: 80px; text-align: right !important; }
+.rp-sort { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
+.rp-sort:hover, .rp-sort:focus { color: #0369a1; text-decoration: none; }
+.rp-sort svg { flex: none; color: #cbd5e1; }
+.rp-sort.is-asc .rp-up, .rp-sort.is-desc .rp-down { color: #0369a1; }
+
+.rp-role { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+.rp-role:hover, .rp-role:focus { color: inherit; text-decoration: none; }
+.rp-role:hover .rp-name { color: #0369a1; }
+.rp-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #e0f2fe; color: #0369a1; }
+.rp-who { display: flex; flex-direction: column; min-width: 0; }
+.rp-name { overflow: hidden; color: #1e293b; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.rp-pill { display: inline-flex; padding: 2px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.rp-pill.is-empty { color: #94a3b8; }
+.rp-empty, .rp-nomatch td { color: #64748b; text-align: center; }
+
+.rp-dots { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; cursor: pointer; }
+.rp-dots:hover, .rp-menu.open .rp-dots { border-color: #cbd5e1; background: #f1f5f9; color: #0f172a; }
+.rp-menu .dropdown-menu { min-width: 190px; margin: 0; padding: 6px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, .16); }
+.rp-menu .dropdown-menu > li > a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #334155; font-size: 13.5px; font-weight: 500; }
+.rp-menu .dropdown-menu > li > a svg { flex: none; color: #64748b; }
+.rp-menu .dropdown-menu > li > a:hover, .rp-menu .dropdown-menu > li > a:focus { background: #f1f5f9; color: #0f172a; }
+.rp-menu .dropdown-menu > li > a.rp-danger, .rp-menu .dropdown-menu > li > a.rp-danger svg { color: #dc2626; }
+.rp-menu .dropdown-menu > li > a.rp-danger:hover { background: #fef2f2; }
+.rp-menu .dropdown-menu .divider { margin: 6px 4px; background: #e2e8f0; }
+
+.rp-page input[type=checkbox].rp-check { position: relative; width: 18px; height: 18px; margin: 0; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #fff; -webkit-appearance: none; appearance: none; vertical-align: middle; cursor: pointer; }
+.rp-page input[type=checkbox].rp-check:checked, .rp-page input[type=checkbox].rp-check:indeterminate { border-color: #0ea5e9; background: #0ea5e9; }
+.rp-page input[type=checkbox].rp-check:checked:after { content: ""; position: absolute; top: 2px; left: 5px; display: block; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.rp-page input[type=checkbox].rp-check:indeterminate:after { content: ""; position: absolute; top: 7px; left: 3px; display: block; width: 9px; height: 2px; background: #fff; }
+.rp-page input[type=checkbox].rp-check:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+.rp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.rp-btn:hover, .rp-btn:focus { text-decoration: none; }
+.rp-btn-primary { background: #0f172a; color: #fff; }
+.rp-btn-primary:hover, .rp-btn-primary:focus { background: #1e293b; color: #fff; }
+.rp-btn-danger-ghost { border-color: #fecaca; background: #fff; color: #dc2626; }
+.rp-btn-danger-ghost:hover { background: #fef2f2; }
+.rp-btn[hidden] { display: none; }
+.rp-btn:focus-visible, .rp-dots:focus-visible, .rp-role:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.rp-foot { display: flex; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid #e2e8f0; }
+.rp-foot .pagination { margin: 0; }
+.rp-foot .pagination > li > a, .rp-foot .pagination > li > span { margin: 0 2px; border: 1px solid #e2e8f0; border-radius: 8px !important; color: #334155; }
+.rp-foot .pagination > .active > span, .rp-foot .pagination > .active > a { border-color: #0f172a; background: #0f172a; color: #fff; }
+
+@media (max-width: 767px) {
+	.rp-toolbar { padding: 14px 12px; }
+	.rp-toolbar-actions { flex-wrap: wrap; width: 100%; }
+	.rp-search { flex: 1 1 100%; }
+	.rp-search input { font-size: 16px; } /* stops iOS zoom on focus */
+	.rp-toolbar-actions .rp-btn { flex: 1; }
+	.rp-table .rp-col-perm, .rp-table .rp-col-users, .rp-table .rp-col-date { display: none !important; } /* stylesheet.css forces table-cell */
+	.rp-col-action { width: 56px; }
+	.rp-table td, .rp-table th { padding-right: 10px; padding-left: 10px; }
+}
+</style>
+<script>
+(function() {
+	var $form = $('#form-user-group'), $boxes = $form.find('input[name="selected[]"]'), $all = $('#rp-all'), $del = $('#rp-delete');
+
+	function sync() {
+		var n = $boxes.filter(':checked').length, shown = $boxes.filter(function() { return !$(this).closest('.rp-row').prop('hidden'); }), on = shown.filter(':checked').length;
+		$boxes.each(function() { $(this).closest('.rp-row').toggleClass('is-selected', this.checked); });
+		$del.prop('hidden', !n);
+		$('#rp-sel').text(n ? ' (' + n + ')' : '');
+		$all.prop('checked', shown.length && on === shown.length).prop('indeterminate', on > 0 && on < shown.length);
+	}
+	$boxes.on('change', sync);
+	$all.on('change', function() { var c = this.checked; $boxes.each(function() { if (!$(this).closest('.rp-row').prop('hidden')) this.checked = c; }); sync(); });
+
+	// same delete action as before: posts the ticked roles to user/user_permission/delete
+	var delDlg = bxDialog(document.getElementById('rp-del-dlg')), $delSave = $('#rp-del-save'), delRow = null;
+
+	function openDelete(row) {
+		delRow = row;
+		var $rows = row ? $(row) : $boxes.filter(':checked').closest('.rp-row'), n = $rows.length, users = 0;
+		$rows.each(function() { users += +this.getAttribute('data-users') || 0; });
+		delDlg.clearErrors();
+		$('#rp-del-title').text(n === 1 ? 'Delete role' : 'Delete ' + n + ' roles');
+		$('#rp-del-label').text(n === 1 ? 'Delete role' : 'Delete ' + n + ' roles');
+		$('#rp-del-desc').html(n === 1 ? '<strong></strong> will be removed for good.' : 'The ' + n + ' ticked roles will be removed for good.');
+		if (n === 1) $('#rp-del-desc strong').text($rows.attr('data-label'));
+		// the server refuses roles that still have users; say so up front
+		$('#rp-del-users').prop('hidden', !users).text(users === 1 ? '1 user still has ' + (n === 1 ? 'this role' : 'one of these roles') + '. Give them another role first, or the delete is refused.' : users + ' users still have ' + (n === 1 ? 'this role' : 'these roles') + '. Give them another role first, or the delete is refused.');
+		delDlg.open();
+		delDlg.form.querySelector('.bx-pf-foot [data-pf-close]').focus(); // no field to type in: start on Cancel
+	}
+
+	$del.on('click', function() { openDelete(null); });
+	$form.on('click', '[data-delete-one]', function(e) {
+		e.preventDefault();
+		openDelete($(this).closest('.rp-row')[0]);
+	});
+	delDlg.form.addEventListener('submit', function(e) {
+		e.preventDefault();
+		// one row: post just that role; bulk: the ticked boxes as they are
+		if (delRow) { $boxes.prop('checked', false); $(delRow).find('input[name="selected[]"]').prop('checked', true); }
+		$delSave.prop('disabled', true).find('.bx-pf-spin').prop('hidden', false);
+		$form.submit();
+	});
+
+	// Rename: its own popup, saves the name through user/user_permission/save
+	var renDlg = bxDialog(document.getElementById('rp-rename')), renId = 0, $renSave = $('#rp-rename-save');
+	$form.on('click', '[data-rename]', function(e) {
+		e.preventDefault();
+		var $row = $(this).closest('.rp-row');
+		renId = $row.data('id');
+		renDlg.clearErrors();
+		renDlg.form.elements.name.value = $row.attr('data-label');
+		$('#rp-rename-old').text($row.attr('data-label'));
+		renDlg.open();
+		renDlg.form.elements.name.select();
+	});
+	renDlg.form.addEventListener('submit', function(e) {
+		e.preventDefault();
+		renDlg.clearErrors();
+		$renSave.prop('disabled', true).find('.bx-pf-spin').prop('hidden', false);
+		$.post('index.php?route=user/user_permission/save&user_token=' + getURLVar('user_token') + '&user_group_id=' + renId, $(renDlg.form).serialize(), null, 'json').done(function(json) {
+			if (!json.success) { renDlg.showErrors(json.error || {}); return; }
+			location.reload();
+		}).fail(renDlg.fail).always(function() { $renSave.prop('disabled', false).find('.bx-pf-spin').prop('hidden', true); });
+	});
+
+	// Add New Role: a name-only popup; permissions are set on the Permissions page
+	var dlg = bxDialog(document.getElementById('rp-dlg')), roleId = 0, $save = $('#rp-dlg-save');
+	$(document).on('click', '[data-role-dialog]', function(e) {
+		e.preventDefault();
+		var $row = $(this).closest('.rp-row');
+		roleId = $row.length ? $row.data('id') : 0;
+		dlg.clearErrors();
+		dlg.form.elements.name.value = $row.length ? $row.attr('data-label') : '';
+		$('#rp-dlg-title').text(roleId ? 'Edit Role' : 'Add Role');
+		$('#rp-dlg-label').text(roleId ? 'Save Changes' : 'Create');
+		dlg.open();
+		dlg.form.elements.name.focus();
+	});
+	dlg.form.addEventListener('submit', function(e) {
+		e.preventDefault();
+		dlg.clearErrors();
+		$save.prop('disabled', true).find('.bx-pf-spin').prop('hidden', false);
+		$.post('index.php?route=user/user_permission/save&user_token=' + getURLVar('user_token') + (roleId ? '&user_group_id=' + roleId : ''), $(dlg.form).serialize(), null, 'json').done(function(json) {
+			if (!json.success) { dlg.showErrors(json.error || {}); return; }
+			location.reload(); // the list shows the success message and the new or renamed role
+		}).fail(dlg.fail).always(function() { $save.prop('disabled', false).find('.bx-pf-spin').prop('hidden', true); });
+	});
+
+	// the table box scrolls sideways and would clip the ⋮ menu: pin the menu to the viewport, under (or above) its button
+	$form.on("shown.bs.dropdown", ".rp-menu", function() {
+		var btn = this.querySelector(".rp-dots").getBoundingClientRect(), menu = this.querySelector(".dropdown-menu"), h = menu.offsetHeight, w = menu.offsetWidth;
+		var top = btn.bottom + 6 + h > window.innerHeight && btn.top - 6 - h > 0 ? btn.top - 6 - h : btn.bottom + 6;
+		$(menu).css({ position: "fixed", top: top, left: Math.max(8, Math.min(btn.right - w, window.innerWidth - w - 8)), right: "auto" });
+	});
+	$(window).on("scroll resize", function() { $form.find(".rp-menu.open .rp-dots").dropdown("toggle"); });
+
+	// search only narrows the rows already on this page
+	$('#rp-filter').on('input', function() {
+		var q = this.value.trim().toLowerCase(), visible = 0;
+		$form.find('.rp-row').each(function() { var hit = !q || this.getAttribute('data-name').indexOf(q) !== -1; this.hidden = !hit; visible += hit ? 1 : 0; });
+		$form.find('.rp-nomatch').prop('hidden', visible > 0);
+		sync();
+	});
+	sync();
+})();
+</script>
+{{ footer }}

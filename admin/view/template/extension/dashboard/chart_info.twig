@@ -1,0 +1,145 @@
+<div class="panel panel-default bx-card bx-chart">
+  <div class="bx-chart-head">
+    <h3 class="bx-chart-title">{{ heading_title }}</h3>
+  </div>
+  <div class="bx-chart-sub">
+    <p class="bx-chart-total"><strong id="chart-total">0</strong> <span>{{ text_revenue }} with <span id="chart-sales">0</span> {{ text_order|lower }}</span></p>
+    <div class="bx-legend">
+      <button type="button" class="bx-legend-item bx-on" data-series="revenue" aria-pressed="true"><i></i>{{ text_revenue }}</button>
+      <button type="button" class="bx-legend-item bx-on" data-series="order" aria-pressed="true"><i></i>{{ text_order }}</button>
+    </div>
+  </div>
+  <div id="chart-sale" class="bx-chart-plot"></div>
+</div>
+<script type="text/javascript"><!--
+// Revenue (sum of completed order totals) as brand-sky bars on the money axis; sales (completed order count) as a grey area
+// on its own scale. Data from extension/dashboard/chart/chart.
+(function() {
+	var $plot = $('#chart-sale'), json = null, shown = { revenue: true, order: true };
+	var NS = 'http://www.w3.org/2000/svg';
+
+	function el(name, attrs) {
+		var e = document.createElementNS(NS, name);
+		for (var k in attrs) e.setAttribute(k, attrs[k]);
+		return e;
+	}
+	function short(v) { return v >= 1000000 ? +(v / 1000000).toFixed(1) + 'M' : v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : String(Math.round(v)); }
+	function money(v) { return json.currency.left + short(v) + json.currency.right; }
+	function niceStep(max, count) {
+		var raw = max / count, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p;
+		return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+	}
+	// axis top and step for a series: whole-number steps; an empty range still gets a 0-floor scale
+	function scale(max, floor) {
+		max = Math.max(max, floor);
+		var step = Math.max(1, niceStep(max, 6));
+		return { step: step, top: step * Math.ceil(max / step) };
+	}
+	// smooth line through points (Catmull-Rom converted to cubic Bezier)
+	function smooth(pts, floor) {
+		var d = 'M' + pts[0][0] + ',' + pts[0][1], c = function(y) { return Math.min(y, floor); }; // never dip below the baseline
+		for (var i = 0; i < pts.length - 1; i++) {
+			var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+			d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6) + ',' + c(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6) + ',' + c(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0] + ',' + p2[1];
+		}
+		return d;
+	}
+	// jQuery 2.1 addClass/removeClass don't work on SVG elements, so toggle with classList
+	function highlight(svg, i) {
+		$(svg).find('.bx-bar, .bx-grid').each(function() { this.classList.toggle('bx-active', +this.getAttribute('data-i') === i); });
+	}
+	function values(series) { return $.map(series.data, function(d) { return +d[1] || 0; }); }
+	function max(list) { return Math.max.apply(null, list.concat(0)); }
+
+	function render() {
+		if (!json) return;
+		var labels = $.map(json.xaxis, function(t) { return String(t[1]); });
+		var revenue = values(json.revenue), sales = values(json.order);
+		var n = labels.length, totalRevenue = 0, totalSales = 0;
+		for (var s = 0; s < n; s++) { totalRevenue += revenue[s]; totalSales += sales[s]; }
+		$('#chart-total').text(money(totalRevenue));
+		$('#chart-sales').text(totalSales);
+
+		var W = $plot.width(), H = 330, L = 50, R = 8, T = 10, B = 24;
+		var pw = W - L - R, ph = H - T - B, slot = pw / n, bw = Math.min(48, slot * 0.6);
+		var rs = scale(max(revenue), 5000), ss = scale(max(sales) * 1.6, 5); // headroom keeps the sales area in the lower part, behind the bars
+		var yR = function(v) { return T + ph - v / rs.top * ph; }, yS = function(v) { return T + ph - v / ss.top * ph; };
+		var cx = function(i) { return L + slot * (i + 0.5); };
+
+		var svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': $('.bx-chart-title').text() });
+		svg.appendChild(el('defs', {})).innerHTML = '<linearGradient id="bx-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>';
+
+		for (var v = 0; v <= rs.top + rs.step / 2; v += rs.step) {
+			var t = el('text', { x: L - 14, y: yR(v) + 4, 'text-anchor': 'end', 'class': 'bx-axis' });
+			t.textContent = money(v);
+			svg.appendChild(t);
+		}
+		for (var i = 0; i < n; i++) svg.appendChild(el('line', { x1: cx(i), x2: cx(i), y1: T, y2: T + ph, 'class': 'bx-grid', 'data-i': i }));
+
+		if (shown.order) {
+			var pts = $.map(sales, function(c, k) { return [[cx(k), yS(c)]]; });
+			svg.appendChild(el('path', { d: smooth(pts, T + ph) + ' L' + cx(n - 1) + ',' + (T + ph) + ' L' + cx(0) + ',' + (T + ph) + ' Z', 'class': 'bx-area' }));
+		}
+		if (shown.revenue) {
+			for (i = 0; i < n; i++) {
+				if (!revenue[i]) continue;
+				var h = Math.max(T + ph - yR(revenue[i]), 2);
+				svg.appendChild(el('rect', { x: cx(i) - bw / 2, y: T + ph - h, width: bw, height: h, rx: 2, 'class': 'bx-bar', 'data-i': i }));
+			}
+		}
+		svg.appendChild(el('line', { x1: L, x2: W - R, y1: T + ph + .5, y2: T + ph + .5, 'class': 'bx-base' }));
+
+		// one focusable hit area per column drives the tooltip and the label under the axis
+		for (i = 0; i < n; i++) {
+			var hit = el('rect', { x: L + slot * i, y: T, width: slot, height: ph, 'class': 'bx-hit', tabindex: 0, 'data-i': i });
+			hit.setAttribute('aria-label', labels[i] + ': ' + json.revenue.label + ' ' + money(revenue[i]) + ', ' + json.order.label + ' ' + sales[i]);
+			svg.appendChild(hit);
+		}
+
+		$plot.empty().append(svg).append('<div class="bx-tip" hidden></div><div class="bx-xlabel" hidden></div>');
+
+		$(svg).on('mouseenter focus', '.bx-hit', function() {
+			var i = +this.getAttribute('data-i'), $tip = $plot.find('.bx-tip'), $x = $plot.find('.bx-xlabel');
+			highlight(svg, i);
+			$tip.html('<div class="bx-tip-head"></div><div class="bx-tip-row">' + json.revenue.label + ': <b>' + money(revenue[i]) + '</b></div><div class="bx-tip-row">' + json.order.label + ': <b>' + sales[i] + '</b></div>');
+			$tip.find('.bx-tip-head').text(labels[i]);
+			$tip.prop('hidden', false);
+			var left = cx(i) - bw / 2 - $tip.outerWidth() - 2;
+			if (left < L) left = cx(i) + bw / 2 + 2;
+			$tip.css({ left: left, top: Math.max(T, Math.min(Math.min(yR(revenue[i]), yS(sales[i])), T + ph - $tip.outerHeight())) });
+			$x.text(labels[i]).prop('hidden', false).css({ left: cx(i) - $x.outerWidth() / 2, top: T + ph + 4 });
+		}).on('mouseleave blur', '.bx-hit', function() {
+			highlight(svg, -1);
+			$plot.find('.bx-tip, .bx-xlabel').prop('hidden', true);
+		});
+	}
+
+	function load(from, to) {
+		$.ajax({
+			type: 'get',
+			url: 'index.php?route=extension/dashboard/chart/chart&user_token={{ user_token }}&from=' + from + '&to=' + to,
+			dataType: 'json',
+			success: function(data) {
+				if (typeof data['revenue'] == 'undefined') { return false; }
+				json = data;
+				render();
+			},
+			error: function(xhr, ajaxOptions, thrownError) {
+				alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+			}
+		});
+	}
+
+	// follows the date range picker in the welcome banner (common/dashboard.twig)
+	$(document).on('bx:range', function(e, from, to) { load(from, to); });
+	$('.bx-legend').on('click', '.bx-legend-item', function() {
+		var key = $(this).data('series');
+		shown[key] = !shown[key];
+		$(this).toggleClass('bx-on', shown[key]).attr('aria-pressed', shown[key] ? 'true' : 'false');
+		render();
+	});
+	var resizeTimer;
+	$(window).on('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
+
+})();
+//--></script>

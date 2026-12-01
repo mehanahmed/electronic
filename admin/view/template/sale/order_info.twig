@@ -1,0 +1,221 @@
+{{ header }}{{ column_left }}
+<div id="content" class="od">
+  {# floating Print invoice / Print shipping / Edit / Back (bx-sidebar.css turns this bar into a bottom-right button group) #}
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right"><a href="{{ invoice }}" target="_blank" data-toggle="tooltip" title="{{ button_invoice_print }}" class="btn btn-info"><i class="fa fa-print"></i></a> <a href="{{ shipping }}" target="_blank" data-toggle="tooltip" title="{{ button_shipping_print }}" class="btn btn-info"><i class="fa fa-truck"></i></a> <a href="{{ edit }}" data-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa fa-pencil"></i></a> <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="od-layout">
+      <div class="od-main">
+        {# products and totals #}
+        <section class="od-card">
+          <h2 class="od-card-title">Items <span class="od-count">{{ products|length + vouchers|length }}</span></h2>
+          <ul class="od-items">
+            {% for product in products %}
+            <li>
+              <a href="{{ product.href }}" class="od-thumb" tabindex="-1" aria-hidden="true"><img src="{{ product.thumb }}" alt="" width="48" height="48" loading="lazy" /></a>
+              <div class="od-item-main">
+                <a href="{{ product.href }}" class="od-product">{{ product.name }}</a>
+                <span class="od-meta">{{ product.model }}{% for option in product.option %} &middot; {% if option.type != 'file' %}{{ option.value }}{% else %}<a href="{{ option.href }}">{{ option.value }}</a>{% endif %}{% endfor %}</span>
+              </div>
+              <span class="od-qty">{{ product.quantity }} &times; {{ product.price }}</span>
+              <strong class="od-line">{{ product.total }}</strong>
+            </li>
+            {% endfor %}
+            {% for voucher in vouchers %}
+            <li>
+              <span class="od-thumb od-thumb-icon" aria-hidden="true"><i class="fa fa-gift"></i></span>
+              <div class="od-item-main"><a href="{{ voucher.href }}" class="od-product">{{ voucher.description }}</a></div>
+              <span class="od-qty">1 &times; {{ voucher.amount }}</span>
+              <strong class="od-line">{{ voucher.amount }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+          <dl class="od-totals">
+            {% for total in totals %}
+            <div{% if loop.last %} class="od-grand"{% endif %}><dt>{{ total.title }}</dt><dd>{{ total.text }}</dd></div>
+            {% endfor %}
+          </dl>
+          {% if comment %}<p class="od-note"><i class="fa fa-comment-o" aria-hidden="true"></i> {{ comment }}</p>{% endif %}
+        </section>
+
+        {# the same customer's other orders (matched by account or phone) #}
+        <section class="od-card od-past">
+          <h2 class="od-card-title">Previous orders <span class="od-count">{{ past_orders|length }}</span></h2>
+          {% if past_orders %}
+          <table class="od-table">
+            <thead>
+              <tr>
+                <th>{{ column_order_id }}</th>
+                <th>{{ column_product }}</th>
+                <th>{{ column_date_added }}</th>
+                <th>{{ column_status }}</th>
+                <th class="od-num">{{ column_total }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for past in past_orders %}
+              <tr class="od-row-link" data-href="{{ past.href }}">
+                <td><a href="{{ past.href }}" class="od-strong">#{{ past.order_id }}</a><span class="od-pill od-tone-{{ past.tone }} od-m-only">{{ past.status }}</span></td>
+                <td class="od-c-items">
+                  {% for item in past.items %}
+                  <div class="od-pitem" title="{{ item.name }}"><img src="{{ item.thumb }}" alt="" width="36" height="36" loading="lazy" /><span class="od-pname">{{ item.name }}</span>{% if item.quantity > 1 %}<small>&times;{{ item.quantity }}</small>{% endif %}</div>
+                  {% endfor %}
+                </td>
+                <td>{{ past.date_added }}</td>
+                <td><span class="od-pill od-tone-{{ past.tone }}">{{ past.status }}</span></td>
+                <td class="od-num od-strong">{{ past.total }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p class="od-empty">This is the customer's first order.</p>
+          {% endif %}
+        </section>
+      </div>
+
+      <aside class="od-side">
+        <section class="od-card">
+          <h2 class="od-card-title">{{ text_order_detail }}</h2>
+          <dl class="od-list">
+            <div><dt>{{ column_order_id }}</dt><dd class="od-id">#{{ order_id }}</dd></div>
+            <div><dt>{{ column_status }}</dt><dd>
+              {# click the pill to change the status (saved through the order history API, like the old Add History form) #}
+              <div class="dropdown od-status-menu">
+                <button type="button" class="od-pill od-tone-{{ order_status_tone }} od-status-btn" id="od-status" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Change status"><span>{{ order_status ?: text_missing }}</span> <i class="fa fa-angle-down" aria-hidden="true"></i></button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                  {% for option in status_options %}
+                  <li><a href="#" data-status="{{ option.id }}" data-tone="{{ option.tone }}"{% if option.id == order_status_id %} class="is-current"{% endif %}><span class="od-dot od-tone-{{ option.tone }}" aria-hidden="true"></span>{{ option.name }}</a></li>
+                  {% endfor %}
+                  <li class="od-notify"><label><input type="checkbox" id="od-notify" /> Notify customer</label></li>
+                </ul>
+              </div>
+            </dd></div>
+            <div><dt>{{ text_date_added }}</dt><dd>{{ date_added }}</dd></div>
+            <div><dt>{{ text_payment_method }}</dt><dd>{{ payment_method }}</dd></div>
+            {% if shipping_method %}<div><dt>{{ text_shipping_method }}</dt><dd>{{ shipping_method }}</dd></div>{% endif %}
+            <div><dt>{{ text_invoice }}</dt><dd><span id="invoice">{{ invoice_no }}</span>{% if not invoice_no %} <button id="button-invoice" data-loading-text="{{ text_loading }}" class="btn btn-default btn-xs od-mini">{{ button_generate }}</button>{% endif %}</dd></div>
+          </dl>
+        </section>
+
+        <section class="od-card">
+          <h2 class="od-card-title">{{ text_customer }}</h2>
+          <p class="od-name">{% if customer %}<a href="{{ customer }}" target="_blank">{{ firstname }} {{ lastname }}</a>{% else %}{{ firstname }} {{ lastname }}{% endif %}</p>
+          <ul class="od-contact">
+            {% if telephone %}<li><i class="fa fa-phone fa-fw" aria-hidden="true"></i> <a href="tel:{{ telephone }}">{{ telephone }}</a></li>{% endif %}
+            {% if email %}<li><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i> <a href="mailto:{{ email }}">{{ email }}</a></li>{% endif %}
+          </ul>
+          <h3 class="od-sub-title">{{ shipping_method ? text_shipping_address : text_payment_address }}</h3>
+          <address class="od-address">{{ shipping_method ? shipping_address : payment_address }}</address>
+        </section>
+        {% if telephone %}
+        {# courier delivery history of this phone (BD Courier; key in System › Settings) #}
+        <section class="od-card">
+          <h2 class="od-card-title"><i class="fa fa-shield" aria-hidden="true"></i> Fraud check</h2>
+          <div id="od-fraud"></div>
+        </section>
+        <script>bxFraud(document.getElementById('od-fraud'), {{ telephone|json_encode }}, '{{ user_token }}');</script>
+        {% endif %}
+        <button type="button" class="od-send" id="od-send" hidden><i class="fa fa-paper-plane" aria-hidden="true"></i> <span>Send to courier</span></button>
+      </aside>
+    </div>
+  </div>
+  <div class="modal fade od-courier-modal" id="od-courier-modal" tabindex="-1" role="dialog" aria-labelledby="od-courier-title">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+          <h4 class="modal-title" id="od-courier-title">Send to courier</h4>
+        </div>
+        <div class="modal-body"><div id="courier-slot"></div></div>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript"><!--
+// status dropdown: confirm, then add a history entry through the catalog API (same call the old Add History form made)
+$('.od-status-menu').on('click', 'a[data-status]', function(e) {
+	e.preventDefault();
+	var $a = $(this), $btn = $('#od-status'), name = $.trim($a.text());
+	if ($a.hasClass('is-current') || !confirm('Change the status of order #{{ order_id }} to "' + name + '"?')) return;
+	$btn.prop('disabled', true);
+	$.ajax({
+		url: '{{ catalog }}index.php?route=api/order/history&api_token={{ api_token }}&store_id={{ store_id }}&order_id={{ order_id }}',
+		type: 'post',
+		dataType: 'json',
+		data: { order_status_id: $a.data('status'), notify: $('#od-notify').prop('checked') ? 1 : 0, override: 0, comment: '' },
+		success: function(json) {
+			if (json['error']) { bxToast(json['error'], true); return; }
+			$btn.attr('class', $btn.attr('class').replace(/od-tone-\w+/, 'od-tone-' + $a.data('tone'))).find('span').text(name);
+			$('.od-status-menu a').removeClass('is-current');
+			$a.addClass('is-current');
+			bxToast(json['success'] || 'Status changed');
+		},
+		error: function(xhr, ajaxOptions, thrownError) { bxToast(thrownError || 'Request failed.', true); },
+		complete: function() { $btn.prop('disabled', false); }
+	});
+});
+$('.od-status-menu .od-notify').on('click', function(e) { e.stopPropagation(); }); // ticking it keeps the menu open
+
+// previous orders: the whole row opens that order (the #id link stays for keyboard and middle-click)
+$('.od-past').on('click', '.od-row-link', function(e) {
+	if ($(e.target).closest('a').length) return;
+	if (e.ctrlKey || e.metaKey) { window.open($(this).data('href'), '_blank'); return; }
+	location = $(this).data('href');
+});
+
+// Send to courier: the booking form (sale/courier/panel) loads into a popup. Once sent, the button opens the
+// shipment details instead; it stays hidden when no courier is turned on.
+(function() {
+	var $send = $('#od-send'), $modal = $('#od-courier-modal'), url = 'index.php?route=sale/courier/panel&user_token={{ user_token }}&order_id={{ order_id }}';
+
+	function build() {
+		var $panel = $('#courier-slot #courier-panel'), sent = $panel.find('#courier-status').length > 0;
+		$send.prop('hidden', !sent && !$panel.find('#courier-form').length).toggleClass('od-send-done', sent);
+		$send.find('span').text(sent ? $.trim($panel.find('.cp-shipped').text()) + ' \u00b7 ' + $panel.find('table tr').eq(1).find('strong').first().text() : 'Send to courier');
+		$send.find('.fa').attr('class', sent ? 'fa fa-truck' : 'fa fa-paper-plane');
+		$('#od-courier-title').text(sent ? 'Courier' : 'Send to courier');
+	}
+
+	// rebuild after the panel loads (also after a send) or its status is refreshed; setTimeout runs after the panel's own handler
+	$(document).ajaxComplete(function(e, xhr, settings) { if (settings.url && /route=sale\/courier\/(panel|refresh)/.test(settings.url)) setTimeout(build); });
+	$send.on('click', function() { $modal.modal('show'); });
+
+	$modal.appendTo('body'); // out of #content so it sits above the sidebar
+	$('#courier-slot').load(url);
+})();
+
+$(document).delegate('#button-invoice', 'click', function() {
+	$.ajax({
+		url: 'index.php?route=sale/order/createinvoiceno&user_token={{ user_token }}&order_id={{ order_id }}',
+		dataType: 'json',
+		beforeSend: function() {
+			$('#button-invoice').button('loading');
+		},
+		complete: function() {
+			$('#button-invoice').button('reset');
+		},
+		success: function(json) {
+			$('.alert-dismissible').remove();
+
+			if (json['error']) {
+				$('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + '</div>');
+			}
+
+			if (json['invoice_no']) {
+				$('#invoice').html(json['invoice_no']);
+
+				$('#button-invoice').replaceWith('<button disabled="disabled" class="btn btn-success btn-xs"><i class="fa fa-cog"></i></button>');
+			}
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});
+});
+//--></script> 
+</div>
+{{ footer }} 

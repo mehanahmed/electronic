@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "opencart",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": ["-c", "C:/xampp/php/php.ini", "-d", "display_errors=0", "-d", "extension=gd", "-S", "0.0.0.0:8000", "-t", "D:/Sheba Telecom", "D:/Sheba Telecom/.claude/router.php"],
+      "port": 8000
+    }
+  ]
+}

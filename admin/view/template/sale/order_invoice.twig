@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html dir="{{ direction }}" lang="{{ lang }}">
+<head>
+<meta charset="UTF-8" />
+<title>{{ title }}</title>
+<base href="{{ base }}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* A4 sheet: 1 reference-image px ≈ 1.533 CSS px */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: #e9e9ec; font-family: 'Open Sans', Arial, sans-serif; color: #3a3a3a; font-size: 12px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.inv { position: relative; width: 210mm; min-height: 297mm; margin: 24px auto; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .12); display: flex; flex-direction: column; }
+.inv-body { padding: 66px 64px 0; flex: 1 0 auto; }
+
+/* brand */
+.inv-brand { display: flex; align-items: center; height: 58px; }
+.inv-mark { width: 58px; height: 58px; border-radius: 50%; background: #111; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.inv-mark.has-logo { background: none; border-radius: 0; width: auto; max-width: 150px; }
+.inv-mark img { max-width: 100%; max-height: 58px; display: block; }
+.inv-brand-text { margin-left: 15px; }
+.inv-company { font-size: 22px; font-weight: 800; color: #262626; letter-spacing: .2px; line-height: 1; text-transform: uppercase; }
+.inv-slogan { font-size: 8.5px; font-weight: 600; letter-spacing: 2px; color: #333; text-transform: uppercase; margin-top: 3px; }
+
+/* title */
+.inv-title { text-align: right; margin: 14px 10px 0 0; }
+.inv-title h1 { margin: 0; font-size: 33px; font-weight: 400; letter-spacing: 1.5px; color: #262626; line-height: 1; }
+.inv-title .no { font-size: 15px; color: #555; margin-top: 4px; }
+
+/* billed to */
+.inv-bill { display: flex; margin-top: 66px; font-size: 12px; }
+.inv-bill + .inv-bill { margin-top: 18px; }
+.inv-label { font-size: 10.5px; font-weight: 700; color: #262626; text-transform: uppercase; letter-spacing: .2px; }
+.inv-bill .inv-label { width: 97px; flex: none; line-height: 16px; }
+.inv-bill .name { font-size: 11px; font-weight: 700; color: #262626; text-transform: uppercase; letter-spacing: .3px; line-height: 16px; margin-bottom: 9px; }
+.inv-bill .addr { color: #444; line-height: 15px; max-width: 260px; max-height: 30px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.inv-bill .phone { color: #444; margin-top: 12px; line-height: 15px; }
+
+/* meta */
+.inv-meta { text-align: right; margin-top: 36px; font-size: 12px; color: #555; }
+.inv-meta div + div { margin-top: 4px; }
+.inv-meta .inv-label { display: inline-block; margin-right: 13px; }
+
+/* items */
+.inv-items { width: 100%; border-collapse: collapse; margin-top: 18px; border-top: 1.5px solid #3a3a3a; border-bottom: 1.5px solid #3a3a3a; }
+.inv-items th { background: #f3f3f6; height: 40px; font-size: 10.5px; font-weight: 700; color: #262626; text-transform: uppercase; text-align: left; padding: 0 15px; letter-spacing: .2px; }
+.inv-items td { font-size: 12px; color: #444; padding: 10px 15px; height: 44px; border-top: 1px solid #e6e6ea; vertical-align: middle; line-height: 15px; }
+.inv-items tbody tr:first-child td { border-top: 0; }
+.inv-items .c-no { width: 8.7%; padding-left: 15px; }
+.inv-items .c-desc { width: 47%; padding-left: 0; }
+.inv-items .c-price { width: 10.6%; text-align: right; padding-right: 0; white-space: nowrap; }
+.inv-items .c-qty { width: 20.6%; text-align: center; }
+.inv-items .c-total { width: 13.1%; text-align: right; padding-right: 17px; white-space: nowrap; }
+.inv-items th.c-total { text-align: center; padding-right: 0; }
+.inv-items .sub { display: block; color: #555; }
+
+/* totals */
+.inv-sum { display: flex; justify-content: space-between; align-items: flex-start; }
+.inv-due { margin-top: 51px; }
+.inv-due .amount { font-size: 33px; font-weight: 400; color: #555; margin-top: 6px; line-height: 1; letter-spacing: .3px; }
+.inv-totals { border-collapse: collapse; margin-top: 4px; }
+.inv-totals td { height: 29px; font-size: 10.5px; font-weight: 700; color: #262626; text-align: right; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; }
+.inv-totals td + td { padding-left: 34px; padding-right: 17px; text-transform: none; letter-spacing: 0; }
+.inv-totals .grand td { color: #f7941d; }
+.inv-totals .grand td + td { color: #e8452c; }
+
+/* signature */
+.inv-sign { width: 160px; margin: 47px 22px 0 auto; text-align: center; }
+.inv-sign .space { height: 44px; }
+.inv-sign .who { font-size: 13px; color: #9a9a9a; text-transform: uppercase; letter-spacing: .4px; }
+
+/* footer */
+.inv-foot { display: flex; padding: 0 64px; margin-top: 36px; margin-bottom: 33px; font-size: 12px; color: #444; line-height: 16px; }
+.inv-foot > div { flex: 1; padding: 0 20px; border-left: 1px solid #d6d6da; min-height: 75px; }
+.inv-foot > div:first-child { border-left: 0; padding-left: 8px; flex: 0 0 243px; }
+.inv-foot > div:nth-child(2) { flex: 0 0 210px; }
+.inv-foot h4 { margin: 0 0 9px; font-size: 12px; font-weight: 700; color: #262626; }
+.inv-foot p { margin: 0; word-break: break-word; }
+.inv-bar { background: #efeff2; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: #555; padding: 0 64px; text-align: center; flex: none; }
+
+@media print {
+  body { background: #fff; }
+  .inv { margin: 0; box-shadow: none; min-height: 296mm; page-break-after: always; break-after: page; }
+  .inv:last-child { page-break-after: auto; break-after: auto; }
+  .inv-items tr { page-break-inside: avoid; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+{% for order in orders %}
+{% set lines = order.payment_address|split('<br />') %}
+{% set grand = order.total|last %}
+<div class="inv">
+  <div class="inv-body">
+    <div class="inv-brand">
+      {% if order.store_logo %}
+      <div class="inv-mark has-logo"><img src="{{ order.store_logo }}" alt="{{ order.store_name }}" /></div>
+      {% else %}
+      <div class="inv-mark"></div>
+      {% endif %}
+      <div class="inv-brand-text">
+        <div class="inv-company">{{ order.store_name }}</div>
+        <div class="inv-slogan">{{ order.store_url|replace({'https://': '', 'http://': ''}) }}</div>
+      </div>
+    </div>
+
+    <div class="inv-title">
+      <h1>INVOICE</h1>
+      <div class="no">No. {{ order.invoice_no ?: order.order_id }}</div>
+    </div>
+
+    <div class="inv-bill">
+      <div class="inv-label">Billed to</div>
+      <div>
+        <div class="name">{{ lines|first }}</div>
+        <div class="addr">{{ lines|slice(1)|join(', ') }}</div>
+        <div class="phone">{{ order.telephone }}{% if order.email %}<br />{{ order.email }}{% endif %}</div>
+      </div>
+    </div>
+    {% if order.shipping_address and order.shipping_address != order.payment_address %}
+    {% set ship = order.shipping_address|split('<br />') %}
+    <div class="inv-bill">
+      <div class="inv-label">Ship to</div>
+      <div>
+        <div class="name">{{ ship|first }}</div>
+        <div class="addr">{{ ship|slice(1)|join(', ') }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="inv-meta">
+      <div><span class="inv-label">Date issued</span>{{ order.date_added }}</div>
+      <div><span class="inv-label">Order ID</span>#{{ order.order_id }}</div>
+    </div>
+
+    <table class="inv-items">
+      <thead>
+        <tr>
+          <th class="c-no">No</th>
+          <th class="c-desc">Item description</th>
+          <th class="c-price">Price</th>
+          <th class="c-qty">Quantity</th>
+          <th class="c-total">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set n = 0 %}
+        {% for product in order.product %}
+        {% set n = n + 1 %}
+        <tr>
+          <td class="c-no">{{ n }}.</td>
+          <td class="c-desc">{{ product.name }}
+            {% if product.model and product.model != product.name %}<span class="sub">{{ product.model }}</span>{% endif %}
+            {% for option in product.option %}<span class="sub">{{ option.name }}: {{ option.value }}</span>{% endfor %}</td>
+          <td class="c-price">{{ product.price }}</td>
+          <td class="c-qty">{{ product.quantity }}</td>
+          <td class="c-total">{{ product.total }}</td>
+        </tr>
+        {% endfor %}
+        {% for voucher in order.voucher %}
+        {% set n = n + 1 %}
+        <tr>
+          <td class="c-no">{{ n }}.</td>
+          <td class="c-desc">{{ voucher.description }}</td>
+          <td class="c-price">{{ voucher.amount }}</td>
+          <td class="c-qty">1</td>
+          <td class="c-total">{{ voucher.amount }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="inv-sum">
+      <div class="inv-due">
+        <div class="inv-label">Total due</div>
+        <div class="amount">{{ grand.text }}</div>
+      </div>
+      <table class="inv-totals">
+        {% for total in order.total %}
+        <tr{% if loop.last %} class="grand"{% endif %}>
+          <td>{{ total.title }}:</td>
+          <td>{{ total.text }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="inv-sign">
+      <div class="inv-label">Authorised by</div>
+      <div class="space"></div>
+      <div class="who">{{ order.store_name }}</div>
+    </div>
+  </div>
+
+  <div class="inv-foot">
+    <div>
+      <h4>Questions?</h4>
+      <p>Email us at {{ order.store_email }}<br />or call us at {{ order.store_telephone }}</p>
+    </div>
+    <div>
+      <h4>Payment Info:</h4>
+      <p>Method: {{ order.payment_method }}{% if order.shipping_method %}<br />Shipping: {{ order.shipping_method }}{% endif %}</p>
+    </div>
+    <div>
+      {% if order.comment %}
+      <h4>Order Note:</h4>
+      <p>{{ order.comment }}</p>
+      {% else %}
+      <h4>Visit Us:</h4>
+      <p>{{ order.store_url|replace({'https://': '', 'http://': ''}) }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="inv-bar">{{ order.store_address|replace({'<br />': ', '})|striptags }} &bull; {{ order.store_url|replace({'https://': '', 'http://': ''}) }}</div>
+</div>
+{% endfor %}
+</body>
+</html>

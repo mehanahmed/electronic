@@ -1,0 +1,447 @@
+{{ header }}{{ column_left }}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+    <h1 class="sr-only">{{ heading_title }}</h1>
+
+    <section class="ct-card">
+      <div class="ct-toolbar">
+        <label class="ct-search">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="ct-filter" placeholder="Search categories" aria-label="Search categories on this page" autocomplete="off" />
+        </label>
+        <div class="ct-actions">
+          {% if false %}<button type="button" class="ct-btn ct-btn-ghost" id="ct-fold" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg> <span>Collapse all</span></button>{% endif %}
+          <button type="button" class="ct-btn ct-btn-danger" id="ct-delete" hidden>{{ button_delete }} <span id="ct-sel"></span></button>
+          <a href="{{ repair }}" class="ct-btn ct-btn-ghost" data-toggle="tooltip" title="Rebuild category paths after moving categories"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg> {{ button_rebuild }}</a>
+          <a href="{{ add }}" class="ct-btn ct-btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3Z"/></svg> {{ text_add }}</a>
+        </div>
+      </div>
+
+      <nav class="ct-crumbs" aria-label="Category level">
+        {% if crumbs %}<a href="{{ all_categories }}" class="ct-crumb">Categories</a>{% else %}<span class="ct-crumb is-active" aria-current="page">Categories</span>{% endif %}
+        {% for crumb in crumbs %}
+        <span class="ct-crumb-sep" aria-hidden="true">›</span>
+        {% if loop.last %}<span class="ct-crumb is-active" aria-current="page">{{ crumb.name }}</span>{% else %}<a href="{{ crumb.href }}" class="ct-crumb">{{ crumb.name }}</a>{% endif %}
+        {% endfor %}
+      </nav>
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-category">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th class="ct-col-check"><input type="checkbox" class="ct-check" id="ct-all" aria-label="Select all on this page" /></th>
+                <th><a href="{{ sort_name }}" class="ct-sort{% if sort == 'name' %} is-{{ order|lower }}{% endif %}">{{ column_name }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th class="ct-col-type">Level</th>
+                <th class="ct-col-sort"><a href="{{ sort_sort_order }}" class="ct-sort{% if sort == 'sort_order' %} is-{{ order|lower }}{% endif %}">{{ column_sort_order }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg></a></th>
+                <th class="ct-col-action"><span class="sr-only">{{ column_action }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if categories %}
+              {% for category in categories %}
+              <tr class="ct-row{% if false %} is-sub{% else %} is-parent{% endif %}" data-level="0" data-name="{{ category.name|striptags|lower|replace({'&nbsp;': ' ', '&gt;': '>'}) }}" style="--ct-level: 0">
+                <td class="ct-col-check"><input type="checkbox" class="ct-check" name="selected[]" value="{{ category.category_id }}" aria-label="Select {{ category.title }}"{% if category.category_id in selected %} checked="checked"{% endif %} /></td>
+                <td class="ct-c-name">
+                  <div class="ct-node">
+                    {% if false %}{% for i in 1..category.depth %}<span class="ct-guide{% if loop.last %} ct-guide-last{% endif %}" aria-hidden="true"></span>{% endfor %}{% endif %}
+                    <button type="button" class="ct-toggle" aria-expanded="true" aria-label="Show or hide subcategories of {{ category.title }}" hidden><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    {# category image from the category form; the level icon is the fallback #}
+                    <span class="ct-ico ct-l{{ category.level > 2 ? 3 : category.level }}{% if category.thumb %} ct-ico-img{% endif %}" aria-hidden="true">{% if category.thumb %}<img src="{{ category.thumb }}" alt="" width="32" height="32" loading="lazy" />{% elseif category.level == 0 %}<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>{% elseif category.level == 1 %}<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>{% else %}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><circle cx="7" cy="7" r="1.5"/></svg>{% endif %}</span>
+                    <a href="{{ category.subs and category.level < 2 ? category.open : category.edit }}" class="ct-text"{% if category.subs and category.level < 2 %} title="Show subcategories of {{ category.title }}"{% endif %}>
+                      <span class="ct-title">{{ category.title }}</span>
+                    </a>
+                    {% if category.subs and category.level < 2 %}<a href="{{ category.open }}" class="ct-kids ct-kids-link">{{ category.subs }} sub</a>{% else %}<span class="ct-kids" hidden></span>{% endif %}
+                  </div>
+                </td>
+                <td class="ct-col-type"><span class="ct-badge ct-l{{ category.level > 2 ? 3 : category.level }}">{{ category.level == 0 ? 'Main category' : (category.level == 1 ? 'Subcategory' : (category.level == 2 ? 'Child category' : 'Level ' ~ (category.level + 1))) }}</span></td>
+                <td class="ct-col-sort"><span class="ct-order">{{ category.sort_order }}</span></td>
+                <td class="ct-col-action">
+                  <a href="{{ category.edit }}" class="ct-icon" data-toggle="tooltip" title="{{ button_edit }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="sr-only">{{ button_edit }} {{ category.title }}</span></a>
+                  <button type="button" class="ct-icon ct-icon-danger" data-delete-one data-toggle="tooltip" title="{{ button_delete }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span class="sr-only">{{ button_delete }} {{ category.title }}</span></button>
+                </td>
+              </tr>
+              {% endfor %}
+              <tr class="ct-nomatch" hidden><td colspan="5">No category on this page matches that search.</td></tr>
+              {% else %}
+              <tr><td colspan="5" class="ct-empty">{{ text_no_results }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+      <footer class="ct-foot">
+        <span class="ct-results">{{ results }}</span>
+        {{ pagination }}
+      </footer>
+    </section>
+  </div>
+</div>
+<div class="modal fade ct-modal" id="ct-modal" tabindex="-1" role="dialog" aria-labelledby="ct-modal-title">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="ct-modal-title">{{ text_add }}</h4>
+      </div>
+      <div class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="ct-btn ct-btn-ghost" data-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="ct-btn ct-btn-primary" id="ct-save"><i class="fa fa-circle-o-notch fa-spin ct-spin" aria-hidden="true" hidden></i> {{ button_save }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+.ct-page { color: #0f172a; }
+.ct-page > .container-fluid { padding-top: 8px; }
+.ct-alert { margin: 0 0 16px; padding: 11px 14px; border: 1px solid; border-radius: 10px; font-size: 14px; }
+.ct-alert-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.ct-alert-success { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+
+.ct-card { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.ct-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; }
+.ct-search { position: relative; flex: 0 1 320px; margin: 0; font-weight: 400; }
+.ct-search svg { position: absolute; top: 50%; left: 12px; color: #94a3b8; transform: translateY(-50%); }
+.ct-search input { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; color: #0f172a; font-size: 14px; }
+.ct-search input:focus { border-color: #0284c7; background: #fff; outline: 0; box-shadow: 0 0 0 3px rgba(2, 132, 199, .15); }
+.ct-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.ct-btn:hover, .ct-btn:focus { text-decoration: none; }
+.ct-btn[hidden] { display: none; }
+.ct-btn-primary { background: #1e293b; color: #fff; }
+.ct-btn-primary:hover, .ct-btn-primary:focus { background: #0f172a; color: #fff; }
+.ct-btn-ghost { border-color: #e2e8f0; background: #fff; color: #334155; }
+.ct-btn-ghost:hover, .ct-btn-ghost:focus { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
+.ct-btn-danger { border-color: #fecaca; background: #fff; color: #dc2626; }
+.ct-btn-danger:hover { background: #fef2f2; }
+
+.ct-table-wrap { overflow-x: auto; }
+.ct-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ct-table th { height: 44px; padding: 0 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+.ct-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px; vertical-align: middle; }
+.ct-table tbody tr:last-child td { border-bottom: 0; }
+.ct-row:hover td { background: #fafbfc; }
+.ct-row.is-selected td { background: #f0f9ff; }
+.ct-row[hidden], .ct-nomatch[hidden] { display: none; }
+.ct-col-check { width: 48px; }
+.ct-col-type { width: 170px; }
+.ct-col-sort { width: 120px; text-align: center !important; }
+.ct-col-sort .ct-sort { justify-content: center; }
+.ct-col-action { width: 104px; text-align: right !important; white-space: nowrap; }
+
+.ct-sort { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
+.ct-sort:hover, .ct-sort:focus { color: #0369a1; text-decoration: none; }
+.ct-sort svg { color: #cbd5e1; }
+.ct-sort.is-asc .ct-up, .ct-sort.is-desc .ct-down { color: #0369a1; }
+
+/* tree: a vertical guide per ancestor level, an elbow into the row, an icon and colour per level
+   (level 0 main = sky, 1 sub = indigo, 2 sub-sub = violet, deeper = slate) */
+.ct-node { display: flex; align-items: center; min-height: 40px; }
+.ct-guide { position: relative; flex: none; align-self: stretch; width: 26px; margin: -12px 0; }
+.ct-guide::before { content: ""; position: absolute; top: 0; bottom: 0; left: 15px; border-left: 1.5px solid #e2e8f0; }
+.ct-guide-last::before { bottom: 50%; }
+.ct-guide-last::after { content: ""; position: absolute; top: 50%; left: 15px; width: 10px; border-top: 1.5px solid #e2e8f0; }
+.ct-row:not(.is-last-child) .ct-guide-last::before { bottom: 0; }
+.ct-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; padding: 0; border: 0; border-radius: 6px; background: none; color: #64748b; cursor: pointer; transition: transform .15s, background .15s; }
+.ct-toggle:hover { background: #f1f5f9; color: #0f172a; }
+.ct-toggle[aria-expanded="false"] { transform: rotate(-90deg); }
+.ct-toggle[hidden] { display: inline-flex; visibility: hidden; } /* keeps leaf rows aligned with branches */
+.ct-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: 10px; border-radius: 9px; }
+.ct-ico.ct-l0 { background: #0ea5e9; color: #fff; }
+.ct-ico.ct-l1 { background: #e0e7ff; color: #4338ca; }
+.ct-ico.ct-l2 { width: 28px; height: 28px; background: #f3e8ff; color: #7e22ce; }
+.ct-ico.ct-l3 { width: 26px; height: 26px; background: #f1f5f9; color: #475569; }
+.ct-ico.ct-ico-img { overflow: hidden; border: 1px solid #e2e8f0; background: #fff; }
+.ct-ico.ct-ico-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ct-text { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
+.ct-text:hover, .ct-text:focus { color: inherit; text-decoration: none; }
+.ct-text:hover .ct-title { color: #0369a1; }
+.ct-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.is-parent .ct-title { color: #0f172a; font-size: 15px; font-weight: 700; }
+.ct-row[data-level="1"] .ct-title { color: #1e293b; font-weight: 600; }
+.ct-row[data-level="2"] .ct-title, .ct-row[data-level="3"] .ct-title { color: #334155; font-weight: 500; }
+.ct-path { overflow: hidden; color: #94a3b8; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ct-kids { flex: none; margin-left: 10px; padding: 1px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: 11.5px; font-weight: 600; }
+.ct-kids[hidden] { display: none; }
+a.ct-kids-link:hover, a.ct-kids-link:focus { background: #e0f2fe; color: #075985; text-decoration: none; }
+
+/* level tabs: Categories › <main category> */
+.ct-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 20px; border-bottom: 1px solid #e2e8f0; }
+.ct-crumb { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 9px; color: #475569; font-size: 13.5px; font-weight: 600; }
+a.ct-crumb:hover, a.ct-crumb:focus { background: #f1f5f9; color: #0f172a; text-decoration: none; }
+.ct-crumb.is-active { background: #e0f2fe; color: #075985; }
+.ct-crumb-sep { color: #94a3b8; font-size: 16px; }
+.is-parent td { background: #f8fbfe; }
+.is-parent:not(:first-child) td { border-top: 1px solid #e2e8f0; }
+.ct-row.is-folded-away { display: none; }
+
+.ct-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ct-badge.ct-l0 { background: #e0f2fe; color: #075985; }
+.ct-badge.ct-l1 { background: #e0e7ff; color: #3730a3; }
+.ct-badge.ct-l2 { background: #f3e8ff; color: #6b21a8; }
+.ct-badge.ct-l3 { background: #f1f5f9; color: #475569; }
+.ct-order { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 26px; padding: 0 8px; border-radius: 8px; background: #f1f5f9; color: #334155; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.ct-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; color: #334155; cursor: pointer; vertical-align: middle; }
+.ct-icon + .ct-icon { margin-left: 6px; }
+.ct-icon:hover, .ct-icon:focus { border-color: #cbd5e1; background: #f8fafc; color: #0369a1; }
+.ct-icon-danger:hover, .ct-icon-danger:focus { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
+.ct-empty, .ct-nomatch td { color: #64748b; text-align: center; }
+
+.ct-page input[type=checkbox].ct-check { position: relative; width: 18px; height: 18px; margin: 0; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #fff; -webkit-appearance: none; appearance: none; vertical-align: middle; cursor: pointer; }
+.ct-page input[type=checkbox].ct-check:checked, .ct-page input[type=checkbox].ct-check:indeterminate { border-color: #0ea5e9; background: #0ea5e9; }
+.ct-page input[type=checkbox].ct-check:checked:after { content: ""; position: absolute; top: 2px; left: 5px; display: block; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ct-page input[type=checkbox].ct-check:indeterminate:after { content: ""; position: absolute; top: 7px; left: 3px; display: block; width: 9px; height: 2px; background: #fff; }
+.ct-page :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+.ct-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #e2e8f0; }
+.ct-results { color: #64748b; font-size: 13px; }
+.ct-foot .pagination { margin: 0; }
+.ct-foot .pagination > li > a, .ct-foot .pagination > li > span { margin: 0 2px; border: 1px solid #e2e8f0; border-radius: 8px !important; color: #334155; }
+.ct-foot .pagination > .active > span, .ct-foot .pagination > .active > a { border-color: #1e293b; background: #1e293b; color: #fff; }
+
+/* Add / Edit modal */
+.ct-modal .modal-content { border: 0; border-radius: 16px; box-shadow: 0 24px 48px rgba(15, 23, 42, .2); }
+.ct-modal .modal-header { padding: 18px 22px; border-bottom: 1px solid #e2e8f0; }
+.ct-modal .modal-title { color: #0f172a; font-size: 18px; font-weight: 700; }
+.ct-modal .modal-body { max-height: calc(100vh - 210px); padding: 18px 22px; overflow-y: auto; }
+.ct-modal .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid #e2e8f0; }
+.ct-modal .modal-footer .ct-btn { margin: 0; }
+.ct-modal .ct-btn-primary[disabled] { opacity: .6; cursor: progress; }
+.ct-spin[hidden] { display: none; }
+.ct-loading { margin: 24px 0; color: #64748b; text-align: center; }
+.ct-form .form-control { height: 40px; border-color: #e2e8f0; border-radius: 10px; box-shadow: none; color: #0f172a; }
+.ct-form textarea.form-control { height: auto; }
+.ct-form .form-control:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, .15); }
+.ct-form-alert { margin: 0 0 14px; padding: 10px 14px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
+.ct-form-alert[hidden] { display: none; }
+.ct-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 4px; border-radius: 12px; background: #f1f5f9; }
+.ct-tabs > li { float: none; }
+.ct-tabs > li > a { padding: 7px 14px; border-radius: 9px; color: #475569; font-size: 13.5px; font-weight: 600; }
+.ct-tabs > li > a:hover, .ct-tabs > li > a:focus { background: #e2e8f0; color: #0f172a; }
+.ct-tabs > li.active > a, .ct-tabs > li.active > a:hover, .ct-tabs > li.active > a:focus { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.ct-langs { display: flex; gap: 6px; margin: 0 0 14px; }
+.ct-langs > li { float: none; }
+.ct-langs > li > a { padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; font-size: 13px; }
+.ct-langs > li.active > a { border-color: #0ea5e9; background: #f0f9ff; color: #0f172a; }
+.ct-f { margin-bottom: 16px; }
+.ct-f > label, .ct-label { display: block; margin: 0 0 6px; color: #334155; font-size: 13px; font-weight: 600; }
+.ct-f-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.ct-f-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
+.ct-req { color: #ef4444; }
+.ct-err { margin-top: 4px; color: #dc2626; font-size: 12.5px; }
+.ct-err:empty { display: none; }
+.ct-hint { margin: 6px 0 0; color: #64748b; font-size: 12.5px; }
+.ct-note { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: #f0f9ff; color: #075985; font-size: 13px; }
+.ct-box { max-height: 150px; padding: 6px 10px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+.ct-checkline { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: #334155; font-weight: 500; cursor: pointer; }
+.ct-checkline input { margin: 0; }
+.ct-top { margin-top: 0; }
+.ct-thumb { display: inline-block; border-radius: 10px; }
+.ct-name-row { display: flex; align-items: flex-start; gap: 14px; }
+.ct-name-row > .ct-f { flex: 1; min-width: 0; }
+.ct-name-pic { flex: none; margin-bottom: 16px; }
+.ct-name-pic .ct-thumb { display: block; width: 64px; height: 64px; padding: 3px; border: 1px solid #e2e8f0; background: #fff; }
+.ct-name-pic .ct-thumb:hover { border-color: #0ea5e9; }
+.ct-name-pic img { display: block; width: 100%; height: 100%; border-radius: 7px; object-fit: contain; }
+.ct-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ct-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12.5px; font-weight: 600; }
+.ct-chip button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: #64748b; font-size: 15px; line-height: 1; }
+.ct-chip button:hover { background: #e2e8f0; color: #0f172a; }
+.ct-seo { margin-bottom: 6px; }
+.ct-seo .input-group-addon { border-color: #e2e8f0; border-radius: 10px 0 0 10px; background: #f8fafc; }
+.ct-seo .form-control { border-radius: 0 10px 10px 0; }
+.ct-form .note-editor.note-frame { border-color: #e2e8f0; border-radius: 10px; }
+
+@media (max-width: 767px) {
+	.ct-modal .modal-dialog { margin: 8px; }
+	.ct-modal .modal-header, .ct-modal .modal-body, .ct-modal .modal-footer { padding-right: 14px; padding-left: 14px; }
+	.ct-modal .modal-body { max-height: calc(100vh - 170px); }
+	.ct-modal .modal-footer .ct-btn { flex: 1; }
+	.ct-f-2, .ct-f-3 { grid-template-columns: minmax(0, 1fr); }
+	.ct-form .form-control { font-size: 16px; } /* stops iOS zoom on focus */
+}
+@media (max-width: 767px) {
+	.ct-toolbar { padding: 12px; }
+	.ct-search { flex-basis: 100%; }
+	.ct-search input { font-size: 16px; } /* stops iOS zoom on focus */
+	.ct-actions { width: 100%; }
+	.ct-actions .ct-btn { flex: 1; padding: 0 10px; }
+	.ct-table .ct-col-type { display: none !important; } /* stylesheet.css forces table-cell */
+	.ct-title, .ct-path { white-space: normal; }
+	.ct-table { table-layout: fixed; }
+	.ct-table th, .ct-table td { padding-right: 8px; padding-left: 8px; }
+	.ct-col-check { width: 36px; }
+	.ct-col-sort .ct-sort { font-size: 0; } /* arrows only; the number speaks for itself */
+	.ct-col-action { width: 88px; padding-left: 0 !important; }
+	.ct-icon { width: 32px; height: 32px; }
+	.ct-icon + .ct-icon { margin-left: 4px; }
+	.ct-col-sort { width: 50px; }
+	.ct-guide { width: 14px; }
+	.ct-guide::before, .ct-guide-last::after { left: 6px; }
+	.ct-guide-last::after { width: 7px; }
+	.ct-ico { width: 28px; height: 28px; margin-right: 8px; }
+	.ct-kids { display: none !important; }
+	.ct-path { display: none; } /* the tree lines already show where it sits */
+	.ct-table [data-delete-one] { display: none; } /* tick the row and use Delete in the toolbar */
+	.ct-table .ct-col-action { width: 48px; }
+	.ct-table .ct-col-sort { width: 46px; }
+	.ct-toggle { margin-right: 2px; }
+	.ct-actions #ct-fold { flex: 0 0 100%; }
+	.ct-foot { flex-direction: column-reverse; padding: 12px; }
+}
+</style>
+<script>
+// list behaviour; ctInit() runs again after a save reloads the card
+function ctInit() {
+	var $form = $('#form-category'), $boxes = $form.find('input[name="selected[]"]'), $all = $('#ct-all'), $del = $('#ct-delete');
+
+	function sync() {
+		var n = $boxes.filter(':checked').length, $shown = $boxes.filter(function() { return !$(this).closest('.ct-row').prop('hidden'); }), on = $shown.filter(':checked').length;
+		$boxes.each(function() { $(this).closest('.ct-row').toggleClass('is-selected', this.checked); });
+		$del.prop('hidden', !n);
+		$('#ct-sel').text(n ? '(' + n + ')' : '');
+		$all.prop('checked', $shown.length > 0 && on === $shown.length).prop('indeterminate', on > 0 && on < $shown.length);
+	}
+	$boxes.on('change', sync);
+	$all.on('change', function() { var c = this.checked; $boxes.each(function() { if (!$(this).closest('.ct-row').prop('hidden')) this.checked = c; }); sync(); });
+
+	// same delete as before: posts the ticked categories to catalog/category/delete
+	$del.on('click', function() { if (confirm('{{ text_confirm }}')) $form.submit(); });
+	$form.on('click', '[data-delete-one]', function() {
+		if (!confirm('{{ text_confirm }}')) return;
+		$boxes.prop('checked', false);
+		$(this).closest('.ct-row').find('input[name="selected[]"]').prop('checked', true);
+		$form.submit();
+	});
+
+	// tree (sorted by name, so each subcategory follows its parent on the page)
+	var $rows = $form.find('.ct-row'), tree = {{ sort == 'name' ? 'true' : 'false' }};
+	function lvl(row) { return +row.getAttribute('data-level'); }
+	function descendants(i) { var out = [], l = lvl($rows[i]); for (var j = i + 1; j < $rows.length && lvl($rows[j]) > l; j++) out.push($rows[j]); return $(out); }
+	function refold() {
+		$rows.removeClass('is-folded-away');
+		$rows.each(function(i) { if ($(this).find('.ct-toggle').attr('aria-expanded') === 'false') descendants(i).addClass('is-folded-away'); });
+	}
+	if (tree) {
+		$rows.each(function(i) {
+			var l = lvl(this), kids = 0, next = $rows[i + 1];
+			for (var j = i + 1; j < $rows.length && lvl($rows[j]) > l; j++) if (lvl($rows[j]) === l + 1) kids++;
+			if (kids) { $(this).find('.ct-toggle').prop('hidden', false); $(this).find('.ct-kids').text(kids + ' sub').prop('hidden', false); }
+			// a last child ends its guide line at the elbow
+			for (var k = i + 1; k < $rows.length && lvl($rows[k]) > l; k++) {}
+			if (!(k < $rows.length && lvl($rows[k]) === l)) $(this).addClass('is-last-child');
+		});
+		$form.on('click', '.ct-toggle', function() { $(this).attr('aria-expanded', $(this).attr('aria-expanded') === 'false' ? 'true' : 'false'); refold(); });
+		$('#ct-fold').on('click', function() {
+			var fold = $(this).attr('aria-pressed') !== 'true';
+			$(this).attr('aria-pressed', fold).find('span').text(fold ? 'Expand all' : 'Collapse all');
+			$form.find('.ct-toggle:not([hidden])').attr('aria-expanded', fold ? 'false' : 'true');
+			refold();
+		});
+	}
+
+	// search only narrows the rows already on this page (pagination is unchanged)
+	$('#ct-filter').on('input', function() {
+		var q = this.value.trim().toLowerCase(), visible = 0;
+		$form.find('.ct-row').each(function() { var hit = !q || this.getAttribute('data-name').indexOf(q) !== -1; this.hidden = !hit; visible += hit ? 1 : 0; });
+		$form.find('.ct-nomatch').prop('hidden', visible > 0);
+		sync();
+	});
+	sync();
+}
+ctInit();
+
+// Add / Edit modal: the form comes from catalog/category/form, saves through catalog/category/save,
+// then the card (tree + pagination) reloads in place
+(function() {
+	var token = '&user_token={{ user_token }}', $modal = $('#ct-modal'), $body = $modal.find('.modal-body'), $save = $('#ct-save'), editing = 0;
+
+	function open(id) {
+		editing = id;
+		$('#ct-modal-title').text(id ? '{{ text_edit }}' : '{{ text_add }}');
+		$save.prop('disabled', true);
+		$body.html('<p class="ct-loading">Loading&hellip;</p>');
+		$modal.modal('show');
+		$body.load('index.php?route=catalog/category/form' + token + (id ? '&category_id=' + id : ''), function(response, status) {
+			// a failed request, or a sign-in page after the session expired
+			if (status !== 'success' || !$body.find('#form-category-edit').length) { $body.html('<p class="ct-loading">Could not load the form. Please reload the page.</p>'); return; }
+			$save.prop('disabled', false);
+		});
+	}
+
+	function reloadList() {
+		var url = location.href.replace(/&dialog=\w+/, '').replace(/&category_id=\d+/, '');
+		return $.get(url, function(html) {
+			var $card = $(html).find('.ct-card');
+			if ($card.length) { $('.ct-card').replaceWith($card); ctInit(); }
+		});
+	}
+
+	function showErrors(errors) {
+		var $f = $('#form-category-edit'), first = null;
+		(function walk(obj, key) {
+			$.each(obj, function(k, v) {
+				var path = key ? key + '.' + k : k;
+				if (typeof v === 'object') { walk(v, path); return; }
+				if (path === 'warning') return;
+				var $slot = $f.find('[data-err="' + path + '"]');
+				if ($slot.length) { $slot.text(v); first = first || $slot; }
+			});
+		})(errors, '');
+		$f.find('.ct-form-alert').text(errors.warning || 'Please check the form.').prop('hidden', false);
+		if (first) {
+			var $pane = first.closest('.tab-pane');
+			$pane.parents('.tab-pane').add($pane).each(function() { $('a[href="#' + this.id + '"]').tab('show'); });
+			setTimeout(function() { first.prev('input, select, textarea').trigger('focus'); }, 150);
+		} else {
+			$f.find('.ct-form-alert').trigger('focus');
+		}
+	}
+
+	$save.on('click', function() {
+		var $f = $('#form-category-edit');
+		if (!$f.length) return;
+		$f.find('[data-toggle="summernote"]').each(function() { if ($(this).next('.note-editor').length) $(this).val($(this).summernote('code')); });
+		$f.find('.ct-err').text('');
+		$f.find('.ct-form-alert').prop('hidden', true);
+		$save.prop('disabled', true).find('.ct-spin').prop('hidden', false);
+		$.post('index.php?route=catalog/category/save' + token + (editing ? '&category_id=' + editing : ''), $f.serialize(), null, 'json').done(function(json) {
+			if (!json.success) { showErrors(json.error || {}); return; }
+			$modal.modal('hide');
+			bxToast(json.success);
+			reloadList();
+		}).fail(function() {
+			$f.find('.ct-form-alert').text('Could not save. Please try again.').prop('hidden', false);
+		}).always(function() { $save.prop('disabled', false).find('.ct-spin').prop('hidden', true); });
+	});
+
+	$modal.on('hidden.bs.modal', function() {
+		$('a[data-toggle="image"]').popover('destroy');
+		$body.find('[data-toggle="summernote"]').each(function() { if ($(this).next('.note-editor').length) $(this).summernote('destroy'); });
+		$body.empty();
+	});
+
+	// Add Category and every Edit link open the modal
+	$(document).on('click', 'a[href*="route=catalog/category/add"], a[href*="route=catalog/category/edit"]', function(e) {
+		e.preventDefault();
+		$(this).tooltip('hide');
+		var m = this.href.match(/[?&]category_id=(\d+)/);
+		open(m ? +m[1] : 0);
+	});
+
+	$modal.appendTo('body'); // above the sidebar
+	// old links and bookmarks to the form page arrive with &dialog=add or &dialog=edit&category_id=N
+	if (getURLVar('dialog')) {
+		var id = getURLVar('dialog') === 'edit' ? +getURLVar('category_id') : 0;
+		history.replaceState(null, '', location.href.replace(/&dialog=\w+/, '').replace(/&category_id=\d+/, ''));
+		open(id);
+	}
+})();
+</script>
+{{ footer }}

@@ -1,0 +1,83 @@
+{# Banner form, loaded into the Add / Edit modal on the Banners page (design/banner/form). Saved by design/banner/save. #}
+<form id="form-banner-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  {# name and status are not edited here: the store finds these banners by name, so they are saved back unchanged #}
+  <input type="hidden" name="name" value="{{ name }}" />
+  <input type="hidden" name="status" value="{{ status ? 1 : 0 }}" />
+
+  <div class="ct-values-head">
+    <span class="ct-label">Pictures</span>
+    <span class="ct-hint">Click a picture to upload a new one. Lower sort order shows first.</span>
+  </div>
+
+  {% if languages|length > 1 %}
+  <ul class="nav ct-langs">
+    {% for language in languages %}
+    <li{% if loop.first %} class="active"{% endif %}><a href="#bnf-language{{ language.language_id }}" data-toggle="tab"><img src="language/{{ language.code }}/{{ language.code }}.png" alt="" /> {{ language.name }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="tab-content">
+    {% set image_row = 0 %}
+    {% for language in languages %}
+    <div class="tab-pane{% if loop.first %} active{% endif %}" id="bnf-language{{ language.language_id }}">
+      <div class="ct-pics" id="bnf-images{{ language.language_id }}">
+        {% for banner_image in banner_images[language.language_id] %}
+        <div class="ct-pic-card">
+          <div class="ct-pic">
+            <a href="" id="bnf-thumb{{ image_row }}" data-toggle="image" title="Click to upload a picture"><img src="{{ banner_image.thumb }}" alt="" data-placeholder="{{ placeholder }}" /></a>
+            <input type="hidden" name="banner_image[{{ language.language_id }}][{{ image_row }}][image]" value="{{ banner_image.image }}" id="bnf-image{{ image_row }}" />
+          </div>
+          <div class="ct-pic-body">
+            <div class="ct-f">
+              <label for="bnf-title{{ image_row }}">{{ entry_title }} <span class="ct-req">*</span></label>
+              <input type="text" name="banner_image[{{ language.language_id }}][{{ image_row }}][title]" value="{{ banner_image.title }}" placeholder="What the picture shows" id="bnf-title{{ image_row }}" class="form-control" />
+              <div class="ct-err" data-err="banner_image.{{ language.language_id }}.{{ image_row }}"></div>
+            </div>
+            <div class="ct-f">
+              <label for="bnf-link{{ image_row }}">{{ entry_link }}</label>
+              <input type="text" name="banner_image[{{ language.language_id }}][{{ image_row }}][link]" value="{{ banner_image.link }}" placeholder="Where a click goes" id="bnf-link{{ image_row }}" class="form-control" />
+            </div>
+            <div class="ct-pic-foot">
+              <div class="ct-f">
+                <label for="bnf-sort{{ image_row }}">{{ entry_sort_order }}</label>
+                <input type="text" name="banner_image[{{ language.language_id }}][{{ image_row }}][sort_order]" value="{{ banner_image.sort_order }}" id="bnf-sort{{ image_row }}" class="form-control" inputmode="numeric" />
+              </div>
+              <button type="button" class="ct-btn ct-btn-danger" data-remove>{{ button_remove }}</button>
+            </div>
+          </div>
+        </div>
+        {% set image_row = image_row + 1 %}
+        {% endfor %}
+        <button type="button" class="ct-pic-add" data-add="{{ language.language_id }}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add picture
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</form>
+<script type="text/javascript"><!--
+(function() {
+	var $f = $('#form-banner-edit'), row = {{ image_row }};
+
+	// a new empty picture card, in front of the "Add picture" tile
+	$f.on('click', '[data-add]', function() {
+		var l = $(this).attr('data-add'), r = row++, n = 'banner_image[' + l + '][' + r + ']';
+		$(this).before('<div class="ct-pic-card">'
+			+ '<div class="ct-pic"><a href="" id="bnf-thumb' + r + '" data-toggle="image" title="Click to upload a picture"><img src="{{ placeholder }}" alt="" data-placeholder="{{ placeholder }}" /></a>'
+			+ '<input type="hidden" name="' + n + '[image]" value="" id="bnf-image' + r + '" /></div>'
+			+ '<div class="ct-pic-body">'
+			+ '<div class="ct-f"><label for="bnf-title' + r + '">{{ entry_title }} <span class="ct-req">*</span></label><input type="text" name="' + n + '[title]" value="" placeholder="What the picture shows" id="bnf-title' + r + '" class="form-control" /><div class="ct-err" data-err="banner_image.' + l + '.' + r + '"></div></div>'
+			+ '<div class="ct-f"><label for="bnf-link' + r + '">{{ entry_link }}</label><input type="text" name="' + n + '[link]" value="" placeholder="Where a click goes" id="bnf-link' + r + '" class="form-control" /></div>'
+			+ '<div class="ct-pic-foot"><div class="ct-f"><label for="bnf-sort' + r + '">{{ entry_sort_order }}</label><input type="text" name="' + n + '[sort_order]" value="" id="bnf-sort' + r + '" class="form-control" inputmode="numeric" /></div>'
+			+ '<button type="button" class="ct-btn ct-btn-danger" data-remove>{{ button_remove }}</button></div>'
+			+ '</div></div>');
+		$('#bnf-title' + r).trigger('focus');
+	});
+
+	$f.on('click', '[data-remove]', function() { $(this).closest('.ct-pic-card').remove(); });
+})();
+//--></script>

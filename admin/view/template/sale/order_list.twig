@@ -1,0 +1,448 @@
+{{ header }}{{ column_left }}
+<div id="content" class="bx-orders">
+  <div class="container-fluid">
+    {# page head: title, total, primary action #}
+    <div class="bx-o-head">
+      <div class="bx-o-title">
+        <h1 class="bx-sr">{{ heading_title }}</h1>
+        {# Orders | Draft orders (checkouts with a full phone, never finished: order status 0), same table below #}
+        <nav class="bx-o-tabs" aria-label="{{ heading_title }}">
+          {% for tab in list_tabs %}
+          <a href="{{ tab.href }}"{% if tab.active %} class="is-active" aria-current="page"{% endif %}>{{ tab.name }} <span class="bx-o-count">{{ tab.count|number_format }}</span></a>
+          {% endfor %}
+        </nav>
+      </div>
+      <a href="{{ add }}" class="bx-btn bx-btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> {{ button_new_order }}</a>
+    </div>
+
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+
+    <div class="bx-o-card">
+      {# search + more filters #}
+      <div class="bx-o-toolbar">
+        {# status filter: dropdown of every status with its order count #}
+        <div class="dropdown bx-o-status">
+          <button type="button" class="bx-btn bx-btn-ghost bx-o-status-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ entry_order_status }}">
+            {% for tab in status_tabs if tab.active %}
+            {% if tab.tone != 'all' %}<span class="bx-dot bx-tone-{{ tab.tone }}" aria-hidden="true"></span>{% endif %}
+            <span class="bx-o-status-name">{{ tab.name }}</span>
+            <span class="bx-o-count">{{ tab.count|number_format }}</span>
+            {% else %}
+            <span class="bx-o-status-name">{{ entry_order_status }}</span>
+            {% endfor %}
+            <i class="fa fa-angle-down" aria-hidden="true"></i>
+          </button>
+          <ul class="dropdown-menu bx-o-status-menu">
+            {% for tab in status_tabs %}
+            <li><a href="{{ tab.href }}"{% if tab.active %} class="is-active" aria-current="page"{% endif %}>
+              <span class="bx-dot bx-tone-{{ tab.tone == 'all' ? 'neutral' : tab.tone }}" aria-hidden="true"></span>
+              <span class="bx-o-status-name">{{ tab.name }}</span>
+              <span class="bx-o-count">{{ tab.count|number_format }}</span>
+            </a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {# courier delivery history of the ticked orders' phones (view/javascript/bx-fraud.js, popup below) #}
+        <button type="button" class="bx-btn bx-btn-ghost bx-o-fraud-btn" id="bx-o-fraud" disabled title="Tick one or more orders first"><i class="fa fa-shield" aria-hidden="true"></i> Fraud check</button>
+        {# date range: same picker as the dashboard (view/javascript/bx-daterange.js) #}
+        <div class="bx-drp bx-o-dates" id="bx-o-dates"></div>
+        <label class="bx-o-search" for="bx-o-search">
+          <i class="fa fa-search" aria-hidden="true"></i>
+          <span class="bx-sr">{{ text_search_orders }}</span>
+          <input type="search" id="bx-o-search" value="{% if filter_order_id %}#{{ filter_order_id }}{% else %}{{ filter_customer }}{% endif %}" placeholder="{{ text_search_orders }}" autocomplete="off" />
+        </label>
+      </div>
+
+      {% if filter_chips %}
+      <div class="bx-o-chips">
+        {% for chip in filter_chips %}
+        <a href="{{ chip.remove }}" class="bx-o-chip" title="{{ chip.label }}"><span class="bx-o-chip-label">{{ chip.label }}:</span> {{ chip.value }} <i class="fa fa-times" aria-hidden="true"></i><span class="bx-sr">remove</span></a>
+        {% endfor %}
+        <a href="{{ clear_filters }}" class="bx-o-chip-clear">{{ text_clear_filters }}</a>
+      </div>
+      {% endif %}
+
+      <form method="post" action="" enctype="multipart/form-data" id="form-order">
+        {# bulk bar: appears when rows are ticked #}
+        <div class="bx-o-bulk" id="bx-o-bulk" hidden>
+          <span class="bx-o-bulk-count"><strong id="bx-o-selected">0</strong> {{ text_selected }}</span>
+          <div class="bx-o-bulk-actions">
+            <button type="submit" id="button-invoice" form="form-order" formaction="{{ invoice }}" formtarget="_blank" class="bx-btn bx-btn-light"><i class="fa fa-print" aria-hidden="true"></i> {{ button_invoice_print }}</button>
+            <button type="submit" id="button-shipping" form="form-order" formaction="{{ shipping }}" formtarget="_blank" class="bx-btn bx-btn-light"><i class="fa fa-truck" aria-hidden="true"></i> {{ button_shipping_print }}</button>
+            <button type="button" id="bx-o-clear" class="bx-btn bx-btn-link">{{ button_clear_selection }}</button>
+          </div>
+        </div>
+
+        <div class="bx-o-table-wrap">
+          <table class="bx-o-table">
+            <thead>
+              <tr>
+                <th class="bx-c-check"><input type="checkbox" id="bx-o-all" aria-label="Select all" /></th>
+                <th><a href="{{ sort_order }}"{% if sort == 'o.order_id' %} class="is-sorted {{ order|lower }}"{% endif %}>{{ column_order_id }}</a></th>
+                <th class="bx-c-products">{{ column_product }}</th>
+                <th class="bx-c-updated"><a href="{{ sort_date_modified }}"{% if sort == 'o.date_modified' %} class="is-sorted {{ order|lower }}"{% endif %}>{{ column_date_modified }}</a></th>
+                <th><a href="{{ sort_customer }}"{% if sort == 'customer' %} class="is-sorted {{ order|lower }}"{% endif %}>{{ column_customer }}</a></th>
+                {% if fraud_on %}<th class="bx-c-score" title="Courier delivery success (BD Courier), checked once a day per number">Safe Score</th>{% endif %}
+                <th class="bx-c-num"><a href="{{ sort_total }}"{% if sort == 'o.total' %} class="is-sorted {{ order|lower }}"{% endif %}>{{ column_total }}</a></th>
+                <th><a href="{{ sort_status }}"{% if sort == 'order_status' %} class="is-sorted {{ order|lower }}"{% endif %}>{{ column_status }}</a></th>
+                <th class="bx-c-actions">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if orders %}
+              {% for order in orders %}
+              <tr class="bx-o-row" data-href="{{ order.view }}">
+                <td class="bx-c-check">
+                  <input type="checkbox" name="selected[]" value="{{ order.order_id }}" data-phone="{{ order.telephone }}" data-name="{{ order.customer }}"{% if order.order_id in selected %} checked="checked"{% endif %} aria-label="#{{ order.order_id }}" />
+                  <input type="hidden" name="shipping_code[]" value="{{ order.shipping_code }}" />
+                </td>
+                <td class="bx-c-order">
+                  <a href="{{ order.view }}" class="bx-o-id">#{{ order.order_id }}</a>{% if order.source %}<span class="bx-o-src" title="{{ order.source.title|e }}"><img src="view/image/order-source/{{ order.source.code }}.svg" width="16" height="16" alt="" loading="lazy" />{{ order.source.label }}</span>{% endif %}
+                  <span class="bx-o-meta">{{ order.date_added }} · {{ order.time_added }}</span>
+                </td>
+                <td class="bx-c-products">
+                  {% if order.products %}
+                  <div class="bx-o-products">
+                    <span class="bx-o-thumbs" aria-hidden="true">
+                      {% for product in order.products %}<img src="{{ product.thumb }}" alt="" width="40" height="40" loading="lazy" />{% endfor %}
+                    </span>
+                    <span class="bx-o-pinfo">
+                      <span class="bx-o-pname" title="{% for product in order.products %}{{ product.quantity }} × {{ product.name }}{% if not loop.last %} | {% endif %}{% endfor %}">{% if order.products[0].quantity > 1 %}{{ order.products[0].quantity }} × {% endif %}{{ order.products[0].name }}</span>
+                      <span class="bx-o-meta">{{ order.item_count == 1 ? text_item : text_items|format(order.item_count) }}{% if order.more_products %} · {{ text_more_products|format(order.more_products) }}{% endif %}</span>
+                    </span>
+                  </div>
+                  {% else %}<span class="bx-o-meta">—</span>{% endif %}
+                </td>
+                <td class="bx-c-updated"><span class="bx-o-meta">{{ order.date_modified }}</span></td>
+                <td class="bx-c-customer">
+                  <div class="bx-o-cust">
+                    <span class="bx-o-avatar" aria-hidden="true"><img src="view/image/avatars/avatar-{{ order.avatar }}.png" alt="" width="34" height="34" loading="lazy" /></span>
+                    <span class="bx-o-who">
+                      <span class="bx-o-name">{{ order.customer }}</span>
+                      {% if order.telephone %}<a href="tel:{{ order.telephone }}" class="bx-o-meta bx-o-tel">{{ order.telephone }}</a>{% endif %}
+                    </span>
+                  </div>
+                </td>
+                {% if fraud_on %}
+                {# saved score; numbers never checked are filled in by the script below (one automatic check per number) #}
+                <td class="bx-c-score" data-phone="{{ order.fraud_phone }}"{% if order.fraud_phone and not order.fraud %} data-check{% endif %}>
+                  {% if not order.fraud_phone %}<span class="bx-o-meta">&mdash;</span>
+                  {% elseif order.fraud %}{% set f = order.fraud %}<span class="bx-score bx-score-{{ f.found and f.total ? f.risk : 'new' }}" title="{{ f.found and f.total ? f.ratio ~ '% delivered of ' ~ f.total ~ ' parcels' : 'No courier history' }}">{{ f.found and f.total ? f.ratio ~ '%' : 'New' }}</span>
+                  {% else %}<span class="bx-score bx-score-wait" title="Checking...">&hellip;</span>{% endif %}
+                </td>
+                {% endif %}
+                <td class="bx-c-num">
+                  <span class="bx-o-total">{{ order.total }}</span>
+                  {% if order.payment_method %}<span class="bx-o-meta bx-o-pay" title="{{ order.payment_method }}">{{ order.payment_method }}</span>{% endif %}
+                </td>
+                <td class="bx-c-status"><span class="bx-pill bx-tone-{{ order.tone }}">{{ order.order_status }}</span></td>
+                <td class="bx-c-actions">
+                  <div class="bx-o-row-actions">
+                    <a href="{{ order.view }}" class="bx-icon-btn" title="{{ button_view }}" aria-label="{{ button_view }} #{{ order.order_id }}"><i class="fa fa-eye" aria-hidden="true"></i></a>
+                    <div class="dropdown">
+                      <button type="button" class="bx-icon-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="More actions for #{{ order.order_id }}"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></button>
+                      <ul class="dropdown-menu dropdown-menu-right">
+                        <li><a href="{{ order.edit }}"><i class="fa fa-pencil fa-fw"></i> {{ button_edit }}</a></li>
+                        <li><a href="#" class="bx-order-delete" data-order-id="{{ order.order_id }}"><i class="fa fa-trash-o fa-fw"></i> {{ button_delete }}</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr class="bx-o-empty-row">
+                <td colspan="{{ fraud_on ? 9 : 8 }}">
+                  <div class="bx-o-empty">
+                    <i class="fa fa-inbox" aria-hidden="true"></i>
+                    <strong>{{ text_no_results }}</strong>
+                    <span>{{ text_no_orders_hint }}</span>
+                    {% if filter_chips or filter_order_status_id != '' %}<a href="{{ clear_filters }}" class="bx-btn bx-btn-ghost">{{ text_clear_filters }}</a>{% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+
+      <div class="bx-o-foot">
+        <span class="bx-o-results">{{ results }}</span>
+        {{ pagination }}
+      </div>
+    </div>
+  </div>
+
+  {# delete confirmation (native <dialog>: focus trap, Esc to close) #}
+  <dialog id="bx-o-confirm" class="bx-dialog" aria-labelledby="bx-o-confirm-title" aria-describedby="bx-o-confirm-text">
+    <div class="bx-dialog-icon" aria-hidden="true"><i class="fa fa-trash-o"></i></div>
+    <h2 id="bx-o-confirm-title">{{ text_delete_title }} <span id="bx-o-confirm-id"></span>?</h2>
+    <p id="bx-o-confirm-text">{{ text_delete_body }}</p>
+    <div class="bx-dialog-order">
+      <span id="bx-o-confirm-customer"></span>
+      <strong id="bx-o-confirm-total"></strong>
+    </div>
+    <div class="bx-dialog-actions">
+      <button type="button" class="bx-btn bx-btn-ghost" id="bx-o-confirm-cancel">{{ button_cancel }}</button>
+      <button type="button" class="bx-btn bx-btn-danger" id="bx-o-confirm-ok"><i class="fa fa-trash-o" aria-hidden="true"></i> {{ button_delete_order }}</button>
+    </div>
+  </dialog>
+  {# Fraud check popup: one tab per ticked customer phone; report drawn by bxFraudReport() (view/javascript/bx-fraud.js) #}
+  <div class="modal fade bx-frr-modal" id="bx-o-fraud-modal" tabindex="-1" role="dialog" aria-labelledby="bx-o-fraud-title">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="bx-o-fraud-title"><i class="fa fa-shield" aria-hidden="true"></i> Fraud check</h2>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="modal-body">
+          <div class="bx-frr-tabs" role="tablist" id="bx-o-fraud-tabs"></div>
+          <div id="bx-o-fraud-report"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript"><!--
+// date range: reload the list for the chosen days, keeping search and status
+bxDateRange(document.getElementById('bx-o-dates'), {
+	presets: ['all', 'today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth', 'thisYear', 'lastYear'],
+	from: '{{ filter_date_from|e('js') }}',
+	to: '{{ filter_date_to|e('js') }}',
+	preset: 'all',
+	onChange: function(from, to) {
+		var url = 'index.php?route=sale/order&user_token={{ user_token }}';
+		{% if filter_order_id %}url += '&filter_order_id={{ filter_order_id|e('js') }}';{% endif %}
+		{% if filter_customer %}url += '&filter_customer=' + encodeURIComponent('{{ filter_customer|e('js') }}');{% endif %}
+		{% if filter_order_status_id != '' %}url += '&filter_order_status_id={{ filter_order_status_id|e('js') }}';{% endif %}
+		url += from ? '&filter_date_from=' + from + '&filter_date_to=' + to : '&filter_date_from=all'; // no range = this month on the server
+		location = url;
+	}
+});
+
+// search box: "123" or "#123" searches order number, anything else the customer name; the chosen status stays
+$('#bx-o-search').on('keydown', function(e) {
+	if (e.which != 13) {
+		return;
+	}
+
+	e.preventDefault();
+
+	var value = $.trim(this.value);
+	var number = value.replace(/^#/, '');
+	var url = 'index.php?route=sale/order&user_token={{ user_token }}';
+
+	if (/^\d+$/.test(number)) {
+		url += '&filter_order_id=' + encodeURIComponent(number);
+	} else if (value) {
+		url += '&filter_customer=' + encodeURIComponent(value);
+	}
+
+	{% if filter_order_status_id != '' %}url += '&filter_order_status_id={{ filter_order_status_id|e('js') }}';{% endif %}
+	// an order number is found whatever its date; name searches keep the chosen range
+	url += /^\d+$/.test(number) ? '&filter_date_from=all' : '{% if filter_date_from %}&filter_date_from={{ filter_date_from }}&filter_date_to={{ filter_date_to }}{% else %}&filter_date_from=all{% endif %}';
+
+	location = url;
+});
+//--></script>
+  <script type="text/javascript"><!--
+// selection: bulk bar, print buttons, select all
+function bxOrderSelection() {
+	var $boxes = $('input[name^=\'selected\']');
+	var $checked = $boxes.filter(':checked');
+
+	$('#bx-o-selected').text($checked.length);
+	$('#bx-o-bulk').prop('hidden', !$checked.length);
+	$('#bx-o-all').prop('checked', $boxes.length && $checked.length == $boxes.length).prop('indeterminate', $checked.length && $checked.length < $boxes.length);
+
+	$boxes.each(function() {
+		$(this).closest('tr').toggleClass('is-selected', this.checked);
+	});
+
+	$('#button-invoice').prop('disabled', !$checked.length);
+	$('#bx-o-fraud').prop('disabled', !$checked.length).attr('title', $checked.length ? 'Courier history of the ticked customers' : 'Tick one or more orders first');
+
+	// shipping list only makes sense when a ticked order has a shipping method
+	var shippable = false;
+
+	$checked.each(function() {
+		if ($(this).parent().find('input[name^=\'shipping_code\']').val()) {
+			shippable = true;
+		}
+	});
+
+	$('#button-shipping').prop('disabled', !shippable);
+}
+
+$('#form-order').on('change', 'input[name^=\'selected\']', bxOrderSelection);
+
+// Score column: ask BD Courier (through sale/order/fraudCheck) for the numbers on this page never checked before,
+// three at a time; the same number on several rows is asked once. The Fraud check button refreshes (once a day).
+(function() {
+	var cells = {}, queue = [];
+	$('.bx-c-score[data-check]').each(function() {
+		var p = $(this).attr('data-phone');
+		if (!cells[p]) { cells[p] = []; queue.push(p); }
+		cells[p].push(this);
+	});
+	function paint(p, j) {
+		var html;
+		if (j.error) {
+			// BD Courier is down or the key is wrong: asking for the other numbers would only wait and fail too
+			queue.forEach(function(q) { $(cells[q]).html('<span class="bx-score bx-score-err" title="Not checked: ' + $('<div>').text(j.error).html() + '">!</span>').removeAttr('data-check'); });
+			queue = [];
+			html = '<span class="bx-score bx-score-err" title="' + $('<div>').text(j.error).html() + '">!</span>';
+		}
+		else if (!j.found || !j.total) html = '<span class="bx-score bx-score-new" title="No courier history">New</span>';
+		else html = '<span class="bx-score bx-score-' + j.risk + '" title="' + j.ratio + '% delivered of ' + j.total + ' parcels">' + j.ratio + '%</span>';
+		$(cells[p]).html(html).removeAttr('data-check');
+	}
+	function next() {
+		var p = queue.shift();
+		if (!p) return;
+		$.getJSON('index.php?route=sale/order/fraudCheck&user_token={{ user_token }}&phone=' + p).done(function(j) { paint(p, j); }).fail(function() { paint(p, { error: 'Could not check' }); }).always(next);
+	}
+	next(); next(); next();
+})();
+
+// Fraud check: one tab per distinct phone among the ticked orders (orders without a phone are listed as skipped)
+$('#bx-o-fraud').on('click', function() {
+	var seen = {}, people = [], skipped = [];
+
+	$('input[name^=\'selected\']:checked').each(function() {
+		var phone = $(this).attr('data-phone') || '', key = phone.replace(/\D/g, '').replace(/^(880|0)+/, '');
+		if (!key) { skipped.push('#' + this.value); return; }
+		if (seen[key]) return;
+		seen[key] = true;
+		people.push({ id: this.value, phone: phone, name: $(this).attr('data-name') || '' });
+	});
+
+	var $tabs = $('#bx-o-fraud-tabs').empty(), $report = $('#bx-o-fraud-report');
+
+	function show(i) {
+		$tabs.children().attr('aria-selected', 'false').eq(i).attr('aria-selected', 'true');
+		bxFraudReport($report[0], people[i].phone, '{{ user_token }}');
+	}
+
+	$.each(people, function(i, p) {
+		$('<button type="button" role="tab" aria-selected="false"></button>').text('#' + p.id + ' · ' + (p.name ? p.name + ' · ' : '') + p.phone).on('click', function() { show(i); }).appendTo($tabs);
+	});
+	$tabs.prop('hidden', people.length < 2);
+
+	if (people.length) {
+		show(0);
+	} else {
+		$report.html('<p class="bx-frr-msg">The ticked orders have no phone number to check.</p>');
+	}
+	$('#bx-o-fraud-modal .bx-frr-skipped').remove();
+	if (skipped.length && people.length) $tabs.after('<p class="bx-frr-skipped bx-fr-muted">No phone on ' + skipped.join(', ') + ' (skipped).</p>');
+
+	$('#bx-o-fraud-modal').modal('show');
+});
+
+$('#bx-o-all').on('change', function() {
+	$('input[name^=\'selected\']').prop('checked', this.checked);
+	bxOrderSelection();
+});
+
+$('#bx-o-clear').on('click', function() {
+	$('input[name^=\'selected\']').prop('checked', false);
+	bxOrderSelection();
+});
+
+bxOrderSelection();
+
+// IE and Edge fix!
+$('#button-shipping, #button-invoice').on('click', function(e) {
+	$('#form-order').attr('action', this.getAttribute('formAction'));
+});
+
+// whole row opens the order, except its checkbox, links and buttons
+$('#form-order').on('click', 'tr.bx-o-row', function(e) {
+	if ($(e.target).closest('a, button, input, label, .dropdown').length) {
+		return;
+	}
+
+	if (window.getSelection && String(window.getSelection())) {
+		return; // let people copy a phone number or name
+	}
+
+	location = $(this).data('href');
+});
+
+// delete: confirm in a dialog that names the order, then call the API
+var bxConfirm = document.getElementById('bx-o-confirm');
+var $bxDeleteRow = null;
+
+$('#form-order').on('click', '.bx-order-delete', function(e) {
+	e.preventDefault();
+
+	var $row = $(this).closest('tr');
+
+	$bxDeleteRow = $row;
+	$('#bx-o-confirm-id').text('#' + $(this).data('order-id'));
+	$('#bx-o-confirm-customer').text($.trim($row.find('.bx-o-name').text()));
+	$('#bx-o-confirm-total').text($.trim($row.find('.bx-o-total').text()));
+	$('#bx-o-confirm-ok').prop('disabled', false).data('order-id', $(this).data('order-id'));
+
+	bxConfirm.showModal();
+	$('#bx-o-confirm-cancel').trigger('focus'); // safe default: Enter cancels
+});
+
+$('#bx-o-confirm-cancel').on('click', function() {
+	bxConfirm.close();
+});
+
+// click on the dark backdrop closes too
+$(bxConfirm).on('click', function(e) {
+	if (e.target === bxConfirm) {
+		bxConfirm.close();
+	}
+});
+
+$('#bx-o-confirm-ok').on('click', function() {
+	var $button = $(this);
+	var $row = $bxDeleteRow;
+
+	$.ajax({
+		url: '{{ catalog }}index.php?route=api/order/delete&api_token={{ api_token }}&store_id={{ store_id }}&order_id=' + $button.data('order-id'),
+		dataType: 'json',
+		beforeSend: function() {
+			$button.prop('disabled', true);
+			$row.addClass('is-busy');
+		},
+		complete: function() {
+			$button.prop('disabled', false);
+			$row.removeClass('is-busy');
+		},
+		success: function(json) {
+			$('.alert-dismissible').remove();
+
+			if (json['error']) {
+				bxConfirm.close();
+				$('#content > .container-fluid .bx-o-head').after('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+			}
+
+			if (json['success']) {
+				location = '{{ delete|e('js') }}';
+			}
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			bxConfirm.close();
+			alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});
+});
+//--></script>
+</div>
+{{ footer }}

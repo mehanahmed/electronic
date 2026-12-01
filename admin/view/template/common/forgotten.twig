@@ -1,0 +1,20 @@
+{% include 'common/auth_head.twig' with {'auth_title': heading_title} %}
+  <h1>Forgot password?</h1>
+  <p class="subtitle">Enter your admin email and we'll send you a reset link.</p>
+
+  {% if error_warning %}
+  <div class="alert alert-danger" role="alert">{{ error_warning }}</div>
+  {% endif %}
+
+  <form action="{{ action }}" method="post" enctype="multipart/form-data">
+    <div class="fields">
+      <div class="field">
+        <label for="input-email" class="sr-only">{{ entry_email }}</label>
+        <input type="text" name="email" value="{{ email }}" placeholder="Enter your email..." id="input-email" class="input" autocomplete="email" inputmode="email" />
+      </div>
+    </div>
+
+    <button type="submit" class="submit">Send reset link</button>
+    <a class="back" href="{{ cancel }}">&larr; Back to sign in</a>
+  </form>
+{% include 'common/auth_foot.twig' %}

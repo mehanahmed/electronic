@@ -1,0 +1,87 @@
+<div class="panel panel-default bx-card bx-card-map">
+  <div class="panel-heading">
+    <h3 class="panel-title">{{ heading_title }}</h3>
+  </div>
+  <div class="panel-body bx-divmap">
+    <div class="bx-divmap-map" id="bx-divmap"></div>
+    <ol class="bx-divmap-list" id="bx-divmap-list"></ol>
+  </div>
+</div>
+<script type="text/javascript" src="view/javascript/bx-bd-divisions.js?v=1"></script>
+<script type="text/javascript"><!--
+// Orders by Bangladesh division: shaded map + ranked list, following the dashboard date picker (common/dashboard.twig).
+(function() {
+	var $map = $('#bx-divmap'), $list = $('#bx-divmap-list'), NS = 'http://www.w3.org/2000/svg', geo = window.BX_BD_MAP;
+	if (!geo) return;
+
+	function el(name, attrs) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+	// light sky -> deep sky, by share of the busiest division
+	function shade(v, max) {
+		if (!v) return '#eef2f6';
+		var t = Math.sqrt(v / max), a = [186, 230, 253], b = [3, 105, 161];
+		return 'rgb(' + a.map(function(c, i) { return Math.round(c + (b[i] - c) * t); }).join(',') + ')';
+	}
+
+	function render(data) {
+		var names = Object.keys(geo.paths), max = 0;
+		names.forEach(function(n) { max = Math.max(max, data[n] ? data[n].total : 0); });
+
+		var svg = el('svg', { viewBox: '0 0 ' + geo.width + ' ' + geo.height, role: 'img', 'aria-label': $('.bx-card-map .panel-title').text() });
+		names.forEach(function(n) {
+			var d = data[n] || { total: 0, amount: '' };
+			var path = el('path', { d: geo.paths[n], fill: shade(d.total, max), 'class': 'bx-div', 'data-name': n, tabindex: 0 });
+			path.setAttribute('aria-label', n + ': ' + d.total + ' orders' + (d.total ? ', ' + d.amount : ''));
+			svg.appendChild(path);
+		});
+		$map.empty().append(svg).append('<div class="bx-tip" hidden></div>');
+
+		var ranked = names.slice().sort(function(a, b) { return (data[b] ? data[b].total : 0) - (data[a] ? data[a].total : 0); });
+		$list.empty();
+		ranked.forEach(function(n) {
+			var d = data[n] || { total: 0, amount: '' };
+			var $li = $('<li><span class="bx-dl-name"></span><span class="bx-dl-num"></span><span class="bx-dl-bar"><i></i></span></li>').attr('data-name', n);
+			$li.find('.bx-dl-name').text(n);
+			$li.find('.bx-dl-num').text(d.total.toLocaleString());
+			$li.find('.bx-dl-bar i').css({ width: (max ? d.total / max * 100 : 0) + '%', background: shade(d.total, max) });
+			$li.attr('title', d.total ? d.amount : 'No orders');
+			$list.append($li);
+		});
+
+		function show(n, x, y) {
+			var d = data[n] || { total: 0, amount: '' }, $tip = $map.find('.bx-tip');
+			$map.find('.bx-div').each(function() { this.classList.toggle('bx-active', this.getAttribute('data-name') === n); });
+			$list.children().each(function() { $(this).toggleClass('bx-active', $(this).attr('data-name') === n); });
+			$tip.html('<div class="bx-tip-head"></div><div class="bx-tip-row">Orders: <b></b></div><div class="bx-tip-row">Value: <b></b></div>');
+			$tip.find('.bx-tip-head').text(n);
+			$tip.find('b').eq(0).text(d.total.toLocaleString());
+			$tip.find('b').eq(1).text(d.total ? d.amount : '-');
+			$tip.prop('hidden', false).css({ left: Math.min(x + 12, $map.width() - $tip.outerWidth()), top: Math.max(0, y - $tip.outerHeight() - 8) });
+		}
+		function hide() {
+			$map.find('.bx-tip').prop('hidden', true);
+			$map.find('.bx-div').each(function() { this.classList.remove('bx-active'); });
+			$list.children().removeClass('bx-active');
+		}
+		$(svg).on('mousemove', '.bx-div', function(e) {
+			var r = $map[0].getBoundingClientRect();
+			show(this.getAttribute('data-name'), e.clientX - r.left, e.clientY - r.top);
+		}).on('focus', '.bx-div', function() {
+			var r = $map[0].getBoundingClientRect(), b = this.getBoundingClientRect();
+			show(this.getAttribute('data-name'), b.left - r.left + b.width / 2, b.top - r.top + b.height / 2);
+		}).on('mouseleave blur', '.bx-div', hide);
+		$list.on('mouseenter', 'li', function() {
+			var p = $map.find('.bx-div[data-name="' + $(this).attr('data-name') + '"]')[0], r = $map[0].getBoundingClientRect(), b = p.getBoundingClientRect();
+			show($(this).attr('data-name'), b.left - r.left + b.width / 2, b.top - r.top + b.height / 2);
+		}).on('mouseleave', 'li', hide);
+	}
+
+	$(document).on('bx:range', function(e, from, to) {
+		$.ajax({
+			url: 'index.php?route=extension/dashboard/map/division&user_token={{ user_token }}&from=' + from + '&to=' + to,
+			dataType: 'json',
+			success: function(json) { if (json.divisions) render(json.divisions); },
+			error: function(xhr, ajaxOptions, thrownError) { alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText); }
+		});
+	});
+})();
+//--></script>

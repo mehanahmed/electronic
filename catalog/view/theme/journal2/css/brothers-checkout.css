@@ -1,0 +1,665 @@
+/* Brothers Electronics one-page checkout (journal2/checkout/checkout.twig).
+   Mobile-first restyle of Journal's markup: the checkout JS keys off its classes, ids and field names,
+   so this file only changes presentation. Loaded from checkout.twig, after Journal's CSS. */
+
+.bx-checkout {
+  --co-ink: #1e293b; --co-muted: #64748b; --co-line: #e2e8f0; --co-soft: #f8fafc;
+  --co-accent: #38bdf8; --co-accent-dark: #0284c7; --co-accent-soft: #f0f9ff; --co-danger: #dc2626;
+  --co-radius: 14px; --co-font: "Inter", Arial, sans-serif; --co-heading: "Plus Jakarta Sans", "Inter", Arial, sans-serif;
+}
+
+/* ---------- page title + guidelines accordion ---------- */
+.bx-checkout .bx-co-title {
+  margin: 4px 0 16px !important; padding: 0 !important; background: none !important; border: 0 !important;
+  color: var(--co-ink) !important; font: 700 24px/1.25 var(--co-heading) !important; text-transform: none !important; text-align: left !important;
+}
+.bx-checkout > .journal-accordion .box-heading {
+  height: auto !important; margin: 0 0 4px !important; padding: 0 !important; background: none !important; border: 0 !important;
+  color: var(--co-ink) !important; font: 700 16px/1.35 var(--co-heading) !important; text-transform: none !important; text-align: left !important;
+  white-space: normal !important; overflow: visible !important;
+}
+
+/* ---------- layout: one column on phones ---------- */
+.bx-checkout { display: flex; flex-direction: column; }
+.bx-checkout > .journal-accordion { display: none !important; } /* "Online Payment Guidelines" layout module: not shown on checkout */
+.bx-checkout .journal-checkout { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 680px; margin: 0 auto; }
+.bx-checkout .journal-checkout > .left, .bx-checkout .journal-checkout > .right,
+.bx-checkout .journal-checkout .section-left, .bx-checkout .journal-checkout .section-right, .bx-checkout .journal-checkout .spw {
+  float: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; gap: 14px;
+}
+.bx-checkout .journal-checkout .left > .checkout-register { display: flex; flex-direction: column; gap: 14px; }
+/* summary, then coupon, then confirm */
+.bx-checkout .section-right > .checkout-cart { order: 1; }
+.bx-checkout .section-right > .coupon-voucher { order: 2; }
+.bx-checkout .section-right > .confirm-section { order: 3; }
+
+/* ---------- section cards ---------- */
+.bx-checkout .journal-checkout .checkout-content, .bx-checkout .checkout-register > fieldset {
+  margin: 0 !important; padding: 16px !important; background: #fff !important; border: 1px solid var(--co-line) !important;
+  border-radius: var(--co-radius); box-shadow: 0 1px 2px rgba(15, 23, 42, .04); min-height: 0 !important;
+}
+.bx-checkout .journal-checkout .checkout-content.checkout-register { padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important; }
+.bx-checkout .checkout-register > fieldset:empty, .bx-checkout .checkout-register > fieldset[style*="none"] { display: none; }
+.bx-checkout .journal-checkout .secondary-title {
+  display: block; height: auto !important; margin: 0 0 12px !important; padding: 0 !important; background: none !important; border: 0 !important;
+  color: var(--co-ink) !important; font: 700 16px/1.3 var(--co-heading) !important; text-transform: none !important; letter-spacing: 0 !important; text-align: left !important;
+}
+.bx-checkout .journal-checkout .secondary-title::before, .bx-checkout .journal-checkout .secondary-title::after { display: none !important; }
+
+/* ---------- form fields: label above a full-width 48px input ---------- */
+/* no display here: Journal hides optional fields (address 2, customer group) with display:none; it lays groups out as flex rows */
+.bx-checkout .journal-checkout .form-group { flex-direction: column; align-items: stretch; margin: 0 0 12px !important; padding: 0 !important; }
+.bx-checkout .journal-checkout .form-group:last-child { margin-bottom: 0 !important; }
+.bx-checkout .journal-checkout .form-group > .control-label, .bx-checkout .journal-checkout .form-group > label:first-child {
+  display: block; float: none !important; width: auto !important; max-width: none; margin: 0 0 6px !important; padding: 0 !important;
+  color: #334155 !important; font: 600 13px/1.3 var(--co-font) !important; text-align: left !important;
+}
+.bx-checkout .journal-checkout .form-group.required > .control-label::before { display: none !important; }
+.bx-checkout .journal-checkout .form-group.required > .control-label::after { content: " *"; color: var(--co-danger); }
+.bx-checkout .journal-checkout .form-control {
+  display: block; float: none !important; width: 100% !important; max-width: none !important; height: 48px; margin: 0 !important; padding: 0 14px !important;
+  background: #fff !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; box-shadow: none !important;
+  color: var(--co-ink) !important; font: 400 16px/1.3 var(--co-font) !important; /* 16px stops iOS zooming into the field */
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.bx-checkout .journal-checkout select.form-control {
+  padding-right: 40px !important; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center !important;
+}
+.bx-checkout .journal-checkout textarea.form-control { height: 96px; min-height: 72px; padding: 12px 14px !important; resize: vertical; }
+/* Journal wraps some fields (country, region) in floated bootstrap columns */
+.bx-checkout .journal-checkout .form-group > [class*="col-sm-"] { float: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+.bx-checkout .journal-checkout .form-control::placeholder { color: #94a3b8; opacity: 1; }
+.bx-checkout .journal-checkout .form-control:focus { outline: none; border-color: var(--co-accent-dark) !important; box-shadow: 0 0 0 3px rgba(56, 189, 248, .25) !important; }
+/* validation (the confirm handler adds .has-error and a .text-danger after the field) */
+.bx-checkout .journal-checkout .has-error .form-control { border-color: var(--co-danger) !important; background-color: #fff7f7 !important; }
+.bx-checkout .journal-checkout .has-error .form-control:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, .18) !important; }
+/* Journal pins errors over the field as red badges (position:absolute; top:0): show them as text under it */
+.bx-checkout .journal-checkout .text-danger {
+  position: static !important; top: auto !important; left: auto !important; display: block !important; width: auto !important;
+  margin: 6px 0 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important;
+  color: var(--co-danger) !important; font: 500 13px/1.35 var(--co-font) !important; text-align: left !important;
+}
+.bx-checkout .journal-checkout .text-danger::before, .bx-checkout .journal-checkout .text-danger::after { display: none !important; }
+
+/* field grids: one column on small phones, pairs side by side from 360px.
+   Address fields live in #payment-new / #shipping-new, which carry an inline display:block/none toggle,
+   so they become a grid only while shown. Grids also let the fields be reordered for Bangladesh below. */
+.bx-checkout #account { display: grid; grid-template-columns: 1fr; column-gap: 12px; }
+.bx-checkout #payment-new[style*="block"], .bx-checkout #shipping-new[style*="block"] { display: grid !important; grid-template-columns: 1fr; column-gap: 12px; }
+.bx-checkout :is(#account, #payment-new, #shipping-new) > * { grid-column: 1 / -1; min-width: 0; }
+/* spacing from the grid, not margins: fields are reordered, so :last-child is not the last one shown */
+.bx-checkout #account, .bx-checkout #payment-new[style*="block"], .bx-checkout #shipping-new[style*="block"] { row-gap: 12px; }
+.bx-checkout :is(#account, #payment-new, #shipping-new) > .form-group, .bx-checkout #account > .secondary-title { margin: 0 !important; }
+@media (min-width: 360px) {
+  .bx-checkout #account, .bx-checkout #payment-new[style*="block"], .bx-checkout #shipping-new[style*="block"] { grid-template-columns: 1fr 1fr; }
+  .bx-checkout #account > .form-group:has([name="firstname"]), .bx-checkout #account > .form-group:has([name="lastname"]),
+  .bx-checkout :is(#payment-new, #shipping-new) > .form-group:is(:has([name$="_firstname"]), :has([name$="_lastname"]), :has([name$="_city"]), :has([name$="_postcode"])) { grid-column: auto; }
+}
+
+/* ---------- Bangladesh: phone first; country + region first (region sets the delivery charge) ---------- */
+/* name, mobile number, then email */
+.bx-checkout #account > .form-group:has([name="telephone"]) { order: 1; }
+.bx-checkout #account > .form-group:has([name="email"]) { order: 2; }
+.bx-checkout #account > .custom-field { order: 3; }
+/* email is optional for guests (Journal puts checkout-type-guest on <html>); still required to register */
+.checkout-type-guest .bx-checkout #account > .form-group:has([name="email"]) > .control-label::after { content: "(optional)"; margin-left: 4px; color: var(--co-muted); font: 500 13px/1.3 var(--co-font); }
+/* country, then its regions (the region decides the delivery charge); then area + post code, then the street address */
+.bx-checkout :is(#payment-new, #shipping-new) > .form-group:has([name$="_country_id"]) { order: 1; }
+.bx-checkout :is(#payment-new, #shipping-new) > .form-group:has([name$="_zone_id"]) { order: 2; }
+.bx-checkout :is(#payment-new, #shipping-new) > .form-group:has([name$="_city"]) { order: 3; }
+.bx-checkout :is(#payment-new, #shipping-new) > .form-group:has([name$="_postcode"]) { order: 4; }
+.bx-checkout :is(#payment-new, #shipping-new) > .form-group:has([name$="_address_1"]) { order: 5; }
+.bx-checkout :is(#payment-new, #shipping-new) > .form-group:has([name$="_address_2"]),
+.bx-checkout :is(#payment-new, #shipping-new) > .custom-field { order: 6; }
+
+/* ---------- choice cards: account type, shipping, payment ---------- */
+.bx-checkout .journal-checkout .radio, .bx-checkout .journal-checkout .checkbox { margin: 0 0 8px !important; padding: 0 !important; }
+.bx-checkout .journal-checkout .radio:last-child { margin-bottom: 0 !important; }
+.bx-checkout .login-box .radio > label,
+.bx-checkout .checkout-shipping-methods .radio > label,
+.bx-checkout .checkout-payment-methods .radio > label {
+  position: relative; display: flex !important; align-items: center; gap: 12px; min-height: 52px; margin: 0 !important; padding: 12px 14px !important;
+  background: #fff; border: 1px solid #cbd5e1 !important; border-radius: 12px; cursor: pointer; /* Journal fades unselected borders to transparent */
+  color: var(--co-ink) !important; font: 500 15px/1.35 var(--co-font) !important; transition: border-color .15s ease, background-color .15s ease;
+}
+.bx-checkout .login-box .radio > label:has(input:checked),
+.bx-checkout .checkout-shipping-methods .radio > label:has(input:checked),
+.bx-checkout .checkout-payment-methods .radio > label:has(input:checked) {
+  border-color: var(--co-accent-dark) !important; background: var(--co-accent-soft); box-shadow: inset 0 0 0 1px var(--co-accent-dark);
+}
+.bx-checkout .journal-checkout input[type="radio"], .bx-checkout .journal-checkout input[type="checkbox"] {
+  position: static !important; flex: none; width: 20px; height: 20px; margin: 0 !important; accent-color: var(--co-accent-dark); cursor: pointer;
+}
+.bx-checkout .journal-checkout input[type="radio"]:focus-visible, .bx-checkout .journal-checkout input[type="checkbox"]:focus-visible { outline: 2px solid var(--co-accent-dark); outline-offset: 2px; }
+/* account type: a compact 3-way choice */
+.bx-checkout .login-box { padding-bottom: 16px !important; }
+.bx-checkout .login-box { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bx-checkout .login-box > .secondary-title { grid-column: 1 / -1; margin-bottom: 4px !important; }
+.bx-checkout .login-box .radio { margin: 0 !important; }
+.bx-checkout .login-box .radio > label {
+  flex-direction: column; justify-content: center; gap: 6px; height: 100%; min-height: 76px; padding: 10px 6px !important;
+  font-size: 13px !important; font-weight: 600 !important; text-align: center;
+}
+.bx-checkout .checkout-shipping-methods p { margin: 0 0 8px; color: var(--co-muted); font: 600 13px/1.3 var(--co-font); }
+.bx-checkout .checkout-shipping-methods .alert, .bx-checkout .checkout-payment-methods .alert { margin: 0 0 8px; border-radius: 10px; font-size: 14px; }
+/* plain checkboxes: same address, newsletter, privacy, terms */
+.bx-checkout .checkout-register > .checkbox > label, .bx-checkout .confirm-section .checkbox > label, .bx-checkout .confirm-section .radio > label {
+  display: flex !important; align-items: flex-start; gap: 10px; margin: 0 !important; padding: 4px 0 !important; cursor: pointer;
+  color: #334155 !important; font: 500 14px/1.45 var(--co-font) !important;
+}
+.bx-checkout .checkout-register > .checkbox { padding: 2px 4px !important; }
+.bx-checkout .confirm-section .checkbox > label input, .bx-checkout .confirm-section .radio > label input, .bx-checkout .checkout-register > .checkbox input { margin-top: 1px !important; }
+.bx-checkout .confirm-section a { color: var(--co-accent-dark) !important; text-decoration: underline; }
+/* privacy/terms errors are inserted right after the checkbox, inside its label: put them on their own line */
+.bx-checkout .confirm-section label { flex-wrap: wrap; }
+.bx-checkout .confirm-section label > .text-danger { flex-basis: 100%; order: 3; margin: 2px 0 0 30px !important; }
+.bx-checkout .confirm-section label > span { flex: 1 1 0; min-width: 0; }
+
+/* ---------- returning-customer login ---------- */
+.bx-checkout .checkout-login fieldset { margin: 0; padding: 0; border: 0; }
+.bx-checkout .checkout-login .form-group > a { display: inline-block; margin-top: 8px; color: var(--co-accent-dark) !important; font: 500 13px/1.3 var(--co-font); }
+.bx-checkout .checkout-login #button-login { width: 100%; }
+
+/* ---------- buttons ---------- */
+.bx-checkout .journal-checkout .button, .bx-checkout .journal-checkout input.button {
+  display: inline-flex; align-items: center; justify-content: center; height: 48px; margin: 0 !important; padding: 0 18px !important;
+  border: 0 !important; border-radius: 10px !important; box-shadow: none !important; cursor: pointer;
+  background: var(--co-ink) !important; color: #fff !important; font: 700 15px/1 var(--co-font) !important; text-transform: none !important;
+}
+.bx-checkout .journal-checkout .button:hover { background: #0f172a !important; }
+.bx-checkout .bx-co-confirm-total {
+  display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--co-line);
+}
+.bx-checkout .bx-co-confirm-total span { color: var(--co-muted); font: 600 14px/1.3 var(--co-font); }
+.bx-checkout .bx-co-confirm-total strong { color: var(--co-ink); font: 800 22px/1.2 var(--co-heading); }
+.bx-checkout .journal-checkout .confirm-order { margin: 12px 0 0 !important; padding: 0 !important; }
+.bx-checkout .journal-checkout .confirm-button {
+  width: 100% !important; height: 54px; border-radius: 12px !important; background: var(--co-accent) !important; color: var(--co-ink) !important;
+  font: 800 17px/1 var(--co-heading) !important; letter-spacing: .2px;
+}
+.bx-checkout .journal-checkout .confirm-button:hover { background: #0ea5e9 !important; }
+.bx-checkout .journal-checkout .confirm-button:disabled, .bx-checkout .journal-checkout .confirm-button.disabled { opacity: .65; cursor: progress; }
+
+/* ---------- coupon / voucher ---------- */
+.bx-checkout .coupon-voucher .panel-body { padding: 0 !important; margin: 0 0 10px; }
+.bx-checkout .coupon-voucher .panel-body:last-child { margin-bottom: 0; }
+.bx-checkout .coupon-voucher .control-label { display: none !important; } /* the placeholder says the same thing */
+.bx-checkout .coupon-voucher .input-group { display: flex !important; gap: 8px; width: 100%; }
+.bx-checkout .coupon-voucher .input-group .form-control { flex: 1 1 auto; min-width: 0; }
+.bx-checkout .coupon-voucher .input-group-btn { display: block; width: auto; }
+.bx-checkout .coupon-voucher .input-group-btn .button { background: #fff !important; color: var(--co-ink) !important; border: 1px solid #cbd5e1 !important; }
+
+/* ---------- order summary ---------- */
+.bx-checkout .checkout-cart .checkout-product { margin: 0 !important; border: 0 !important; overflow: visible !important; }
+.bx-checkout .checkout-cart table, .bx-checkout .checkout-cart tbody, .bx-checkout .checkout-cart tfoot { display: block; width: 100% !important; min-width: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
+.bx-checkout .checkout-cart thead { display: none; }
+.bx-checkout .checkout-cart tbody tr {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "img name total" "img qty qty";
+  column-gap: 12px; row-gap: 8px; align-items: start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; background: none !important;
+}
+.bx-checkout .checkout-cart tbody tr:first-child { padding-top: 0; }
+.bx-checkout .checkout-cart td { display: block; padding: 0 !important; border: 0 !important; background: none !important; text-align: left !important; width: auto !important; }
+.bx-checkout .checkout-cart td.image { grid-area: img; }
+.bx-checkout .checkout-cart td.image img { display: block; width: 56px; max-width: none !important; height: 56px; margin: 0 !important; padding: 3px; object-fit: contain; border: 1px solid #f1f5f9; border-radius: 10px; background: #fff; }
+.bx-checkout .checkout-cart td.name { grid-area: name; color: var(--co-muted); font: 400 12px/1.4 var(--co-font); }
+.bx-checkout .checkout-cart td.name > a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--co-ink) !important; font: 600 14px/1.35 var(--co-font) !important; }
+.bx-checkout .checkout-cart td.name br { display: none; }
+.bx-checkout .checkout-cart td.name small { display: block; margin-top: 2px; font-size: 12px; }
+/* product options as small chips: muted name, dark value; full values wrap instead of being cut */
+.bx-checkout .checkout-cart .bx-co-opts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.bx-checkout .checkout-cart .bx-co-opts li {
+  max-width: 100%; margin: 0; padding: 3px 8px; border-radius: 6px; background: #f1f5f9;
+  color: var(--co-ink); font: 600 11.5px/1.35 var(--co-font); overflow-wrap: anywhere;
+}
+.bx-checkout .checkout-cart .bx-co-opts li::before { display: none; }
+.bx-checkout .checkout-cart .bx-co-opts span { display: inline-block; color: var(--co-muted); font-weight: 500; text-transform: lowercase; }
+.bx-checkout .checkout-cart .bx-co-opts span::first-letter { text-transform: uppercase; } /* option names are typed in mixed case (STORAGE, Country) */
+.bx-checkout .checkout-cart .bx-co-opts span::after { content: "\00b7"; margin: 0 4px; }
+.bx-checkout .checkout-cart td.price { display: none; }
+.bx-checkout .checkout-cart td.total { grid-area: total; color: var(--co-ink); font: 700 14px/1.35 var(--co-font); white-space: nowrap; text-align: right !important; }
+.bx-checkout .checkout-cart td.quantity { grid-area: qty; }
+.bx-checkout .checkout-cart td.quantity .input-group { display: flex !important; align-items: center; gap: 6px; max-width: none !important; width: auto !important; }
+.bx-checkout .checkout-cart td.quantity .form-control { flex: none; width: 56px !important; height: 34px; padding: 0 !important; text-align: center; font-size: 14px !important; border-radius: 8px !important; }
+.bx-checkout .checkout-cart td.quantity .input-group-btn { display: flex; gap: 6px; width: auto; }
+.bx-checkout .checkout-cart td.quantity .btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: 0 !important; padding: 0 !important;
+  border: 1px solid var(--co-line) !important; border-radius: 8px !important; background: #fff !important; color: var(--co-muted) !important; font-size: 15px; box-shadow: none !important;
+}
+.bx-checkout .checkout-cart td.quantity .btn i { color: inherit !important; }
+.bx-checkout .checkout-cart td.quantity .btn-update:hover { color: var(--co-accent-dark) !important; border-color: var(--co-accent-dark) !important; }
+.bx-checkout .checkout-cart td.quantity .btn-delete:hover { color: var(--co-danger) !important; border-color: #fecaca !important; background: #fef2f2 !important; }
+/* totals */
+.bx-checkout .checkout-cart tfoot { margin-top: 12px !important; padding: 12px 14px !important; background: var(--co-soft) !important; border-radius: 12px; }
+.bx-checkout .checkout-cart tfoot tr { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; background: none !important; }
+.bx-checkout .checkout-cart tfoot td { color: #475569; font: 500 14px/1.4 var(--co-font); text-align: left !important; }
+.bx-checkout .checkout-cart tfoot td:last-child { text-align: right !important; white-space: nowrap; color: var(--co-ink); }
+.bx-checkout .checkout-cart tfoot tr:last-child { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--co-line); }
+.bx-checkout .checkout-cart tfoot tr:last-child td { color: var(--co-ink); font: 800 17px/1.3 var(--co-heading); }
+.bx-checkout .checkout-cart #payment-confirm-button > .secondary-title { margin-top: 16px !important; }
+
+/* AJAX in progress */
+.bx-checkout .journal-checkout .checkout-loading { opacity: .6; pointer-events: none; transition: opacity .15s ease; }
+
+/* ---------- sticky total + confirm bar (phones) ---------- */
+.bx-co-bar { display: none; }
+@media (max-width: 760px) {
+  .bx-co-bar {
+    display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 1000;
+    padding: 10px 16px; background: #fff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 16px rgba(15, 23, 42, .08);
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .bx-co-bar.is-hidden { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  .bx-co-bar-total { display: flex; flex-direction: column; min-width: 0; }
+  .bx-co-bar-total span { color: #64748b; font: 400 12px/1.2 "Inter", Arial, sans-serif; }
+  .bx-co-bar-total strong { color: #1e293b; font: 800 18px/1.25 "Plus Jakarta Sans", "Inter", Arial, sans-serif; white-space: nowrap; }
+  .bx-co-bar-btn {
+    flex: 1; max-width: 230px; height: 48px; margin-left: auto; border: 0; border-radius: 12px; cursor: pointer;
+    background: #1e293b; color: #fff; font: 800 16px/1 "Plus Jakarta Sans", "Inter", Arial, sans-serif; /* same dark button as the page */
+  }
+  .bx-co-bar-btn:active { background: #0f172a; }
+  .bx-co-bar-btn:disabled { opacity: .65; cursor: progress; }
+  .bx-has-co-bar .bx-checkout { padding-bottom: 80px; }
+  .bx-checkout .bx-co-title { font-size: 21px !important; }
+  .bx-checkout .journal-checkout .checkout-content, .bx-checkout .checkout-register > fieldset { padding: 14px !important; }
+}
+
+/* ---------- desktop: form on the left, sticky summary + confirm on the right ---------- */
+@media (min-width: 992px) {
+  .bx-checkout .journal-checkout {
+    /* summary column scales so the form keeps room next to Journal's 220px flyout column */
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 36%, 400px); grid-template-rows: auto 1fr; gap: 20px 24px; max-width: 1180px; align-items: start;
+  }
+  .bx-checkout .journal-checkout > .right { display: contents; }
+  .bx-checkout .journal-checkout > .left { grid-column: 1; grid-row: 1; }
+  .bx-checkout .journal-checkout .section-left { grid-column: 1; grid-row: 2; }
+  .bx-checkout .journal-checkout .section-right { grid-column: 2; grid-row: 1 / span 2; }
+  /* sticky only while it fits on screen (checkout.twig sets .bx-co-fits), or Confirm would sit below the fold */
+  .bx-checkout .journal-checkout .section-right.bx-co-fits { position: sticky; top: 20px; }
+  .bx-checkout .journal-checkout .checkout-content, .bx-checkout .checkout-register > fieldset { padding: 20px !important; }
+  .bx-checkout .bx-co-title { max-width: 1180px; width: 100%; margin-left: auto !important; margin-right: auto !important; font-size: 28px !important; }
+}
+
+/* =====================================================================
+   Two-step checkout (guest): 1) shipping address  2) review, shipping, payment, place order.
+   checkout.twig toggles .bx-step-1 / .bx-step-2 on .journal-checkout. Journal's markup stays in the DOM
+   (its JS reads and submits it); parts that are not on this form are hidden here.
+   ===================================================================== */
+.bx-checkout { --co-green: #16a34a; --co-green-soft: #f0fdf4; --co-btn: #1e293b; }
+
+/* step trail replaces the page title (kept for screen readers) */
+.bx-checkout .bx-co-title { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bx-checkout .bx-co-steps {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 4px 0 18px; padding: 0; list-style: none;
+  color: var(--co-muted); font: 500 14px/1.4 var(--co-font);
+}
+.bx-checkout .bx-co-steps li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.bx-checkout .bx-co-steps li + li::before { content: "\203A"; color: #94a3b8; }
+.bx-checkout .bx-co-steps a { color: var(--co-muted) !important; }
+.bx-checkout .bx-co-steps .is-current { color: var(--co-ink); font-weight: 700; }
+
+/* hidden: account choice + login, password, ship-to-different-address, unused address fields, coupon, comments, consent boxes */
+.bx-checkout .login-box, .bx-checkout .checkout-login, .bx-checkout #password,
+.bx-checkout #account > .secondary-title, .bx-checkout #address > .secondary-title,
+.bx-checkout .checkout-register > .checkbox, .bx-checkout #shipping-address,
+.bx-checkout #payment-new > .form-group:is(:has([name="payment_city"]), :has([name="payment_postcode"]), :has([name="payment_company"])),
+.bx-checkout .coupon-voucher, .bx-checkout .confirm-section > div:first-child,
+.bx-checkout .check-newsletter, .bx-checkout .check-privacy, .bx-checkout .check-terms, .bx-checkout .bx-co-confirm-total,
+.bx-checkout .checkout-shipping-methods p, .bx-checkout #payment-confirm-button > .secondary-title { display: none !important; }
+/* delivery abroad (#payment-new.bx-co-abroad, set by checkout.twig): no division / district / thana; city + postcode instead */
+.bx-checkout #payment-new.bx-co-abroad > .form-group:is(:has([name="payment_zone_id"]), .bx-co-district, .bx-co-thana, .address-2-input) { display: none !important; }
+.bx-checkout #payment-new.bx-co-abroad > .form-group:is(:has([name="payment_city"]), :has([name="payment_postcode"])) { display: flex !important; }
+.bx-checkout #payment-new:not(.bx-co-abroad) > .form-group:has([name="payment_postcode"]) { display: none !important; }
+/* address line 2 holds the thana; its text box shows only for "Other" (Journal hides line 2 otherwise) */
+.bx-checkout #payment-new > .form-group.address-2-input.is-shown { display: flex !important; }
+.bx-checkout #payment-new > .form-group.address-2-input > .control-label { display: none !important; }
+
+/* steps */
+.bx-checkout .journal-checkout.bx-step-1 .section-left, .bx-checkout .journal-checkout.bx-step-2 > .left { display: none !important; }
+.bx-co-step-1 .bx-co-bar { display: none !important; }
+
+/* parts: left = step card(s), right = "My order" (summary card + place-order card joined) */
+.bx-checkout .journal-checkout { gap: 14px; }
+.bx-checkout .journal-checkout > .right, .bx-checkout .journal-checkout .section-right { display: contents; }
+.bx-checkout .journal-checkout > .left { order: 1; }
+.bx-checkout .journal-checkout .section-left { order: 2; gap: 14px; }
+.bx-checkout .journal-checkout .checkout-cart { order: 3; }
+.bx-checkout .journal-checkout .confirm-section { order: 4; }
+
+/* cards */
+.bx-checkout .journal-checkout > .left, .bx-checkout .journal-checkout .section-left > .checkout-content, .bx-checkout .journal-checkout .spw > .checkout-content {
+  padding: 18px !important; background: #fff !important; border: 1px solid var(--co-line) !important; border-radius: 12px; box-shadow: none !important;
+}
+.bx-checkout .journal-checkout .spw { gap: 14px; }
+.bx-checkout .journal-checkout > .left .checkout-content, .bx-checkout .checkout-register > fieldset {
+  padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
+}
+.bx-checkout .bx-co-card-title, .bx-checkout .spw .secondary-title, .bx-checkout .checkout-cart > .bx-co-card-head .secondary-title {
+  margin: 0 !important; padding: 0 !important; background: none !important; color: var(--co-ink) !important; font: 700 17px/1.3 var(--co-heading) !important;
+}
+.bx-checkout .journal-checkout > .left > .bx-co-card-title, .bx-checkout .spw .secondary-title {
+  margin: 0 0 16px !important; padding-bottom: 14px !important; border-bottom: 1px solid var(--co-line) !important;
+}
+.bx-checkout .spw .secondary-title::after { content: none !important; }
+.bx-checkout .bx-co-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--co-line); }
+.bx-checkout .bx-co-edit {
+  padding: 7px 14px; border: 1px solid var(--co-line); border-radius: 6px; background: #fff; cursor: pointer;
+  color: var(--co-ink) !important; font: 600 13px/1.2 var(--co-font); text-decoration: none !important;
+}
+.bx-checkout .bx-co-edit:hover { border-color: var(--co-ink); }
+
+/* step 1 fields: email, first + last name, division, district + thana, address (+ help), phone */
+.bx-checkout #account > .form-group:has([name="email"]) { order: -1; }
+.bx-checkout #account { margin-bottom: 12px; }
+.bx-checkout #payment-new > .form-group:has([name="payment_zone_id"]) { order: 1; }
+.bx-checkout #payment-new > .bx-co-district { order: 2; }
+.bx-checkout #payment-new > .bx-co-thana { order: 3; }
+.bx-checkout #payment-new > .form-group.address-2-input { order: 4; }
+.bx-checkout #payment-new > .form-group:has([name="payment_address_1"]) { order: 5; }
+.bx-checkout #payment-new > .form-group:has([name="telephone"]) { order: 6; }
+.bx-checkout #input-payment-thana:disabled { opacity: .6; cursor: not-allowed; }
+@media (min-width: 360px) {
+  .bx-checkout #payment-new > .bx-co-district, .bx-checkout #payment-new > .bx-co-thana { grid-column: auto; }
+}
+.bx-checkout .journal-checkout .form-control { background-color: #f8fafc !important; }
+.bx-checkout .journal-checkout .form-control:focus { background-color: #fff !important; }
+.bx-checkout .bx-co-help { margin: 6px 0 0; color: var(--co-muted); font: 400 13px/1.4 var(--co-font); }
+.bx-checkout .bx-co-continue { display: flex; justify-content: center; margin-top: 22px; }
+.bx-checkout .bx-co-next {
+  width: min(100%, 360px); height: 46px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--co-btn); color: #fff; font: 700 15px/1 var(--co-font);
+}
+.bx-checkout .bx-co-next:hover { background: #0f172a; }
+
+/* step 2: address review + shipping + payment */
+.bx-checkout .bx-co-review-box { padding: 14px 16px; border: 1px solid var(--co-green); border-radius: 10px; background: var(--co-green-soft); }
+.bx-checkout .bx-co-review-box p { margin: 0 0 4px !important; padding: 0 !important; color: var(--co-ink); font: 400 14px/1.5 var(--co-font); overflow-wrap: anywhere; }
+.bx-checkout .bx-co-review-box p:last-child { margin-bottom: 0; }
+.bx-checkout .bx-co-review-box span { font-weight: 600; }
+.bx-checkout .spw .radio > label { min-height: 56px; }
+.bx-checkout .spw .radio > label:has(input:checked) { border-color: var(--co-green) !important; background: var(--co-green-soft); box-shadow: none; }
+.bx-checkout .spw input[type="radio"] { accent-color: var(--co-green); }
+
+/* My order: summary card + place-order card read as one */
+.bx-checkout .journal-checkout .checkout-cart { margin: 0 !important; padding: 18px 18px 6px !important; border-bottom: 0 !important; border-radius: 12px 12px 0 0; box-shadow: none; }
+.bx-checkout .journal-checkout .confirm-section.checkout-content { margin: -14px 0 0 !important; padding: 4px 18px 18px !important; border-top: 0 !important; border-radius: 0 0 12px 12px; box-shadow: none; }
+.bx-checkout .checkout-cart tfoot { margin-top: 4px !important; padding: 12px 0 0 !important; background: none !important; border-top: 1px solid var(--co-line) !important; border-radius: 0; }
+.bx-checkout .checkout-cart tfoot tr:last-child td { font-size: 19px; }
+.bx-checkout .journal-checkout .confirm-order { margin: 14px 0 0 !important; }
+.bx-checkout .journal-checkout .confirm-button { height: 50px; border-radius: 8px !important; background: var(--co-btn) !important; color: #fff !important; font-size: 16px !important; }
+.bx-checkout .journal-checkout .confirm-button:hover { background: #0f172a !important; }
+.bx-checkout .journal-checkout.bx-step-1 .confirm-button { background: #cbd5e1 !important; color: #fff !important; cursor: not-allowed; }
+.bx-checkout .bx-co-consent { margin: 10px 0 0; color: var(--co-muted); font: 400 12px/1.5 var(--co-font); text-align: left; }
+.bx-checkout .bx-co-consent a { color: var(--co-green) !important; text-decoration: underline; }
+
+/* summary - qty + stepper; Journal's refresh button stays hidden and is clicked by the stepper */
+.bx-checkout .checkout-cart td.quantity .input-group { gap: 0; }
+.bx-checkout .checkout-cart td.quantity .bx-qty-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; cursor: pointer;
+  border: 1px solid #cbd5e1; background: #fff; color: var(--co-ink); font: 600 15px/1 var(--co-font); touch-action: manipulation;
+}
+.bx-checkout .checkout-cart td.quantity .bx-qty-btn[data-step="-1"] { order: 1; border-radius: 6px 0 0 6px; }
+.bx-checkout .checkout-cart td.quantity .form-control { order: 2; width: 38px !important; height: 30px; background: #fff !important; border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; font-weight: 600 !important; }
+.bx-checkout .checkout-cart td.quantity .bx-qty-btn[data-step="1"] { order: 3; border-radius: 0 6px 6px 0; }
+.bx-checkout .checkout-cart td.quantity .bx-qty-btn:hover { background: var(--co-soft); }
+.bx-checkout .checkout-cart td.quantity .input-group-btn { order: 4; margin-left: 8px; }
+.bx-checkout .checkout-cart td.quantity .btn-update { display: none !important; }
+
+/* desktop: steps on the left, My order on the right */
+@media (min-width: 992px) {
+  .bx-checkout .journal-checkout { grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); grid-template-rows: auto auto 1fr; gap: 0 18px; }
+  .bx-checkout .journal-checkout > .left, .bx-checkout .journal-checkout .section-left { grid-column: 1; grid-row: 1 / span 3; }
+  .bx-checkout .journal-checkout > .left { padding: 22px !important; }
+  /* My order column is one box (not display: contents) so it can stick while the form scrolls */
+  .bx-checkout .journal-checkout .section-right { display: flex; flex-direction: column; gap: 0; grid-column: 2; grid-row: 1 / span 3; }
+  .bx-checkout .journal-checkout .confirm-section.checkout-content { margin-top: 0 !important; }
+}
+
+/* =====================================================================
+   Order confirmation (common/success.twig, checkout/success with an order).
+   Same cards, colours and type as the checkout; one column on phones, two from 992px.
+   ===================================================================== */
+.bx-success {
+  --co-ink: #1e293b; --co-muted: #64748b; --co-line: #e2e8f0; --co-soft: #f8fafc; --co-green: #16a34a; --co-green-soft: #f0fdf4;
+  --co-btn: #1e293b; --co-accent-dark: #0284c7; --co-font: "Inter", Arial, sans-serif; --co-heading: "Plus Jakarta Sans", "Inter", Arial, sans-serif;
+  color: var(--co-ink); font: 400 14px/1.5 var(--co-font);
+}
+.bx-success .bx-co-steps {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 4px 0 16px; padding: 0; list-style: none;
+  color: var(--co-muted); font: 500 14px/1.4 var(--co-font);
+}
+.bx-success .bx-co-steps li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.bx-success .bx-co-steps li + li::before { content: "\203A"; color: #94a3b8; }
+.bx-success .bx-co-steps .is-current { color: var(--co-green); font-weight: 700; }
+
+/* hero: the answer first */
+.bx-success .bx-ok-hero {
+  margin: 0 0 14px; padding: 28px 18px 22px; text-align: center;
+  background: #fff; border: 1px solid var(--co-line); border-radius: 12px;
+}
+.bx-success .bx-ok-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-bottom: 12px;
+  border-radius: 50%; background: var(--co-green-soft); box-shadow: 0 0 0 6px #dcfce7;
+}
+.bx-success .bx-ok-icon svg { width: 32px; height: 32px; fill: var(--co-green); }
+.bx-success .bx-ok-hero h1 { margin: 0; padding: 0; background: none; color: var(--co-ink); font: 800 24px/1.25 var(--co-heading); text-transform: none; }
+.bx-success .bx-ok-lead { margin: 4px 0 16px; color: #334155; font: 500 16px/1.4 var(--co-font); }
+.bx-success .bx-ok-number {
+  display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  padding: 10px 12px 10px 16px; border: 1px dashed #cbd5e1; border-radius: 10px; background: var(--co-soft);
+}
+.bx-success .bx-ok-number span { color: var(--co-muted); font: 500 13px/1 var(--co-font); }
+.bx-success .bx-ok-number strong { color: var(--co-ink); font: 800 20px/1 var(--co-heading); letter-spacing: .3px; }
+.bx-success .bx-ok-copy {
+  padding: 6px 10px; border: 1px solid var(--co-line); border-radius: 6px; background: #fff; cursor: pointer;
+  color: var(--co-ink); font: 600 12px/1 var(--co-font);
+}
+.bx-success .bx-ok-note { max-width: 520px; margin: 14px auto 0; color: var(--co-muted); font: 400 14px/1.5 var(--co-font); }
+.bx-success .bx-ok-note strong { color: var(--co-ink); overflow-wrap: anywhere; }
+.bx-success .bx-ok-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.bx-success .bx-ok-actions.is-left { justify-content: flex-start; align-items: center; margin-top: 12px; }
+.bx-success .bx-ok-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 46px; padding: 0 22px;
+  border: 1px solid var(--co-btn); border-radius: 999px; background: var(--co-btn);
+  color: #fff !important; font: 700 15px/1 var(--co-font); text-decoration: none !important;
+}
+.bx-success .bx-ok-btn:hover { background: #0f172a; }
+.bx-success .bx-ok-btn.is-secondary { background: #fff; color: var(--co-ink) !important; border-color: #cbd5e1; }
+.bx-success .bx-ok-btn.is-secondary:hover { border-color: var(--co-ink); }
+.bx-success .bx-ok-link { color: var(--co-accent-dark) !important; font: 600 14px/1 var(--co-font); text-decoration: underline; }
+
+/* detail cards */
+.bx-success .bx-ok-grid, .bx-success .bx-ok-col { display: flex; flex-direction: column; gap: 14px; }
+.bx-success .bx-ok-card { padding: 18px; background: #fff; border: 1px solid var(--co-line); border-radius: 12px; }
+.bx-success .bx-ok-card h2 {
+  margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--co-line); background: none;
+  color: var(--co-ink); font: 700 17px/1.3 var(--co-heading); text-transform: none;
+}
+.bx-success .bx-ok-facts { margin: 0; }
+.bx-success .bx-ok-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+.bx-success .bx-ok-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.bx-success .bx-ok-facts dt { flex: none; margin: 0; color: var(--co-muted); font-weight: 500; }
+.bx-success .bx-ok-facts dd { margin: 0; text-align: right; color: var(--co-ink); font-weight: 600; overflow-wrap: anywhere; }
+.bx-success .bx-ok-facts dd.is-strong { font: 800 16px/1.4 var(--co-heading); }
+.bx-success .bx-ok-pill { display: inline-block; margin: 4px 0 0 6px; padding: 2px 8px; border-radius: 999px; font: 600 12px/1.5 var(--co-font); white-space: nowrap; }
+.bx-success .bx-ok-pill.is-ok { background: var(--co-green-soft); color: #15803d; }
+.bx-success .bx-ok-pill.is-info { background: #f0f9ff; color: #0369a1; }
+.bx-success .bx-ok-pill.is-wait { background: #fffbeb; color: #b45309; }
+.bx-success .bx-ok-address p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.bx-success .bx-ok-address p:last-child { margin: 0; }
+
+.bx-success .bx-ok-next { margin: 0; padding: 0; list-style: none; counter-reset: next; }
+.bx-success .bx-ok-next li { position: relative; margin: 0 0 12px; padding-left: 36px; color: #334155; counter-increment: next; }
+.bx-success .bx-ok-next li:last-child { margin-bottom: 0; }
+.bx-success .bx-ok-next li::before {
+  content: counter(next); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--co-soft); border: 1px solid var(--co-line); color: var(--co-ink); font: 700 12px/22px var(--co-font); text-align: center;
+}
+.bx-success .bx-ok-next strong { color: var(--co-ink); }
+
+.bx-success .bx-ok-items { margin: 0; padding: 0; list-style: none; }
+.bx-success .bx-ok-items > li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+.bx-success .bx-ok-items > li:first-child { padding-top: 0; }
+.bx-success .bx-ok-items img, .bx-success .bx-ok-noimg {
+  flex: none; width: 56px; height: 56px; padding: 3px; object-fit: contain; border: 1px solid #f1f5f9; border-radius: 10px; background: #fff;
+}
+.bx-success .bx-ok-noimg { display: block; background: var(--co-soft); }
+.bx-success .bx-ok-item { flex: 1; min-width: 0; }
+.bx-success .bx-ok-item-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font: 600 14px/1.35 var(--co-font); }
+.bx-success .bx-ok-qty { margin: 4px 0 0; color: var(--co-muted); font-size: 12px; }
+.bx-success .bx-ok-price { flex: none; font: 700 14px/1.35 var(--co-font); white-space: nowrap; }
+.bx-success .bx-co-opts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.bx-success .bx-co-opts li { max-width: 100%; margin: 0; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; font: 600 11.5px/1.35 var(--co-font); overflow-wrap: anywhere; }
+.bx-success .bx-co-opts span { display: inline-block; color: var(--co-muted); font-weight: 500; text-transform: lowercase; }
+.bx-success .bx-co-opts span::first-letter { text-transform: uppercase; }
+.bx-success .bx-co-opts span::after { content: "\00b7"; margin: 0 4px; }
+.bx-success .bx-ok-totals { margin: 12px 0 0; }
+.bx-success .bx-ok-totals > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; color: #475569; }
+.bx-success .bx-ok-totals dt { margin: 0; font-weight: 500; }
+.bx-success .bx-ok-totals dd { margin: 0; white-space: nowrap; color: var(--co-ink); }
+.bx-success .bx-ok-totals > .is-total { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--co-line); }
+.bx-success .bx-ok-totals > .is-total dt, .bx-success .bx-ok-totals > .is-total dd { color: var(--co-ink); font: 800 18px/1.3 var(--co-heading); }
+.bx-success .bx-ok-help p { margin: 0; color: #334155; }
+
+@media (max-width: 480px) {
+  .bx-success .bx-ok-btn { width: 100%; }
+}
+@media (min-width: 992px) {
+  .bx-success .bx-ok-hero { padding: 36px 24px 28px; }
+  .bx-success .bx-ok-hero h1 { font-size: 30px; }
+  .bx-success .bx-ok-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+}
+
+/* ---------- Track order (information/track.twig): reuses the confirmation cards (.bx-success) ---------- */
+.bx-track { max-width: 760px; margin-left: auto; margin-right: auto; float: none; }
+.bx-track .bx-ok-card + .bx-ok-card, .bx-track .bx-track-form + .bx-ok-card { margin-top: 14px; }
+.bx-track .bx-track-head { margin: 8px 0 16px; text-align: center; }
+.bx-track .bx-track-head h1 { margin: 0 0 4px; padding: 0; background: none; color: var(--co-ink); font: 800 26px/1.25 var(--co-heading); text-transform: none; }
+.bx-track .bx-track-head p { margin: 0; color: var(--co-muted); }
+.bx-track .bx-track-fields { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+@media (min-width: 560px) { .bx-track .bx-track-fields { grid-template-columns: 1fr 1fr; } }
+.bx-track .bx-track-field { display: block; margin: 0; }
+.bx-track .bx-track-field span { display: block; margin-bottom: 6px; color: #334155; font: 600 13px/1.3 var(--co-font); }
+.bx-track .bx-track-field input {
+  display: block; width: 100%; height: 48px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
+  color: var(--co-ink); font: 400 16px/1.3 var(--co-font); box-shadow: none;
+}
+.bx-track .bx-track-field input:focus { outline: none; background: #fff; border-color: var(--co-accent-dark); box-shadow: 0 0 0 3px rgba(56, 189, 248, .25); }
+.bx-track .bx-track-form .bx-ok-btn { width: 100%; }
+.bx-track .bx-track-error { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font: 500 14px/1.45 var(--co-font); }
+.bx-track .bx-track-hint { margin: 12px 0 0; color: var(--co-muted); font-size: 13px; text-align: center; }
+.bx-track .bx-track-hint a { color: var(--co-accent-dark); font-weight: 600; white-space: nowrap; }
+
+.bx-track .bx-track-label { display: block; color: var(--co-muted); font: 500 13px/1.4 var(--co-font); }
+.bx-track .bx-track-now { display: block; margin-top: 2px; color: var(--co-accent-dark); font: 800 22px/1.3 var(--co-heading); }
+.bx-track .bx-track-now.is-done { color: var(--co-green); }
+.bx-track .bx-track-now.is-stopped { color: #b91c1c; }
+.bx-track .bx-track-stopped { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #7f1d1d; }
+
+/* 4-step progress: dots joined by a line; done = green, current = green ring */
+.bx-track .bx-track-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 0 16px; padding: 0; list-style: none; }
+.bx-track .bx-track-steps li { position: relative; margin: 0; padding-top: 26px; text-align: center; color: var(--co-muted); font: 500 12px/1.3 var(--co-font); }
+.bx-track .bx-track-steps li span {
+  position: absolute; top: 0; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: #fff; border: 2px solid #cbd5e1; z-index: 1;
+}
+.bx-track .bx-track-steps li + li::before { content: ""; position: absolute; top: 8px; right: 50%; width: 100%; height: 2px; background: #e2e8f0; }
+.bx-track .bx-track-steps li.is-done, .bx-track .bx-track-steps li.is-current { color: var(--co-ink); font-weight: 700; }
+.bx-track .bx-track-steps li.is-done span { background: var(--co-green); border-color: var(--co-green); }
+.bx-track .bx-track-steps li.is-current span { border-color: var(--co-green); box-shadow: 0 0 0 4px #dcfce7; }
+.bx-track .bx-track-steps li.is-done + li::before, .bx-track .bx-track-steps li.is-done + li.is-current::before { background: var(--co-green); }
+
+.bx-track .bx-track-updates { margin: 0; padding: 0 0 0 18px; list-style: none; border-left: 2px solid var(--co-line); }
+.bx-track .bx-track-updates li { position: relative; margin: 0 0 14px; padding-left: 4px; }
+.bx-track .bx-track-updates li:last-child { margin-bottom: 0; }
+.bx-track .bx-track-updates li::before {
+  content: ""; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #cbd5e1; border: 2px solid #fff;
+}
+.bx-track .bx-track-updates li:first-child::before { background: var(--co-green); }
+.bx-track .bx-track-updates strong { display: block; color: var(--co-ink); }
+.bx-track .bx-track-updates time { color: var(--co-muted); font-size: 13px; }
+.bx-track .bx-track-updates p { margin: 6px 0 0; color: #334155; }
+.bx-track > .bx-ok-actions { margin: 18px 0 8px; align-items: center; }
+
+/* ---------- Cart (checkout/cart.twig) + empty cart (error/not_found.twig): same cards as checkout / confirmation ----------
+   Some class names are shared with the older phone-only cart rules in brothers-theme.css; the rules below win. */
+.bx-cart > .journal-accordion { display: none !important; } /* payment guidelines module: hidden here too, as on checkout */
+.bx-cart .bx-co-steps a { color: var(--co-muted) !important; }
+.bx-cart .bx-cart-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; }
+.bx-cart .bx-cart-head .bx-cart-title { margin: 0 !important; padding: 0 !important; font: 800 24px/1.25 var(--co-heading) !important; text-align: left !important; }
+.bx-cart .bx-cart-head span { color: var(--co-muted); font: 500 14px/1 var(--co-font); }
+.bx-cart .bx-cart-alert { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font: 500 14px/1.45 var(--co-font); }
+.bx-cart .bx-cart-alert.is-ok { background: var(--co-green-soft); color: #15803d; }
+.bx-cart .bx-cart-alert.is-info { background: #f0f9ff; color: #0369a1; }
+.bx-cart .bx-cart-alert.is-warn { background: #fef2f2; color: #b91c1c; }
+.bx-cart .bx-cart-alert a { color: inherit; text-decoration: underline; }
+
+.bx-cart .bx-cart-grid { display: flex; flex-direction: column; gap: 14px; }
+.bx-cart .bx-cart-items.bx-ok-card { margin: 0 !important; padding: 4px 18px !important; border: 1px solid var(--co-line) !important; overflow: visible !important; }
+.bx-cart .bx-cart-items.is-saving { opacity: .6; pointer-events: none; }
+.bx-cart .bx-cart-list { margin: 0; padding: 0; list-style: none; }
+.bx-cart .bx-cart-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid #f1f5f9; }
+.bx-cart .bx-cart-row:last-child { border-bottom: 0; }
+.bx-cart .bx-cart-img { display: block; width: 72px; height: 72px; padding: 4px; border: 1px solid #f1f5f9; border-radius: 10px; background: #fff; }
+.bx-cart .bx-cart-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bx-cart .bx-cart-info { min-width: 0; }
+.bx-cart .bx-cart-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--co-ink) !important; font: 600 15px/1.35 var(--co-font); text-decoration: none; }
+.bx-cart a.bx-cart-name:hover { color: var(--co-accent-dark) !important; }
+.bx-cart .bx-cart-meta { margin: 4px 0 0; color: var(--co-muted); font-size: 13px; }
+.bx-cart .bx-cart-stock { margin: 6px 0 0; color: #b91c1c; font: 600 13px/1.3 var(--co-font); }
+.bx-cart .bx-cart-row.is-short .bx-cart-img { border-color: #fecaca; }
+.bx-cart .bx-cart-line { color: var(--co-ink); font: 700 15px/1.35 var(--co-font); white-space: nowrap; }
+.bx-cart .bx-cart-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; }
+.bx-cart .bx-cart-qty { display: inline-flex; align-items: stretch; }
+.bx-cart .bx-cart-qty .bx-qty-btn {
+  display: inline-flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; margin: 0; padding: 0; cursor: pointer;
+  border: 1px solid #cbd5e1; background: #fff; color: var(--co-ink); font: 600 16px/1 var(--co-font); touch-action: manipulation; order: 0 !important;
+}
+.bx-cart .bx-cart-qty .bx-qty-btn[data-step="-1"] { border-radius: 8px 0 0 8px; }
+.bx-cart .bx-cart-qty .bx-qty-btn[data-step="1"] { border-radius: 0 8px 8px 0; }
+.bx-cart .bx-cart-qty .bx-qty-btn:hover { background: var(--co-soft); }
+.bx-cart .bx-cart-qty input {
+  width: 44px; height: 34px; margin: 0; padding: 0; border: 1px solid #cbd5e1; border-left: 0; border-right: 0; border-radius: 0;
+  background: #fff; color: var(--co-ink); font: 600 14px/1 var(--co-font); text-align: center; box-shadow: none;
+}
+.bx-cart .bx-cart-qty input:focus { outline: 2px solid var(--co-accent-dark); outline-offset: -2px; }
+.bx-cart .bx-cart-remove {
+  display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 6px 2px; border: 0; background: none; cursor: pointer;
+  color: var(--co-muted); font: 500 13px/1 var(--co-font);
+}
+.bx-cart .bx-cart-remove svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bx-cart .bx-cart-remove:hover { color: #b91c1c; }
+
+.bx-cart .bx-cart-summary h2 { margin-bottom: 10px; }
+.bx-cart .bx-cart-summary .bx-ok-totals { margin-top: 0; }
+.bx-cart .bx-cart-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--co-soft); color: var(--co-muted); font-size: 13px; }
+.bx-cart .bx-cart-go { display: flex; width: 100%; margin-top: 14px; }
+.bx-cart .bx-cart-back { display: block; margin-top: 12px; text-align: center; }
+
+/* phones: tighter rows; the bottom bar matches the dark checkout button */
+@media (max-width: 560px) {
+  .bx-cart .bx-cart-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .bx-cart .bx-cart-img { width: 64px; height: 64px; }
+  .bx-cart .bx-cart-line { grid-column: 2; grid-row: 2; margin-top: -4px; }
+}
+.bx-cart-bar .bx-cart-bar-btn { background: #1e293b !important; color: #fff !important; }
+.bx-cart-bar .bx-cart-bar-btn:active { background: #0f172a !important; }
+
+/* desktop: items left, sticky summary right */
+@media (min-width: 992px) {
+  .bx-cart .bx-cart-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  .bx-cart .bx-cart-summary { position: sticky; top: 20px; }
+  .bx-cart .bx-cart-row { grid-template-columns: 96px minmax(0, 1fr) auto; }
+  .bx-cart .bx-cart-img { width: 96px; height: 96px; }
+}
+
+/* empty cart */
+.bx-cart .bx-cart-empty { max-width: 560px; margin: 10px auto 24px; padding: 36px 20px; text-align: center; }
+.bx-cart .bx-cart-empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 12px; border-radius: 50%; background: var(--co-soft); }
+.bx-cart .bx-cart-empty-icon svg { width: 30px; height: 30px; fill: none; stroke: var(--co-muted); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bx-cart .bx-cart-empty h1 { margin: 0 0 6px; padding: 0; background: none; color: var(--co-ink); font: 800 22px/1.3 var(--co-heading); text-transform: none; }
+.bx-cart .bx-cart-empty p { margin: 0; color: var(--co-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bx-co-bar, .bx-checkout .journal-checkout .form-control, .bx-checkout .journal-checkout .checkout-loading { transition: none; }
+}

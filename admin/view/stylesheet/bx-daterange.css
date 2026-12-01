@@ -1,0 +1,108 @@
+/* Date range picker shared by the dashboard and the order list. Markup and behaviour: view/javascript/bx-daterange.js */
+/* copy of Motion Box's shadcn DateRangePicker */
+#content .bx-drp { position: relative; }
+#content .bx-drp-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 8px 16px;
+	border: 1px solid #d4d4d8;
+	border-radius: 10px;
+	background: #fff;
+	color: #0f172a;
+	font-size: 14px;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background-color .15s;
+}
+#content .bx-drp-btn:hover { background: #dce4ee; }
+#content .bx-drp-btn:focus-visible, #content .bx-drp-item:focus-visible, #content .bx-cal button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+#content .bx-drp-ico { flex: none; }
+#content .bx-drp-label { overflow: hidden; text-overflow: ellipsis; }
+#content .bx-drp-chev { margin-left: auto; opacity: .7; }
+#content .bx-drp-menu, #content .bx-drp-subcontent {
+	position: absolute;
+	z-index: 50;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	background: #fff;
+	color: #0f172a;
+	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+}
+#content .bx-drp-menu { top: calc(100% + 4px); right: 0; width: 224px; padding: 4px; }
+#content .bx-drp-heading { padding: 6px 8px; font-size: 14px; font-weight: 600; }
+#content .bx-drp-sep { height: 1px; margin: 4px -4px; background: #dce4ee; }
+#content .bx-drp-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	font-size: 14px;
+	text-align: left;
+	cursor: default;
+}
+#content .bx-drp-item:hover, #content .bx-drp-item:focus, #content .bx-drp-item.bx-on, #content .bx-drp-subtrigger[aria-expanded="true"] { background: #38bdf8; color: #1e293b; outline: none; }
+#content .bx-drp-subchev { margin-left: auto; }
+#content .bx-drp-sub { position: relative; }
+#content .bx-drp-subcontent { top: -5px; left: calc(100% + 12px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1); }
+#content .bx-drp-subcontent.bx-left { left: auto; right: calc(100% + 12px); }
+#content .bx-drp-subcontent[hidden], #content .bx-drp-menu[hidden] { display: none; }
+/* calendar (react-day-picker look) */
+#content .bx-cal { display: flex; gap: 16px; padding: 12px; }
+#content .bx-cal-month { width: 252px; }
+#content .bx-cal-caption { position: relative; display: flex; align-items: center; justify-content: center; height: 28px; margin: 4px 0 16px; font-size: 14px; font-weight: 500; }
+#content .bx-cal-nav {
+	position: absolute;
+	top: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid #d4d4d8;
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+	opacity: .5;
+}
+#content .bx-cal-nav:hover { opacity: 1; background: #dce4ee; }
+#content .bx-cal-prev { left: 4px; }
+#content .bx-cal-next { right: 4px; }
+#content .bx-cal-head, #content .bx-cal-row { display: flex; }
+#content .bx-cal-head span { width: 36px; color: #94a3b8; font-size: 12.8px; text-align: center; }
+#content .bx-cal-row { margin-top: 8px; }
+#content .bx-cal-cell { width: 36px; height: 36px; }
+#content .bx-cal-cell.bx-in { background: #e0f2fe; }
+#content .bx-cal-row .bx-cal-cell.bx-in:first-child, #content .bx-cal-cell.bx-in:has(.bx-start) { border-radius: 10px 0 0 10px; }
+#content .bx-cal-row .bx-cal-cell.bx-in:last-child, #content .bx-cal-cell.bx-in:has(.bx-end) { border-radius: 0 10px 10px 0; }
+#content .bx-cal-cell.bx-in:has(.bx-start.bx-end) { border-radius: 10px; }
+#content .bx-cal-day {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: #0f172a;
+	font-size: 14px;
+}
+#content .bx-cal-day:hover { background: #38bdf8; color: #1e293b; }
+#content .bx-cal-day.bx-today { background: #e0f2fe; color: #0369a1; }
+#content .bx-cal-day.bx-out { color: #94a3b8; opacity: .5; }
+#content .bx-cal-day.bx-mid { background: transparent; color: #0369a1; opacity: 1; }
+#content .bx-cal-day.bx-sel { background: #38bdf8; color: #1e293b; opacity: 1; }
+#content .bx-cal-foot { display: flex; justify-content: flex-end; padding: 12px; border-top: 1px solid #e2e8f0; }
+#content .bx-cal-apply { height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #38bdf8; color: #1e293b; font-size: 14px; font-weight: 500; }
+#content .bx-cal-apply:hover { background: #0ea5e9; }
+@media (max-width: 639px) {
+	/* phones: months stack (sm:flex-row in Motion Box) and the calendar opens centred on screen */
+	#content .bx-cal { flex-direction: column; }
+	#content .bx-drp-subcontent, #content .bx-drp-subcontent.bx-left { position: fixed; top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); max-height: 90vh; overflow-y: auto; }
+}

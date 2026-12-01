@@ -1,0 +1,36 @@
+{% include 'common/auth_head.twig' with {'auth_title': heading_title} %}
+  <h1>Set a new password</h1>
+  <p class="subtitle">{{ text_password }}</p>
+
+  <form action="{{ action }}" method="post" enctype="multipart/form-data">
+    <div class="fields">
+      <div class="field">
+        <label for="input-password" class="sr-only">{{ entry_password }}</label>
+        <div class="field-password">
+          <input type="password" name="password" value="{{ password }}" placeholder="New password" id="input-password" class="input plain-placeholder{% if error_password %} is-invalid{% endif %}" autocomplete="new-password"{% if error_password %} aria-invalid="true" aria-describedby="error-password"{% endif %} />
+          <button type="button" class="toggle" data-target="input-password" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        {% if error_password %}
+        <div class="field-error" id="error-password">{{ error_password }}</div>
+        {% endif %}
+      </div>
+      <div class="field">
+        <label for="input-confirm" class="sr-only">{{ entry_confirm }}</label>
+        <div class="field-password">
+          <input type="password" name="confirm" value="{{ confirm }}" placeholder="Confirm new password" id="input-confirm" class="input plain-placeholder{% if error_confirm %} is-invalid{% endif %}" autocomplete="new-password"{% if error_confirm %} aria-invalid="true" aria-describedby="error-confirm"{% endif %} />
+          <button type="button" class="toggle" data-target="input-confirm" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        {% if error_confirm %}
+        <div class="field-error" id="error-confirm">{{ error_confirm }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <button type="submit" class="submit">Save password</button>
+    <a class="back" href="{{ cancel }}">&larr; Back to sign in</a>
+  </form>
+{% include 'common/auth_foot.twig' %}

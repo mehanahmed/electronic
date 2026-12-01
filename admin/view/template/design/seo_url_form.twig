@@ -1,0 +1,48 @@
+{# SEO URL form, loaded into the Add / Edit modal on the SEO URL page (design/seo_url/form). Saved by design/seo_url/save. #}
+<form id="form-seo-url-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+
+  {% if page_name %}<p class="ct-note">{{ page_type }}: <strong>{{ page_name }}</strong></p>{% endif %}
+
+  <div class="ct-f">
+    <label for="suf-keyword">{{ entry_keyword }} <span class="ct-req">*</span></label>
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="iphone-17-pro" id="suf-keyword" class="form-control" spellcheck="false" autocomplete="off" />
+    <div class="ct-err" data-err="keyword"></div>
+    <p class="help-block">The page address: <span class="suf-preview">{{ catalog }}<strong id="suf-preview">{{ keyword ?: 'keyword' }}</strong></span>. Lowercase words joined by dashes work best.</p>
+  </div>
+
+  <div class="ct-f">
+    <label for="suf-query">{{ entry_query }} <span class="ct-req">*</span></label>
+    <input type="text" name="query" value="{{ query }}" placeholder="product_id=42" id="suf-query" class="form-control" spellcheck="false" autocomplete="off" />
+    <div class="ct-err" data-err="query"></div>
+    <p class="help-block">Which page this address opens: product_id=, category_id=, manufacturer_id= (brand) or information_id= followed by its ID.</p>
+  </div>
+
+  {% if stores|length > 1 or languages|length > 1 %}
+  <div class="ct-f-2">
+    {% if stores|length > 1 %}
+    <div class="ct-f">
+      <label for="suf-store">{{ entry_store }}</label>
+      <select name="store_id" id="suf-store" class="form-control">
+        {% for store in stores %}<option value="{{ store.store_id }}"{% if store.store_id == store_id %} selected{% endif %}>{{ store.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    {% if languages|length > 1 %}
+    <div class="ct-f">
+      <label for="suf-language">{{ entry_language }}</label>
+      <select name="language_id" id="suf-language" class="form-control">
+        {% for language in languages %}<option value="{{ language.language_id }}"{% if language.language_id == language_id %} selected{% endif %}>{{ language.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {# one store / one language: sent as they are #}
+  {% if stores|length <= 1 %}<input type="hidden" name="store_id" value="{{ store_id }}" />{% endif %}
+  {% if languages|length <= 1 %}<input type="hidden" name="language_id" value="{{ language_id }}" />{% endif %}
+</form>
+<style>.suf-preview { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }</style>
+<script>
+$('#suf-keyword').on('input', function() { $('#suf-preview').text(this.value.trim() || 'keyword'); });
+</script>

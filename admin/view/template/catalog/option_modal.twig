@@ -1,0 +1,98 @@
+{# Option form, loaded into the Add / Edit modal on the Options page (catalog/option/form). Saved by catalog/option/save.
+   Same fields as option_form.twig: name, type, sort order and the option values. #}
+<form id="form-option-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  {% for language in languages %}
+  <div class="ct-f">
+    <label for="otf-name{{ language.language_id }}">{% if languages|length > 1 %}<img src="language/{{ language.code }}/{{ language.code }}.png" alt="{{ language.name }}" /> {% endif %}{{ entry_name }} <span class="ct-req" aria-hidden="true">*</span></label>
+    <input type="text" name="option_description[{{ language.language_id }}][name]" value="{{ option_description[language.language_id] ? option_description[language.language_id].name }}" placeholder="{{ entry_name }}" id="otf-name{{ language.language_id }}" class="form-control" />
+    <div class="ct-err" data-err="name.{{ language.language_id }}"></div>
+  </div>
+  {% endfor %}
+  <div class="ct-f-2">
+    <div class="ct-f">
+      <label for="otf-type">{{ entry_type }}</label>
+      <select name="type" id="otf-type" class="form-control">
+        <optgroup label="{{ text_choose }}">
+          {% for t in ['select', 'radio', 'checkbox'] %}<option value="{{ t }}"{% if type == t %} selected="selected"{% endif %}>{{ attribute(_context, 'text_' ~ t) }}</option>{% endfor %}
+        </optgroup>
+        <optgroup label="{{ text_input }}">
+          {% for t in ['text', 'textarea'] %}<option value="{{ t }}"{% if type == t %} selected="selected"{% endif %}>{{ attribute(_context, 'text_' ~ t) }}</option>{% endfor %}
+        </optgroup>
+        <optgroup label="{{ text_file }}">
+          <option value="file"{% if type == 'file' %} selected="selected"{% endif %}>{{ text_file }}</option>
+        </optgroup>
+        <optgroup label="{{ text_date }}">
+          {% for t in ['date', 'time', 'datetime'] %}<option value="{{ t }}"{% if type == t %} selected="selected"{% endif %}>{{ attribute(_context, 'text_' ~ t) }}</option>{% endfor %}
+        </optgroup>
+      </select>
+    </div>
+    <div class="ct-f">
+      <label for="otf-sort-order">{{ entry_sort_order }}</label>
+      <input type="text" name="sort_order" value="{{ sort_order }}" placeholder="{{ entry_sort_order }}" id="otf-sort-order" class="form-control" inputmode="numeric" />
+    </div>
+  </div>
+
+  <div class="ct-values" id="otf-values">
+    <div class="ct-values-head">
+      <span class="ct-label">{{ text_value }}</span>
+      <button type="button" class="ct-btn ct-btn-ghost ct-btn-sm" id="otf-add-value"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> {{ button_option_value_add }}</button>
+    </div>
+    <div class="ct-values-list">
+      {% set option_value_row = 0 %}
+      {% for option_value in option_values %}
+      <div class="ct-value">
+        <input type="hidden" name="option_value[{{ option_value_row }}][option_value_id]" value="{{ option_value.option_value_id }}" />
+        <a href="" id="thumb-image{{ option_value_row }}" data-toggle="image" class="ct-value-img" title="{{ entry_image }}"><img src="{{ option_value.thumb }}" alt="{{ entry_image }}" data-placeholder="{{ placeholder }}" /></a>
+        <input type="hidden" name="option_value[{{ option_value_row }}][image]" value="{{ option_value.image }}" id="input-image{{ option_value_row }}" />
+        <div class="ct-value-names">
+          {% for language in languages %}
+          <input type="text" name="option_value[{{ option_value_row }}][option_value_description][{{ language.language_id }}][name]" value="{{ option_value.option_value_description[language.language_id] ? option_value.option_value_description[language.language_id].name }}" placeholder="{{ entry_option_value }}{% if languages|length > 1 %} ({{ language.name }}){% endif %}" aria-label="{{ entry_option_value }}" class="form-control" />
+          <div class="ct-err" data-err="option_value.{{ option_value_row }}.{{ language.language_id }}"></div>
+          {% endfor %}
+        </div>
+        <input type="text" name="option_value[{{ option_value_row }}][sort_order]" value="{{ option_value.sort_order }}" placeholder="{{ entry_sort_order }}" aria-label="{{ entry_sort_order }}" class="form-control ct-value-sort" inputmode="numeric" />
+        <button type="button" class="ct-icon ct-icon-danger" data-remove-value title="{{ button_remove }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span class="sr-only">{{ button_remove }}</span></button>
+      </div>
+      {% set option_value_row = option_value_row + 1 %}
+      {% endfor %}
+    </div>
+    <p class="ct-hint ct-values-empty">No values yet. Use {{ button_option_value_add }} to add one.</p>
+  </div>
+
+  {# one blank value row, cloned by "Add Option Value" #}
+  <template id="otf-value-tpl">
+    <div class="ct-value">
+      <input type="hidden" name="option_value[__ROW__][option_value_id]" value="" />
+      <a href="" id="thumb-image__ROW__" data-toggle="image" class="ct-value-img" title="{{ entry_image }}"><img src="{{ placeholder }}" alt="{{ entry_image }}" data-placeholder="{{ placeholder }}" /></a>
+      <input type="hidden" name="option_value[__ROW__][image]" value="" id="input-image__ROW__" />
+      <div class="ct-value-names">
+        {% for language in languages %}
+        <input type="text" name="option_value[__ROW__][option_value_description][{{ language.language_id }}][name]" value="" placeholder="{{ entry_option_value }}{% if languages|length > 1 %} ({{ language.name }}){% endif %}" aria-label="{{ entry_option_value }}" class="form-control" />
+        <div class="ct-err" data-err="option_value.__ROW__.{{ language.language_id }}"></div>
+        {% endfor %}
+      </div>
+      <input type="text" name="option_value[__ROW__][sort_order]" value="" placeholder="{{ entry_sort_order }}" aria-label="{{ entry_sort_order }}" class="form-control ct-value-sort" inputmode="numeric" />
+      <button type="button" class="ct-icon ct-icon-danger" data-remove-value title="{{ button_remove }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span class="sr-only">{{ button_remove }}</span></button>
+    </div>
+  </template>
+</form>
+<script>
+(function() {
+	var $f = $('#form-option-edit'), $values = $('#otf-values'), $list = $values.find('.ct-values-list'), row = {{ option_value_row }};
+
+	// values only matter for choice types (same rule as option_form.twig)
+	function byType() { $values.toggle(['select', 'radio', 'checkbox', 'image'].indexOf($('#otf-type').val()) !== -1); }
+	function empty() { $values.find('.ct-values-empty').toggle(!$list.children().length); }
+
+	$('#otf-type').on('change', byType);
+	$('#otf-add-value').on('click', function() {
+		var $row = $($('#otf-value-tpl').html().replace(/__ROW__/g, row++)).appendTo($list);
+		empty();
+		$row.find('input[type=text]').first().trigger('focus');
+	});
+	$list.on('click', '[data-remove-value]', function() { $(this).closest('.ct-value').remove(); empty(); });
+	byType();
+	empty();
+})();
+</script>

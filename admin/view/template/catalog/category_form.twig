@@ -1,0 +1,144 @@
+{# Category form, loaded into the Add / Edit modal on the Categories page (catalog/category/form). Saved by catalog/category/save. #}
+<form id="form-category-edit" class="ct-form" data-category-id="{{ category_id }}" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  {# hidden: filters, stores, Top, Columns and layouts are not edited here any more, but are saved back unchanged #}
+  {% for category_filter in category_filters %}<input type="hidden" name="category_filter[]" value="{{ category_filter.filter_id }}" />{% endfor %}
+  {% for store_id in category_store %}<input type="hidden" name="category_store[]" value="{{ store_id }}" />{% endfor %}
+  {% if top %}<input type="hidden" name="top" value="1" />{% endif %}
+  <input type="hidden" name="column" value="{{ column }}" />
+  {% for store_id, layout_id in category_layout %}<input type="hidden" name="category_layout[{{ store_id }}]" value="{{ layout_id }}" />{% endfor %}
+
+  {# one panel, no tabs: names and meta first, then where it sits and how it shows #}
+  <div>
+    <div id="ctf-general">
+      {% if languages|length > 1 %}
+      <ul class="nav ct-langs" id="ctf-language">
+        {% for language in languages %}
+        <li{% if loop.first %} class="active"{% endif %}><a href="#ctf-language{{ language.language_id }}" data-toggle="tab"><img src="language/{{ language.code }}/{{ language.code }}.png" alt="" /> {{ language.name }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <div class="tab-content">
+        {% for language in languages %}
+        <div class="tab-pane{% if loop.first %} active{% endif %}" id="ctf-language{{ language.language_id }}">
+          {# picture beside the name (one image per category, so only in the first language) #}
+          <div class="ct-name-row">
+            {% if loop.first %}
+            <div class="ct-name-pic">
+              <a href="" id="ctf-thumb" data-toggle="image" class="ct-thumb" title="{{ entry_image }}: click to upload"><img src="{{ thumb }}" alt="{{ entry_image }}" data-placeholder="{{ placeholder }}" /></a>
+              <input type="hidden" name="image" value="{{ image }}" id="ctf-image" />
+            </div>
+            {% endif %}
+            <div class="ct-f">
+              <label for="ctf-name{{ language.language_id }}">{{ entry_name }} <span class="ct-req" aria-hidden="true">*</span></label>
+              <input type="text" name="category_description[{{ language.language_id }}][name]" value="{{ category_description[language.language_id] ? category_description[language.language_id].name }}" placeholder="{{ entry_name }}" id="ctf-name{{ language.language_id }}" class="form-control" />
+              <div class="ct-err" data-err="name.{{ language.language_id }}"></div>
+            </div>
+          </div>
+          {# description field removed from the form; the saved text is carried along so it is not wiped on save #}
+          <input type="hidden" name="category_description[{{ language.language_id }}][description]" value="{{ category_description[language.language_id] ? category_description[language.language_id].description }}" />
+          <div class="ct-f">
+            <label for="ctf-meta-title{{ language.language_id }}">{{ entry_meta_title }}</label>
+            <input type="text" name="category_description[{{ language.language_id }}][meta_title]" value="{{ category_description[language.language_id] ? category_description[language.language_id].meta_title }}" placeholder="Leave empty to use the category name" id="ctf-meta-title{{ language.language_id }}" class="form-control" />
+            <div class="ct-err" data-err="meta_title.{{ language.language_id }}"></div>
+          </div>
+          <div class="ct-f">
+            <label for="ctf-meta-description{{ language.language_id }}">{{ entry_meta_description }}</label>
+            <textarea name="category_description[{{ language.language_id }}][meta_description]" rows="3" placeholder="{{ entry_meta_description }}" id="ctf-meta-description{{ language.language_id }}" class="form-control">{{ category_description[language.language_id] ? category_description[language.language_id].meta_description }}</textarea>
+          </div>
+          <input type="hidden" name="category_description[{{ language.language_id }}][meta_keyword]" value="{{ category_description[language.language_id] ? category_description[language.language_id].meta_keyword }}" />
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="ctf-data">
+      {# main category > subcategory > child category: pick nothing for a main, a main for a sub, a main + sub for a child #}
+      <div class="ct-f-3">
+        <div class="ct-f">
+          <label for="ctf-main">Main category</label>
+          <select id="ctf-main" class="form-control"{% if height >= 2 %} disabled="disabled"{% endif %}>
+            <option value="0">— None (this is a main category) —</option>
+            {% for option in parent_options if option.level == 0 %}
+            <option value="{{ option.category_id }}">{{ option.path }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ct-f">
+          <label for="ctf-sub">Subcategory</label>
+          <select id="ctf-sub" class="form-control"{% if height >= 1 %} disabled="disabled"{% endif %}>
+            <option value="0">— None —</option>
+            {% for option in parent_options if option.level == 1 %}
+            <option value="{{ option.category_id }}" data-main="{{ option.parent_id }}">{{ option.path|split(' › ')|last }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {# read-only: shows that this category itself is the child (nothing goes below a child) #}
+        <div class="ct-f" id="ctf-child-wrap">
+          <label for="ctf-child">Child category</label>
+          <input type="text" id="ctf-child" class="form-control" readonly="readonly" tabindex="-1" />
+        </div>
+      </div>
+      <div class="ct-f">
+        <input type="hidden" name="parent_id" id="ctf-parent" value="{{ parent_id }}" data-height="{{ height }}" />
+        <p class="ct-hint ct-top" id="ctf-parent-hint"></p>
+        <div class="ct-err" data-err="parent"></div>
+      </div>
+      <div class="ct-f-2">
+        <div class="ct-f">
+          <label for="ctf-sort-order">{{ entry_sort_order }}</label>
+          <input type="text" name="sort_order" value="{{ sort_order }}" placeholder="{{ entry_sort_order }}" id="ctf-sort-order" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="ct-f">
+          <label for="ctf-status">{{ entry_status }}</label>
+          <select name="status" id="ctf-status" class="form-control">
+            <option value="1"{% if status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+            <option value="0"{% if not status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    {# no SEO tab: an empty keyword is made from the category name on save, an existing one is kept #}
+    {% for store in stores %}{% for language in languages %}
+    <input type="hidden" name="category_seo_url[{{ store.store_id }}][{{ language.language_id }}]" value="{{ category_seo_url[store.store_id][language.language_id] }}" />
+    {% endfor %}{% endfor %}
+
+  </div>
+</form>
+<script type="text/javascript"><!--
+(function() {
+	var $f = $('#form-category-edit');
+
+	// parent picker: Main category + Subcategory fill the hidden parent_id
+	var $main = $('#ctf-main'), $sub = $('#ctf-sub'), $parent = $('#ctf-parent'), $subs = $sub.find('option[data-main]').detach(), height = +$parent.data('height');
+
+	function fillSubs() {
+		$sub.find('option[data-main]').remove();
+		$sub.append($subs.filter('[data-main="' + $main.val() + '"]').clone());
+		$sub.val('0').closest('.ct-f').toggle($main.val() !== '0');
+	}
+	function update() {
+		var id = $sub.val() !== '0' ? $sub.val() : $main.val(), level = $sub.val() !== '0' ? 'a child category' : ($main.val() !== '0' ? 'a subcategory' : 'a main category');
+		$parent.val(id);
+		$('#ctf-child-wrap').css('visibility', $sub.val() !== '0' ? 'visible' : 'hidden');
+		$('#ctf-child').val($.trim($f.find('input[id^="ctf-name"]').first().val()) || 'This new category');
+		$('#ctf-parent-hint').text('Saved as ' + level + '.' + (height >= 2 ? ' It has child categories, so it stays a main category.' : (height === 1 ? ' It has subcategories, so it cannot be a child category.' : '')));
+	}
+
+	// start from the saved parent: a subcategory means main + sub, anything else is the main
+	var start = $parent.val(), $startSub = $subs.filter('[value="' + start + '"]');
+	$main.val($startSub.length ? $startSub.attr('data-main') : start);
+	if (!$main.val()) $main.val('0');
+	fillSubs();
+	if ($startSub.length) $sub.val(start);
+
+	$main.on('change', function() { fillSubs(); update(); });
+	$sub.on('change', update);
+	$f.on('input', 'input[id^="ctf-name"]', update);
+	update();
+
+	$f.find('[data-toggle="tooltip"]').tooltip({ container: 'body' });
+})();
+//--></script>
+<script type="text/javascript" src="view/javascript/summernote/opencart.js"></script>

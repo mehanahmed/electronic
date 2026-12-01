@@ -1,0 +1,568 @@
+{{ header }}{{ column_left }}
+{#
+  Add / Edit Order as one page: cart on the left, customer and order summary on the right. Look: view/stylesheet/bx-order-form.css.
+  Same order engine as stock OpenCart: every step goes through the store's order API ({{ catalog }}index.php?route=api/...),
+  in the stock order (customer, payment address, shipping address, shipping method, payment method, order add/edit).
+  Custom items, line discounts and the special discount go to api/pos and are applied by catalog/model/checkout/pos.php.
+  The stock stepped form is kept in .claude/backup/order_form.stock.twig.
+#}
+<div id="content" class="bx-of">
+  <div class="container-fluid">
+    <h1 class="sr-only">{{ text_form }}</h1>
+    <div class="bx-of-alert" role="alert" hidden></div>
+    <div class="bx-of-grid">
+
+      <section class="bx-of-card bx-of-cart">
+        <div class="bx-of-head">
+          <h2 class="bx-of-kicker"><i class="fa fa-plus-circle" aria-hidden="true"></i> Add product to cart</h2>
+          <button type="button" class="bx-of-chip" id="bx-of-custom-open"><i class="fa fa-plus-circle" aria-hidden="true"></i> Add Custom Item</button>
+        </div>
+        <div class="bx-of-pad">
+          <div class="bx-of-search">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="text" id="bx-of-search" placeholder="Search or select a product..." autocomplete="off" aria-label="Search products" aria-controls="bx-of-results" aria-expanded="false" />
+            <ul class="bx-of-results" id="bx-of-results" role="listbox" hidden></ul>
+          </div>
+
+          {# shown when the chosen product has options #}
+          <div class="bx-of-panel" id="bx-of-options" hidden>
+            <div class="bx-of-panel-head"><img src="" alt="" class="bx-of-panel-img" /><strong class="bx-of-panel-name"></strong></div>
+            <div class="bx-of-fields bx-of-option-fields"></div>
+            <div class="bx-of-panel-foot">
+              <label class="bx-of-qty-label">Qty <input type="number" min="1" value="1" class="form-control bx-of-option-qty" /></label>
+              <button type="button" class="bx-of-btn bx-of-btn-ghost" data-panel-close>Cancel</button>
+              <button type="button" class="bx-of-btn bx-of-btn-primary" id="bx-of-option-add"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+            </div>
+          </div>
+
+          {# a line that is not a catalog product #}
+          <div class="bx-of-panel" id="bx-of-custom" hidden>
+            <div class="bx-of-fields">
+              <label class="bx-of-f bx-of-f-wide">Item name<input type="text" class="form-control" id="bx-of-custom-name" maxlength="255" placeholder="e.g. Screen protector fitting" /></label>
+              <label class="bx-of-f">Price (৳)<input type="number" class="form-control" id="bx-of-custom-price" min="0" step="0.01" placeholder="0.00" /></label>
+              <label class="bx-of-f">Qty<input type="number" class="form-control" id="bx-of-custom-qty" min="1" value="1" /></label>
+            </div>
+            <p class="bx-of-err" id="bx-of-custom-err" hidden></p>
+            <div class="bx-of-panel-foot">
+              <button type="button" class="bx-of-btn bx-of-btn-ghost" data-panel-close>Cancel</button>
+              <button type="button" class="bx-of-btn bx-of-btn-primary" id="bx-of-custom-add"><i class="fa fa-plus" aria-hidden="true"></i> Add item</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bx-of-cart-head">
+          <h2 class="bx-of-title"><i class="fa fa-shopping-cart" aria-hidden="true"></i> Cart Items <span class="bx-of-count" id="bx-of-count">0</span></h2>
+        </div>
+        <div class="bx-of-table-wrap">
+          <table class="bx-of-table">
+            <thead>
+              <tr>
+                <th class="bx-of-c-img">Image</th>
+                <th>Product</th>
+                <th class="bx-of-c-qty">Qty</th>
+                <th class="bx-of-c-num">Price</th>
+                <th class="bx-of-c-disc">Discount</th>
+                <th class="bx-of-c-num">Subtotal</th>
+                <th class="bx-of-c-rm"><span class="sr-only">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody id="bx-of-lines">
+              <tr class="bx-of-empty"><td colspan="7">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="bx-of-card bx-of-side">
+        <div class="bx-of-head">
+          <h2 class="bx-of-title"><i class="fa fa-user" aria-hidden="true"></i> Customer Details</h2>
+          <div class="bx-of-head-actions">
+            <button type="button" class="bx-of-chip" id="bx-of-receipt" title="Print the saved order"{% if not order_id %} disabled{% endif %}><i class="fa fa-file-text-o" aria-hidden="true"></i> Receipt</button>
+            <button type="button" class="bx-of-chip bx-of-chip-danger" id="bx-of-clear"><i class="fa fa-trash-o" aria-hidden="true"></i> Clear Cart</button>
+          </div>
+        </div>
+        <div class="bx-of-pad">
+          <label class="bx-of-f">Full name<input type="text" class="form-control" id="bx-of-name" value="{{ (firstname ~ ' ' ~ lastname)|trim }}" placeholder="Customer name" maxlength="65" autocomplete="off" /><span class="bx-of-err" data-err="name"></span></label>
+          <div class="bx-of-f">
+            <label for="bx-of-phone">Phone number</label>
+            {# typing 4+ digits looks up registered customers and past guest buyers (sale/order/customerLookup) #}
+            <div class="bx-of-lookup">
+              <input type="tel" class="form-control" id="bx-of-phone" value="{{ telephone }}" placeholder="01XXXXXXXXX" maxlength="32" autocomplete="off" aria-controls="bx-of-phone-results" aria-expanded="false" />
+              <ul class="bx-of-results" id="bx-of-phone-results" role="listbox" hidden></ul>
+            </div>
+            <span class="bx-of-linked" id="bx-of-linked" hidden><i class="fa fa-link" aria-hidden="true"></i> <span></span> <button type="button" id="bx-of-unlink">Unlink</button></span>
+            <span class="bx-of-err" data-err="phone"></span>
+            {# courier delivery history of this number (view/javascript/bx-fraud.js) #}
+            <div class="bx-of-fraud" id="bx-of-fraud" hidden></div>
+          </div>
+          <label class="bx-of-f">Delivery address<textarea class="form-control" id="bx-of-address" rows="2" placeholder="Full delivery address" maxlength="128">{{ shipping_address_1 ?: payment_address_1 }}</textarea><span class="bx-of-err" data-err="address"></span></label>
+          <label class="bx-of-f">Delivery area
+            <select class="form-control" id="bx-of-area">
+              <option value="">Select delivery zone...</option>
+              {% for area in delivery_areas %}
+              <option value="{{ area.code }}" data-fee="{{ area.fee }}" data-city="{{ area.city }}"{% if area.code == shipping_code %} selected="selected"{% endif %}>{{ area.name }} &mdash; ৳{{ area.fee }}</option>
+              {% endfor %}
+            </select>
+            <span class="bx-of-err" data-err="area"></span>
+          </label>
+
+          <div class="bx-of-summary">
+            <h2 class="bx-of-title"><i class="fa fa-calculator" aria-hidden="true"></i> Order Summary</h2>
+            <div class="bx-of-special">
+              <span class="bx-of-special-label"><i class="fa fa-percent" aria-hidden="true"></i> Special discount</span>
+              <div class="bx-of-toggle" role="group" aria-label="Special discount type">
+                <button type="button" data-special="amount" aria-pressed="true" title="Amount in taka">৳</button>
+                <button type="button" data-special="percent" aria-pressed="false" title="Percent of the order">%</button>
+              </div>
+              <input type="number" class="form-control" id="bx-of-special" min="0" step="0.01" placeholder="0.00" aria-label="Special discount" />
+            </div>
+            <dl class="bx-of-totals">
+              <div><dt>Subtotal</dt><dd id="bx-of-subtotal">৳0.00</dd></div>
+              <div><dt>Shipping Fee</dt><dd id="bx-of-shipping">৳0.00</dd></div>
+              <div class="bx-of-minus"><dt>Discount (&minus;)</dt><dd id="bx-of-discount">৳0.00</dd></div>
+              <div class="bx-of-grand"><dt>Grand Total</dt><dd id="bx-of-grand">৳0.00</dd></div>
+            </dl>
+            <button type="button" class="bx-of-btn bx-of-btn-primary bx-of-save" id="bx-of-save"><i class="fa fa-floppy-o" aria-hidden="true"></i> <span>{{ order_id ? 'Update Order' : 'Save Order' }}</span></button>
+            {% if order_id %}<p class="bx-of-note">Editing order #{{ order_id }}</p>{% endif %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function() {
+	var S = {
+		api: '{{ catalog }}index.php?route=',
+		token: '{{ api_token }}',
+		store: '{{ store_id }}',
+		orderId: {{ order_id ? order_id : 0 }},
+		customerId: {{ customer_id ? customer_id : 0 }},
+		customerGroupId: '{{ customer_group_id }}',
+		email: {{ email|json_encode }},
+		orderStatusId: '{{ order_status_id }}',
+		comment: {{ comment|json_encode }},
+		affiliateId: '{{ affiliate_id }}',
+		paymentCode: '{{ payment_code }}',
+		countryId: '{{ payment_country_id ?: config_country_id }}',
+		zoneId: '{{ payment_zone_id ?: config_zone_id }}',
+		invoice: '{{ invoice }}',
+		adminToken: '{{ user_token }}',
+		cart: [],
+		pos: {{ pos|json_encode }}
+	};
+	var orderProducts = {{ order_products|json_encode }};
+	// texts saved by OpenCart are HTML-escaped; send them back as typed, or "&" would become "&amp;amp;" on every save
+	S.comment = $('<textarea>').html(S.comment || '').val();
+	S.email = $('<textarea>').html(S.email || '').val();
+	if (!$.isArray(S.pos.items)) S.pos.items = [];
+	if (!S.pos.line_discount || $.isArray(S.pos.line_discount)) S.pos.line_discount = {};
+
+	var $lines = $('#bx-of-lines'), $alert = $('.bx-of-alert');
+
+	function esc(s) { return $('<div>').text(s == null ? '' : String(s)).html(); }
+	function money(n) { return '৳' + (Math.round((+n || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+	function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+
+	// one call to the store's order API (same endpoints as the stock form)
+	function api(route, data) {
+		return $.ajax({ url: S.api + route + '&api_token=' + S.token + '&store_id=' + S.store, type: data ? 'post' : 'get', data: data, dataType: 'json', crossDomain: true });
+	}
+	// an API error comes as a string or an object of messages
+	function errText(e) {
+		if (!e) return '';
+		if (typeof e === 'string') return e;
+		return $.map(e, function(v) { return typeof v === 'object' ? errText(v) : v; }).join(' ');
+	}
+	function showAlert(msg, ok) {
+		if (!msg) { $alert.prop('hidden', true); return; }
+		$alert.toggleClass('is-ok', !!ok).html('<i class="fa fa-' + (ok ? 'check-circle' : 'exclamation-circle') + '" aria-hidden="true"></i> ' + msg).prop('hidden', false);
+		$('html, body').animate({ scrollTop: Math.max(0, $alert.offset().top - 90) }, 150);
+	}
+
+	// ---------- cart ----------
+	function loadCart() {
+		return api('api/cart/products').done(function(json) {
+			S.cart = json.products || [];
+			render();
+		});
+	}
+
+	var posTimer = 0;
+	function pushPos(now) {
+		clearTimeout(posTimer);
+		var send = function() { return api('api/pos', { items: S.pos.items, line_discount: S.pos.line_discount, special_type: S.pos.special_type, special_value: S.pos.special_value }); };
+		if (now) return send();
+		posTimer = setTimeout(send, 400);
+	}
+
+	function lineRows() {
+		var html = '';
+		$.each(S.cart, function(i, p) {
+			var opts = $.map(p.option || [], function(o) { return '<small>' + esc(o.name) + ': ' + esc(o.value) + '</small>'; }).join('');
+			var disc = S.pos.line_discount[p.line_key] || '';
+			html += '<tr data-cart="' + esc(p.cart_id) + '">'
+				+ '<td class="bx-of-c-img">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="" width="44" height="44" />' : '<span class="bx-of-noimg"><i class="fa fa-cube" aria-hidden="true"></i></span>') + '</td>'
+				+ '<td><span class="bx-of-pname">' + p.name + '</span>' + opts + (p.stock ? '' : '<small class="bx-of-warn">Not enough stock</small>') + '</td>'
+				+ '<td class="bx-of-c-qty"><input type="number" min="1" class="form-control bx-of-qty" value="' + (+p.quantity) + '" aria-label="Quantity" /></td>'
+				+ '<td class="bx-of-c-num">' + money(p.price_value) + '</td>'
+				+ '<td class="bx-of-c-disc"><input type="number" min="0" step="0.01" class="form-control bx-of-disc" data-key="' + esc(p.line_key) + '" value="' + esc(disc) + '" placeholder="0" aria-label="Discount" /></td>'
+				+ '<td class="bx-of-c-num bx-of-line-total" data-total="' + (+p.total_value) + '"></td>'
+				+ '<td class="bx-of-c-rm"><button type="button" class="bx-of-rm" title="Remove" aria-label="Remove ' + esc(p.name) + '"><i class="fa fa-times" aria-hidden="true"></i></button></td>'
+				+ '</tr>';
+		});
+		$.each(S.pos.items, function(i, it) {
+			html += '<tr data-item="' + i + '">'
+				+ '<td class="bx-of-c-img"><span class="bx-of-noimg"><i class="fa fa-pencil" aria-hidden="true"></i></span></td>'
+				+ '<td><span class="bx-of-pname">' + esc(it.name) + '</span><small class="bx-of-tag">Custom item</small></td>'
+				+ '<td class="bx-of-c-qty"><input type="number" min="1" class="form-control bx-of-qty" value="' + (+it.quantity) + '" aria-label="Quantity" /></td>'
+				+ '<td class="bx-of-c-num"><input type="number" min="0" step="0.01" class="form-control bx-of-price" value="' + (+it.price) + '" aria-label="Price" /></td>'
+				+ '<td class="bx-of-c-disc"><input type="number" min="0" step="0.01" class="form-control bx-of-disc" value="' + (it.discount ? +it.discount : '') + '" placeholder="0" aria-label="Discount" /></td>'
+				+ '<td class="bx-of-c-num bx-of-line-total" data-total="' + (it.price * it.quantity) + '"></td>'
+				+ '<td class="bx-of-c-rm"><button type="button" class="bx-of-rm" title="Remove" aria-label="Remove ' + esc(it.name) + '"><i class="fa fa-times" aria-hidden="true"></i></button></td>'
+				+ '</tr>';
+		});
+		return html || '<tr class="bx-of-empty"><td colspan="7">No items yet. Search for a product above.</td></tr>';
+	}
+
+	function render() {
+		$lines.html(lineRows());
+		$('#bx-of-count').text(S.cart.length + S.pos.items.length);
+		summary();
+	}
+
+	// same rules as catalog/model/checkout/pos.php: a line discount is capped at its line, the special discount at what is left
+	function summary() {
+		var sub = 0, line = 0;
+		$.each(S.cart, function(i, p) { var t = +p.total_value; sub += t; line += Math.min(num(S.pos.line_discount[p.line_key]), t); });
+		$.each(S.pos.items, function(i, it) { var t = it.price * it.quantity; sub += t; line += Math.min(num(it.discount), t); });
+		$lines.find('.bx-of-line-total').each(function() {
+			var $tr = $(this).closest('tr'), t = +$(this).attr('data-total'), d = Math.min(num($tr.find('.bx-of-disc').val()), t);
+			$(this).html(money(t - d) + (d ? '<small class="bx-of-was">' + money(t) + '</small>' : ''));
+		});
+		var base = Math.max(0, sub - line), sv = num(S.pos.special_value);
+		var special = S.pos.special_type === 'percent' ? base * Math.min(100, sv) / 100 : sv;
+		special = Math.min(special, base);
+		var needsShipping = S.cart.some(function(p) { return p.shipping; });
+		var fee = needsShipping ? num($('#bx-of-area option:selected').attr('data-fee')) : 0;
+		$('#bx-of-subtotal').text(money(sub));
+		$('#bx-of-shipping').text(money(fee));
+		$('#bx-of-discount').text(money(line + special));
+		$('#bx-of-grand').text(money(sub - line - special + fee));
+	}
+
+	// quantity, price and discount edits
+	$lines.on('change', '.bx-of-qty', function() {
+		var $tr = $(this).closest('tr'), q = Math.max(1, parseInt(this.value, 10) || 1);
+		if ($tr.is('[data-item]')) { S.pos.items[+$tr.attr('data-item')].quantity = q; pushPos(); render(); return; }
+		api('api/cart/edit', { key: $tr.attr('data-cart'), quantity: q }).done(loadCart);
+	});
+	$lines.on('change', '.bx-of-price', function() {
+		var i = +$(this).closest('tr').attr('data-item');
+		S.pos.items[i].price = num(this.value);
+		$(this).closest('tr').find('.bx-of-line-total').attr('data-total', S.pos.items[i].price * S.pos.items[i].quantity);
+		pushPos(); summary();
+	});
+	$lines.on('input', '.bx-of-disc', function() {
+		var $tr = $(this).closest('tr'), v = num(this.value);
+		if ($tr.is('[data-item]')) S.pos.items[+$tr.attr('data-item')].discount = v;
+		else if (v) S.pos.line_discount[$(this).attr('data-key')] = v;
+		else delete S.pos.line_discount[$(this).attr('data-key')];
+		pushPos(); summary();
+	});
+	$lines.on('click', '.bx-of-rm', function() {
+		var $tr = $(this).closest('tr');
+		if ($tr.is('[data-item]')) { S.pos.items.splice(+$tr.attr('data-item'), 1); pushPos(); render(); return; }
+		api('api/cart/remove', { key: $tr.attr('data-cart') }).done(loadCart);
+	});
+
+	// special discount
+	$('.bx-of-toggle button').on('click', function() {
+		S.pos.special_type = $(this).attr('data-special');
+		$('.bx-of-toggle button').attr('aria-pressed', 'false');
+		$(this).attr('aria-pressed', 'true');
+		pushPos(); summary();
+	});
+	$('#bx-of-special').on('input', function() { S.pos.special_value = num(this.value); pushPos(); summary(); });
+	$('#bx-of-area').on('change', summary);
+
+	// ---------- product search ----------
+	var $search = $('#bx-of-search'), $results = $('#bx-of-results'), searchTimer = 0, found = [], active = -1;
+	function closeResults() { $results.prop('hidden', true).empty(); $search.attr('aria-expanded', 'false'); active = -1; }
+	$search.on('input', function() {
+		clearTimeout(searchTimer);
+		var q = this.value.trim();
+		if (!q) { closeResults(); return; }
+		searchTimer = setTimeout(function() {
+			$.getJSON('index.php?route=catalog/product/autocomplete&user_token=' + S.adminToken + '&filter_status=1&limit=8&filter_name=' + encodeURIComponent(q), function(json) {
+				found = json || [];
+				$results.html(found.length ? $.map(found, function(p, i) {
+					return '<li role="option" data-i="' + i + '"><img src="' + esc(p.thumb) + '" alt="" width="36" height="36" /><span class="bx-of-r-name">' + esc(p.name) + '<small>' + esc(p.model) + '</small></span><span class="bx-of-r-price">' + money(p.price) + '</span></li>';
+				}).join('') : '<li class="bx-of-r-none">No products found</li>').prop('hidden', false);
+				$search.attr('aria-expanded', 'true');
+				active = -1;
+			});
+		}, 250);
+	}).on('keydown', function(e) {
+		var $li = $results.children('[data-i]');
+		if (e.which === 40 || e.which === 38) { e.preventDefault(); active = Math.max(0, Math.min($li.length - 1, active + (e.which === 40 ? 1 : -1))); $li.removeClass('is-active').eq(active).addClass('is-active'); }
+		if (e.which === 13 && active >= 0) { e.preventDefault(); pick(found[active]); }
+		if (e.which === 27) closeResults();
+	});
+	$results.on('mousedown', '[data-i]', function(e) { e.preventDefault(); pick(found[+$(this).attr('data-i')]); });
+	$search.on('blur', function() { setTimeout(closeResults, 150); });
+
+	var picked = null;
+	function pick(p) {
+		closeResults();
+		$search.val('');
+		if (!p) return;
+		if (p.option && p.option.length) { openOptions(p); return; }
+		addToCart(p.product_id, 1, {});
+	}
+
+	function addToCart(productId, qty, option) {
+		showAlert('');
+		var data = { product_id: productId, quantity: qty };
+		$.each(option, function(k, v) { data['option[' + k + ']'] = v; });
+		return api('api/cart/add', data).done(function(json) {
+			if (json.error) { showAlert(errText(json.error)); return; }
+			$('#bx-of-options').prop('hidden', true);
+			loadCart();
+		});
+	}
+
+	// options of the chosen product (same field types the stock form supports)
+	function openOptions(p) {
+		picked = p;
+		var $p = $('#bx-of-options');
+		$p.find('.bx-of-panel-img').attr('src', p.thumb);
+		$p.find('.bx-of-panel-name').text(p.name);
+		$p.find('.bx-of-option-qty').val(1);
+		$p.find('.bx-of-option-fields').html($.map(p.option, function(o) {
+			var label = esc(o.name) + (o.required == 1 ? ' <span class="bx-of-req">*</span>' : ''), f = '';
+			if (o.type === 'select' || o.type === 'radio') {
+				f = '<select class="form-control" data-option="' + o.product_option_id + '"><option value="">Select...</option>' + $.map(o.product_option_value, function(v) {
+					return '<option value="' + v.product_option_value_id + '">' + esc(v.name) + (+v.price ? ' (' + v.price_prefix + money(v.price) + ')' : '') + '</option>';
+				}).join('') + '</select>';
+			} else if (o.type === 'checkbox') {
+				f = '<span class="bx-of-checks">' + $.map(o.product_option_value, function(v) {
+					return '<label><input type="checkbox" data-option="' + o.product_option_id + '" data-multi value="' + v.product_option_value_id + '" /> ' + esc(v.name) + '</label>';
+				}).join('') + '</span>';
+			} else if (o.type === 'textarea') {
+				f = '<textarea class="form-control" data-option="' + o.product_option_id + '" rows="2">' + esc(o.value) + '</textarea>';
+			} else if (o.type !== 'file') {
+				f = '<input type="' + (o.type === 'date' ? 'date' : (o.type === 'time' ? 'time' : 'text')) + '" class="form-control" data-option="' + o.product_option_id + '" value="' + esc(o.value) + '" />';
+			} else {
+				f = '<small class="bx-of-warn">File options can only be added from the store</small>';
+			}
+			return '<label class="bx-of-f">' + label + f + '</label>';
+		}).join(''));
+		$('#bx-of-custom').prop('hidden', true);
+		$p.prop('hidden', false).find('select, input, textarea').first().trigger('focus');
+	}
+	$('#bx-of-option-add').on('click', function() {
+		// option[id] = value; checkboxes send a list (jQuery posts it as option[id][])
+		var option = {};
+		$('#bx-of-options [data-option]').each(function() {
+			var id = $(this).attr('data-option');
+			if ($(this).is('[data-multi]')) { if (this.checked) option[id] = (option[id] || []).concat(this.value); return; }
+			if (this.value !== '') option[id] = this.value;
+		});
+		addToCart(picked.product_id, Math.max(1, parseInt($('.bx-of-option-qty').val(), 10) || 1), option);
+	});
+
+	// ---------- custom item ----------
+	$('#bx-of-custom-open').on('click', function() {
+		$('#bx-of-options').prop('hidden', true);
+		$('#bx-of-custom').prop('hidden', false);
+		$('#bx-of-custom-name').trigger('focus');
+	});
+	$('[data-panel-close]').on('click', function() { $(this).closest('.bx-of-panel').prop('hidden', true); });
+	$('#bx-of-custom-add').on('click', function() {
+		var name = $('#bx-of-custom-name').val().trim(), price = parseFloat($('#bx-of-custom-price').val()), qty = parseInt($('#bx-of-custom-qty').val(), 10);
+		var err = !name ? 'Enter the item name.' : (!(price >= 0) ? 'Enter a price (0 or more).' : (!(qty >= 1) ? 'Quantity must be 1 or more.' : ''));
+		$('#bx-of-custom-err').text(err).prop('hidden', !err);
+		if (err) return;
+		S.pos.items.push({ name: name, price: Math.round(price * 100) / 100, quantity: qty, discount: 0 });
+		$('#bx-of-custom-name, #bx-of-custom-price').val('');
+		$('#bx-of-custom-qty').val(1);
+		$('#bx-of-custom').prop('hidden', true);
+		pushPos(true);
+		render();
+	});
+	$('#bx-of-custom').on('keydown', 'input', function(e) { if (e.which === 13) { e.preventDefault(); $('#bx-of-custom-add').trigger('click'); } });
+
+	// ---------- phone lookup: registered customers and past guests ----------
+	var $phone = $('#bx-of-phone'), $phoneResults = $('#bx-of-phone-results'), phoneTimer = 0, phoneFound = [], phoneActive = -1, phoneXhr = null;
+	var original = { customerId: S.customerId, groupId: S.customerGroupId, email: S.email };
+	function phoneCore(v) { return String(v || '').replace(/\D/g, '').replace(/^(880|0)+/, ''); }
+	function closePhone() { $phoneResults.prop('hidden', true).empty(); $phone.attr('aria-expanded', 'false'); phoneActive = -1; }
+
+	// the order is tied to a customer account while one is linked
+	function showLinked(name) {
+		$('#bx-of-linked').prop('hidden', !S.customerId).find('span').text(S.customerId ? 'Linked to customer account' + (name ? ': ' + name : '') : '');
+	}
+	S.linkedPhone = S.customerId ? phoneCore($phone.val()) : '';
+	showLinked($('#bx-of-name').val());
+	$('#bx-of-unlink').on('click', function() { S.customerId = 0; S.email = ''; S.linkedPhone = ''; showLinked(); });
+
+	$phone.on('input', function() {
+		var core = phoneCore(this.value);
+		if (S.customerId && S.linkedPhone && core !== S.linkedPhone) { S.customerId = 0; S.email = ''; S.linkedPhone = ''; showLinked(); } // a different number: no longer that customer
+		clearTimeout(phoneTimer);
+		if (core.length < 4) { closePhone(); return; }
+		phoneTimer = setTimeout(function() {
+			if (phoneXhr) phoneXhr.abort();
+			phoneXhr = $.getJSON('index.php?route=sale/order/customerLookup&user_token=' + S.adminToken + '&phone=' + encodeURIComponent($phone.val()), function(json) {
+				phoneFound = json || [];
+				// an answer that arrives after leaving the field must not reopen the list
+				if (!phoneFound.length || document.activeElement !== $phone[0]) { closePhone(); return; }
+				$phoneResults.html($.map(phoneFound, function(c, i) {
+					var tag = c.customer_id ? 'Registered' : 'Guest';
+					return '<li role="option" data-i="' + i + '"><span class="bx-of-r-name">' + esc(c.name || 'No name') + '<small>' + esc(c.telephone) + (c.address ? ' · ' + esc(c.address) : '') + '</small></span>'
+						+ '<span class="bx-of-r-tag' + (c.customer_id ? ' is-reg' : '') + '">' + tag + (c.orders ? ' · ' + c.orders + ' order' + (c.orders == 1 ? '' : 's') : '') + '</span></li>';
+				}).join('')).prop('hidden', false);
+				$phone.attr('aria-expanded', 'true');
+				phoneActive = -1;
+			});
+		}, 300);
+	}).on('keydown', function(e) {
+		var $li = $phoneResults.children('[data-i]');
+		if (!$li.length || $phoneResults.prop('hidden')) return;
+		if (e.which === 40 || e.which === 38) { e.preventDefault(); phoneActive = Math.max(0, Math.min($li.length - 1, phoneActive + (e.which === 40 ? 1 : -1))); $li.removeClass('is-active').eq(phoneActive).addClass('is-active'); }
+		if (e.which === 13 && phoneActive >= 0) { e.preventDefault(); pickCustomer(phoneFound[phoneActive]); }
+		if (e.which === 27) closePhone();
+	}).on('blur', function() { setTimeout(closePhone, 150); });
+	$phoneResults.on('mousedown', '[data-i]', function(e) { e.preventDefault(); pickCustomer(phoneFound[+$(this).attr('data-i')]); });
+
+	function pickCustomer(c) {
+		closePhone();
+		if (!c) return;
+		$phone.val(c.telephone);
+		if (c.name) $('#bx-of-name').val(c.name);
+		if (c.address) $('#bx-of-address').val(c.address);
+		if (c.shipping_code && $('#bx-of-area option[value="' + c.shipping_code + '"]').length) $('#bx-of-area').val(c.shipping_code).trigger('change');
+		S.customerId = c.customer_id || 0;
+		S.customerGroupId = c.customer_group_id || original.groupId;
+		S.email = c.email || '';
+		S.linkedPhone = S.customerId ? phoneCore(c.telephone) : '';
+		showLinked(c.name);
+		fieldError('name'); fieldError('phone'); fieldError('address'); fieldError('area');
+		checkFraud();
+	}
+
+	// fraud check once the number is a full Bangladeshi mobile number (the server caches each number for an hour)
+	var fraudPhone = '';
+	function checkFraud() {
+		var core = phoneCore($phone.val());
+		if (!/^1\d{9}$/.test(core) || core === fraudPhone || typeof bxFraud !== 'function') return;
+		fraudPhone = core;
+		bxFraud($('#bx-of-fraud').prop('hidden', false)[0], '0' + core, S.adminToken);
+	}
+	$phone.on('change', checkFraud);
+	checkFraud();
+
+	// ---------- receipt / clear ----------
+	$('#bx-of-receipt').on('click', function() { if (S.orderId) window.open(S.invoice + '&order_id=' + S.orderId, '_blank', 'noopener'); });
+	$('#bx-of-clear').on('click', function() {
+		if (!confirm('Remove every item and discount from this cart?')) return;
+		var keys = $.map(S.cart, function(p) { return p.cart_id; });
+		S.pos = { items: [], line_discount: {}, special_type: S.pos.special_type, special_value: 0 };
+		$('#bx-of-special').val('');
+		var chain = pushPos(true);
+		$.each(keys, function(i, k) { chain = chain.then(function() { return api('api/cart/remove', { key: k }); }); });
+		chain.always(loadCart);
+	});
+
+	// ---------- save: the stock steps, in the stock order ----------
+	function fieldError(key, msg) { var $e = $('[data-err="' + key + '"]').text(msg || ''); $e.closest('.bx-of-f').find('.form-control').first().toggleClass('is-invalid', !!msg); }
+	function step(promise, fieldKey) {
+		return promise.then(function(json) {
+			if (json && json.error) { if (fieldKey) fieldError(fieldKey, errText(json.error)); return $.Deferred().reject(errText(json.error)).promise(); }
+			return json;
+		}, function(xhr) { return $.Deferred().reject('Could not reach the store (' + (xhr.statusText || 'network error') + ').').promise(); });
+	}
+
+	$('#bx-of-save').on('click', function() {
+		var $btn = $(this), name = $('#bx-of-name').val().trim(), phone = $('#bx-of-phone').val().trim(), address = $('#bx-of-address').val().trim(), $area = $('#bx-of-area option:selected');
+		var parts = name.split(/\s+/), first = parts.shift() || '', last = parts.join(' ');
+		var needsShipping = S.cart.some(function(p) { return p.shipping; });
+
+		fieldError('name', first ? (first.length > 32 || last.length > 32 ? 'Name is too long.' : '') : 'Enter the customer name.');
+		fieldError('phone', phone.length >= 3 ? '' : 'Enter a phone number.');
+		fieldError('address', address.length >= 3 ? '' : 'Enter the delivery address.');
+		fieldError('area', !needsShipping || $area.val() ? '' : 'Choose a delivery area.');
+		if ($('.bx-of-side .bx-of-err').filter(function() { return $(this).text(); }).length) { showAlert('Please check the customer details.'); return; }
+		if (!S.cart.length && !S.pos.items.length) { showAlert('Add at least one product or custom item.'); return; }
+
+		var address_data = { firstname: first, lastname: last, company: '', address_1: address, address_2: '', city: $area.attr('data-city') || 'N/A', postcode: '', country_id: S.countryId, zone_id: S.zoneId };
+		var shippingCode = $area.val(), paymentCode = '';
+
+		$btn.prop('disabled', true).addClass('is-busy');
+		showAlert('');
+
+		step(pushPos(true))
+		.then(function() { return step(api('api/customer', { customer_id: S.customerId, customer_group_id: S.customerGroupId, firstname: first, lastname: last, email: S.email, telephone: phone }), 'name'); })
+		.then(function() { return step(api('api/payment/address', address_data), 'address'); })
+		.then(function() { return needsShipping ? step(api('api/shipping/address', address_data), 'address') : null; })
+		.then(function() { return needsShipping ? step(api('api/shipping/methods')) : null; })
+		.then(function(json) {
+			if (!needsShipping) return null;
+			var p = shippingCode.split('.');
+			var m = json.shipping_methods || {};
+			if (!m[p[0]] || !m[p[0]].quote || !m[p[0]].quote[p[1]]) return $.Deferred().reject('That delivery area is not available for this address.').promise();
+			return step(api('api/shipping/method', { shipping_method: shippingCode }), 'area');
+		})
+		.then(function() { return step(api('api/payment/methods')); })
+		.then(function(json) {
+			var methods = json.payment_methods || {};
+			paymentCode = methods[S.paymentCode] ? S.paymentCode : (methods.cod ? 'cod' : Object.keys(methods)[0]);
+			if (!paymentCode) return $.Deferred().reject('No payment method is available for this order.').promise();
+			return step(api('api/payment/method', { payment_method: paymentCode }));
+		})
+		.then(function() {
+			var route = S.orderId ? 'api/order/edit&order_id=' + S.orderId : 'api/order/add';
+			return step(api(route, { payment_method: paymentCode, shipping_method: needsShipping ? shippingCode : '', order_status_id: S.orderStatusId, comment: S.comment, affiliate_id: S.affiliateId }));
+		})
+		.then(function(json) {
+			if (!S.orderId && json.order_id) {
+				// new order saved: open it for editing, so the page shows exactly what was stored
+				location = 'index.php?route=sale/order/edit&user_token=' + S.adminToken + '&order_id=' + json.order_id + '&saved=1';
+				return;
+			}
+			$('#bx-of-receipt').prop('disabled', false);
+			if (window.bxToast) bxToast(json.success || 'Order saved'); else showAlert(json.success || 'Order saved', true);
+			loadCart();
+		})
+		.fail(function(msg) { showAlert(msg || 'Could not save the order.'); })
+		.always(function() { $btn.prop('disabled', false).removeClass('is-busy'); });
+	});
+
+	// ---------- start: put the saved order back in the API cart (Edit Order), send discounts, show the cart ----------
+	$('#bx-of-special').val(num(S.pos.special_value) ? S.pos.special_value : '');
+	$('.bx-of-toggle button').attr('aria-pressed', function() { return $(this).attr('data-special') === (S.pos.special_type || 'amount') ? 'true' : 'false'; });
+	if (/[?&]saved=1/.test(location.search)) {
+		if (window.bxToast) bxToast('Order #' + S.orderId + ' saved'); else showAlert('Order #' + S.orderId + ' saved', true);
+		history.replaceState(null, '', location.href.replace(/&saved=1/, ''));
+	}
+
+	var load = $.Deferred().resolve().promise();
+	if (orderProducts.length) {
+		var data = {};
+		$.each(orderProducts, function(i, p) {
+			data['product[' + i + '][product_id]'] = p.product_id;
+			data['product[' + i + '][quantity]'] = p.quantity;
+			$.each(p.option || [], function(j, o) {
+				var k = 'product[' + i + '][option][' + o.product_option_id + ']';
+				if (o.type === 'checkbox') data[k] = (data[k] || []).concat(o.product_option_value_id);
+				else if (o.type === 'select' || o.type === 'radio' || o.type === 'image') data['product[' + i + '][option][' + o.product_option_id + ']'] = o.product_option_value_id;
+				else data['product[' + i + '][option][' + o.product_option_id + ']'] = o.value;
+			});
+		});
+		load = api('api/cart/add', data).then(function(json) { if (json.error) showAlert('Some saved products could not be loaded: ' + errText(json.error)); });
+	}
+	load.then(function() { return pushPos(true); }).always(function() { loadCart().fail(function() { showAlert('Could not reach the store API. Reload the page.'); }); });
+})();
+//--></script>
+{{ footer }}

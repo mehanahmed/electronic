@@ -1,0 +1,102 @@
+/* Fraud checker box (view/javascript/bx-fraud.js): risk, delivery ratio, couriers, fraud reports. Used on order details and Add / Edit Order. */
+.bx-fr { color: #1e293b; font-size: 13.5px; }
+.bx-fr p { margin: 0 0 8px; }
+.bx-fr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.bx-fr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+.bx-fr-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.bx-fr-low { background: #dcfce7; color: #166534; }
+.bx-fr-medium { background: #fef3c7; color: #92400e; }
+.bx-fr-high { background: #fee2e2; color: #991b1b; }
+.bx-fr-new { background: #e0f2fe; color: #075985; }
+.bx-fr-ratio { color: #0f172a; font-size: 18px; font-variant-numeric: tabular-nums; }
+.bx-fr-bar { display: block; height: 6px; margin: 0 0 8px; overflow: hidden; border-radius: 999px; background: #fee2e2; }
+.bx-fr-bar > span { display: block; height: 100%; border-radius: 999px; background: #22c55e; }
+.bx-fr-line b { color: #0f172a; }
+.bx-fr-muted { color: #64748b; }
+.bx-fr-err { color: #b91c1c; }
+.bx-fr-list { margin: 10px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid #f1f5f9; }
+.bx-fr-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 60px 40px; align-items: center; gap: 8px; padding: 4px 0; }
+.bx-fr-list .bx-fr-bar { margin: 0; height: 5px; }
+.bx-fr-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.bx-fr-nums, .bx-fr-pct { color: #64748b; font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.bx-fr-reports { margin-top: 10px; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #991b1b; }
+.bx-fr-reports p { margin: 6px 0 0; color: #7f1d1d; }
+.bx-fr-reports small { display: block; color: #b91c1c; font-size: 12px; }
+.bx-fr-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: #94a3b8; font-size: 12px; }
+
+/* full report (bxFraudReport, Orders list popup) */
+.bx-frr-modal .modal-dialog { width: min(1040px, calc(100vw - 24px)); }
+.bx-frr-modal .modal-content { overflow: hidden; border: 0; border-radius: 16px; background: #f1f5f9; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); }
+.bx-frr-modal .modal-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #fff; }
+.bx-frr-modal .modal-header .close { order: 2; margin: 0 0 0 auto; font-size: 26px; opacity: .6; }
+.bx-frr-modal .modal-title { color: #0f172a; font-size: 18px; font-weight: 700; }
+.bx-frr-modal .modal-body { max-height: calc(100vh - 140px); padding: 20px; overflow-y: auto; }
+.bx-frr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.bx-frr-tabs button { padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bx-frr-tabs button[aria-selected="true"] { border-color: #1e293b; background: #1e293b; color: #fff; }
+.bx-frr-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 16px; }
+.bx-frr-kicker { margin: 0 0 8px; color: #64748b; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.bx-frr-card { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.bx-frr-overall { padding: 20px; text-align: center; }
+.bx-frr-gauge-wrap { position: relative; width: 200px; margin: 0 auto 10px; }
+.bx-frr-gauge { display: block; width: 100%; height: auto; }
+.bx-frr-gauge path { fill: none; stroke-width: 11; stroke-linecap: round; }
+.bx-frr-track { stroke: #e2e8f0; }
+.bx-frr-red { stroke: #ef4444; }
+.bx-frr-green { stroke: #16a34a; }
+.bx-frr-gauge-val { position: absolute; right: 0; bottom: 2px; left: 0; line-height: 1.1; }
+.bx-frr-gauge-val strong { display: block; font-size: 30px; font-variant-numeric: tabular-nums; }
+.bx-frr-gauge-val span { color: #64748b; font-size: 12.5px; }
+.bx-frr-good strong { color: #16a34a; }
+.bx-frr-mid strong { color: #d97706; }
+.bx-frr-bad strong { color: #dc2626; }
+.bx-frr-big { margin: 0; font-size: 17px; }
+.bx-frr-big b { font-size: 22px; }
+.bx-frr-green-t { color: #16a34a !important; }
+.bx-frr-red-t { color: #dc2626 !important; }
+.bx-frr-counts { margin: 8px 0 14px; color: #64748b; font-size: 13px; }
+.bx-frr-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; text-align: left; }
+.bx-frr-stat span { color: #64748b; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.bx-frr-stat b { color: #0f172a; font-size: 20px; }
+.bx-frr-stat.is-bad { border-color: #fecaca; background: #fef2f2; }
+.bx-frr-stat.is-bad b { color: #dc2626; }
+.bx-frr-table-wrap { overflow-x: auto; }
+.bx-frr-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bx-frr-table th { padding: 12px 14px; background: #1e293b; color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-align: center; text-transform: uppercase; }
+.bx-frr-table th:first-child, .bx-frr-table td:first-child { text-align: left; }
+.bx-frr-table td { padding: 10px 14px; border-top: 1px solid #f1f5f9; color: #1e293b; text-align: center; }
+.bx-frr-table tfoot td { border-top: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700; }
+.bx-frr-logo { display: inline-flex; align-items: center; justify-content: center; width: 104px; height: 34px; padding: 3px 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-size: 12.5px; font-weight: 600; }
+.bx-frr-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.bx-frr-reports { margin-bottom: 16px; padding: 16px 18px; border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+.bx-frr-reports h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.bx-frr-reports p { margin: 8px 0 0; color: #7f1d1d; }
+.bx-frr-reports small { display: block; color: #b91c1c; font-size: 12px; }
+.bx-frr-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; color: #94a3b8; font-size: 12.5px; }
+.bx-frr-msg { margin: 0; padding: 24px; border-radius: 14px; background: #fff; color: #334155; text-align: center; }
+.bx-frr-loading { padding: 40px; text-align: center; }
+@media (max-width: 767px) {
+	.bx-frr-modal .modal-dialog { margin: 8px auto; }
+	.bx-frr-modal .modal-body { padding: 12px; }
+	.bx-frr-grid { grid-template-columns: minmax(0, 1fr); }
+	.bx-frr-logo { width: 84px; }
+	.bx-frr-table th, .bx-frr-table td { padding: 8px; }
+}
+.bx-frr-tabs[hidden] { display: none; }
+.bx-frr-skipped { margin: -6px 0 12px; font-size: 12.5px; }
+/* Fraud check button on the Orders list toolbar: sits left of the date range and takes over its push to the right */
+#content.bx-orders .bx-o-fraud-btn { flex: none; margin-left: auto; }
+#content.bx-orders .bx-o-fraud-btn ~ .bx-o-dates { margin-left: 0; }
+#content.bx-orders .bx-o-fraud-btn:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 767px) { #content.bx-orders .bx-o-fraud-btn { margin-left: 0; } }
+.modal-open #bx-o-bulk { visibility: hidden; } /* the floating bulk bar sits above popups; hide it while one is open */
+/* Score column on the Orders list */
+#content.bx-orders .bx-c-score { width: 100px; text-align: center; white-space: nowrap; }
+.bx-score { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bx-score-low { background: #dcfce7; color: #166534; }
+.bx-score-medium { background: #fef3c7; color: #92400e; }
+.bx-score-high { background: #fee2e2; color: #991b1b; }
+.bx-score-new { background: #e0f2fe; color: #075985; }
+.bx-score-wait { background: #f1f5f9; color: #94a3b8; }
+.bx-score-err { background: #f1f5f9; color: #b91c1c; min-width: 28px; }
+@media (max-width: 767px) { #content.bx-orders .bx-c-score { width: auto; } }

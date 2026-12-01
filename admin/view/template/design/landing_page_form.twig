@@ -1,0 +1,155 @@
+{# Landing page form, loaded into the Add / Edit modal on Design › Landing Pages (design/landing_page/form). Saved by design/landing_page/save. #}
+<style>
+.lp-prod { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.lp-prod img { width: 40px; height: 40px; border-radius: 6px; object-fit: contain; }
+.lp-prod span { flex: 1; min-width: 0; }
+.lp-prod button { border: 0; background: none; padding: 4px 8px; color: #64748b; font-size: 16px; cursor: pointer; border-radius: 6px; }
+.lp-prod button:hover { background: #f1f5f9; color: #b91c1c; }
+.lp-design { display: flex; gap: 8px; }
+.lp-design select { flex: 1; }
+.lp-url { display: flex; align-items: stretch; }
+.lp-url span { display: flex; align-items: center; padding: 0 10px; border: 1px solid #ccc; border-right: 0; border-radius: 4px 0 0 4px; background: #f8fafc; color: #64748b; white-space: nowrap; }
+.lp-url input { border-radius: 0 4px 4px 0; }
+.lp-ed-item { padding: 10px 0; border-top: 1px solid #f1f5f9; }
+.lp-ed-item:first-child { border-top: 0; }
+.lp-ed-item textarea { min-height: 70px; font-family: inherit; }
+.lp-ed-pic { display: flex; gap: 12px; align-items: center; }
+.lp-ed-pic img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0; }
+.lp-ed-pic button { margin-left: auto; }
+</style>
+<form id="form-landing-page-edit" class="ct-form" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  <ul class="nav ct-tabs">
+    <li class="active"><a href="#lp-page" data-toggle="tab">Page</a></li>
+    <li><a href="#lp-texts" data-toggle="tab">Texts &amp; pictures</a></li>
+    <li><a href="#lp-seo" data-toggle="tab">Address &amp; SEO</a></li>
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane active" id="lp-page">
+      <div class="ct-f">
+        <label for="lp-name">{{ entry_name }} <span class="ct-req">*</span></label>
+        <input type="text" name="name" value="{{ name }}" id="lp-name" class="form-control" maxlength="128" placeholder="e.g. Smart watch Facebook ad" />
+        <div class="ct-err" data-err="name"></div>
+      </div>
+      <div class="ct-f">
+        <label for="lp-template">{{ entry_template }} <span class="ct-req">*</span></label>
+        <div class="lp-design">
+          <select name="template" id="lp-template" class="form-control">
+            <option value="">{{ text_choose }}</option>
+            {% for code, label in templates %}<option value="{{ code }}"{% if code == template %} selected="selected"{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <a href="#" class="ct-btn ct-btn-ghost" id="lp-preview" target="_blank" rel="noopener">{{ text_preview }}</a>
+        </div>
+        <div class="ct-err" data-err="template"></div>
+      </div>
+      <div class="ct-f">
+        <label for="lp-product-search">{{ entry_product }} <span class="ct-req">*</span></label>
+        <input type="text" value="" id="lp-product-search" class="form-control" placeholder="Type a product name" autocomplete="off" />
+        <input type="hidden" name="product_id" value="{{ product_id }}" id="lp-product-id" />
+        <div class="lp-prod" id="lp-prod"{% if not product_name %} hidden{% endif %}>
+          <img src="{{ product_thumb }}" alt="" /><span>{{ product_name }}</span>
+          <button type="button" id="lp-prod-x" aria-label="Remove product">&times;</button>
+        </div>
+        <div class="ct-err" data-err="product"></div>
+      </div>
+      <div class="ct-f-2">
+        <div class="ct-f">
+          <label for="lp-price">{{ entry_price }}</label>
+          <input type="number" name="price" value="{{ price }}" id="lp-price" class="form-control" min="0" step="any" inputmode="decimal" placeholder="Empty = product's price" />
+          <div class="ct-err" data-err="price"></div>
+        </div>
+        <div class="ct-f">
+          <span class="ct-label">{{ entry_coupon }}</span>
+          <label class="ct-checkline"><input type="checkbox" name="coupon" value="1"{% if coupon %} checked="checked"{% endif %} /> Show a coupon box in the order form</label>
+        </div>
+      </div>
+      <div class="ct-f">
+        <label for="lp-status">{{ entry_status }}</label>
+        <select name="status" id="lp-status" class="form-control">
+          <option value="1"{% if status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+          <option value="0"{% if not status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="lp-texts">
+      <div id="lp-editor">{{ editor ?: '<p class="ct-note">Choose a design first.</p>' }}</div>
+    </div>
+
+    <div class="tab-pane" id="lp-seo">
+      <div class="ct-f">
+        <label for="lp-keyword">{{ entry_keyword }}</label>
+        <div class="lp-url"><span>yoursite.com/</span><input type="text" name="keyword" value="{{ keyword }}" placeholder="smart-watch-offer" id="lp-keyword" class="form-control" /></div>
+        <p class="ct-note">{{ help_keyword }}</p>
+        <div class="ct-err" data-err="keyword"></div>
+      </div>
+      <div class="ct-f">
+        <label for="lp-meta-title">{{ entry_meta_title }}</label>
+        <input type="text" name="meta_title" value="{{ meta_title }}" placeholder="The product name if empty" id="lp-meta-title" class="form-control" />
+      </div>
+      <div class="ct-f">
+        <label for="lp-meta-description">{{ entry_meta_description }}</label>
+        <textarea name="meta_description" rows="3" placeholder="One or two sentences shown on Google and when the link is shared on Facebook" id="lp-meta-description" class="form-control">{{ meta_description }}</textarea>
+      </div>
+    </div>
+  </div>
+</form>
+<script type="text/javascript"><!--
+(function() {
+	var $f = $('#form-landing-page-edit'), token = '{{ user_token }}', pageId = {{ landing_page_id }};
+
+	function previewLink() {
+		var t = $('#lp-template').val(), p = $('#lp-product-id').val();
+		$('#lp-preview').attr('href', t && +p ? '{{ preview }}&template=' + encodeURIComponent(t) + '&product_id=' + p : '#').toggleClass('disabled', !(t && +p)).attr('aria-disabled', !(t && +p));
+	}
+
+	$('#lp-preview').on('click', function(e) { if ($(this).attr('href') === '#') { e.preventDefault(); $f.find('[data-err="template"]').text('Choose a design and a product to preview.'); } });
+
+	// a new design brings its own texts and pictures
+	$('#lp-template').on('change', function() {
+		previewLink();
+		var t = this.value;
+		$('#lp-editor').html(t ? '<p class="ct-loading">Loading&hellip;</p>' : '<p class="ct-note">Choose a design first.</p>');
+		if (t) $('#lp-editor').load('index.php?route=design/landing_page/editor&user_token=' + token + '&template=' + encodeURIComponent(t) + (pageId ? '&landing_page_id=' + pageId : ''));
+	});
+
+	$('#lp-product-search').autocomplete({
+		'source': function(request, response) {
+			$.ajax({
+				url: 'index.php?route=catalog/product/autocomplete&user_token=' + token + '&filter_name=' + encodeURIComponent(request),
+				dataType: 'json',
+				success: function(json) {
+					response($.map(json, function(item) {
+						var name = $('<div/>').text(item['name']).html();
+						return { label: name, name: name, thumb: item['thumb'], value: item['product_id'] };
+					}));
+				}
+			});
+		},
+		'select': function(item) {
+			$('#lp-product-search').val('');
+			$('#lp-product-id').val(item['value']);
+			// item['name'] is already HTML-escaped by source()
+			$('#lp-prod').prop('hidden', false).find('img').attr('src', item['thumb'] || '');
+			$('#lp-prod span').html(item['name']);
+			previewLink();
+		}
+	});
+
+	$('#lp-prod-x').on('click', function() { $('#lp-product-id').val(0); $('#lp-prod').prop('hidden', true); previewLink(); });
+
+	$('#lp-keyword').on('input', function() {
+		var v = this.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+		if (v !== this.value) this.value = v;
+	});
+
+	// a picture spot back to the product's picture
+	$f.on('click', '[data-pic-clear]', function() {
+		var $row = $(this).closest('.lp-ed-pic');
+		$row.find('input').val('');
+		$row.find('img').attr('src', $row.find('img').attr('data-placeholder'));
+	});
+
+	previewLink();
+})();
+//--></script>

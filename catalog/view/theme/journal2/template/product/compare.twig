@@ -1,0 +1,195 @@
+{{ header }}
+<div id="container" class="container j-container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li itemscope itemtype="http://data-vocabulary.org/Breadcrumb"><a href="{{ breadcrumb.href }}" itemprop="url"><span itemprop="title">{{ breadcrumb.text }}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% if success %}
+    <div class="alert alert-success success"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+  {% endif %}
+  <div class="row">{{ column_left }}{{ column_right }}
+    {% if column_left and column_right %}
+      {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+      {% set class = 'col-sm-9' %}
+    {% else %}
+      {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }} compare bx-cmp-page">
+      {{ content_top }}
+      {% if products %}
+        {# one column per product: its picture, name, price and its own Add to Cart / Remove sit at the top of that column #}
+        <div class="bx-cmp-head">
+          <div>
+            <h1 class="bx-cmp-title">{{ heading_title }}</h1>
+            <p class="bx-cmp-sub">{{ products|length }} product{{ products|length == 1 ? '' : 's' }} side by side</p>
+          </div>
+          {% if products|length > 1 %}
+          <label class="bx-cmp-diff"><input type="checkbox" id="bx-cmp-diff" /> <span>Only show differences</span></label>
+          {% endif %}
+        </div>
+
+        <div class="bx-cmp-scroll" tabindex="0" aria-label="Product comparison, scroll sideways on small screens">
+          <table class="bx-cmp" style="--bx-cols: {{ products|length }}">
+            <thead>
+              <tr>
+                <th class="bx-cmp-label bx-cmp-corner" scope="col"><span class="sr-only">{{ text_product }}</span></th>
+                {% for product in products %}
+                <th class="bx-cmp-prod" scope="col">
+                  <div class="bx-cmp-card">
+                    <a href="{{ product.remove }}" class="bx-cmp-remove" title="{{ button_remove }}" aria-label="{{ button_remove }} {{ product.name }}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a>
+                    <a href="{{ product.href }}" class="bx-cmp-img">{% if product.thumb %}<img src="{{ product.thumb }}" alt="{{ product.name }}"/>{% endif %}</a>
+                    <a href="{{ product.href }}" class="bx-cmp-name">{{ product.name }}</a>
+                    <div class="bx-cmp-price">
+                      {% if product.price %}
+                        {% if not product.special %}{{ product.price }}{% else %}<span class="bx-cmp-new">{{ product.special }}</span> <span class="bx-cmp-old">{{ product.price }}</span>{% endif %}
+                      {% endif %}
+                    </div>
+                    <button type="button" class="bx-cmp-cart" onclick="cart.add('{{ product.product_id }}', '{{ product.minimum }}');">{{ button_cart }}</button>
+                  </div>
+                </th>
+                {% endfor %}
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr class="bx-cmp-group"><th scope="rowgroup" colspan="{{ products|length + 1 }}"><span>Overview</span></th></tr>
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ text_model }}</th>
+                {% for product in products %}<td>{{ product.model ?: '—' }}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ text_manufacturer }}</th>
+                {% for product in products %}<td>{{ product.manufacturer ?: '—' }}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ text_availability }}</th>
+                {% for product in products %}<td>{{ product.availability ?: '—' }}</td>{% endfor %}
+              </tr>
+              {% if review_status %}
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ text_rating }}</th>
+                {% for product in products %}
+                <td class="bx-cmp-rating"><span aria-label="{{ product.rating }} out of 5">{% for i in 1..5 %}{{ product.rating >= i ? '★' : '☆' }}{% endfor %}</span> <small>{{ product.reviews }}</small></td>
+                {% endfor %}
+              </tr>
+              {% endif %}
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ text_weight }}</th>
+                {% for product in products %}<td>{{ product.weight starts with '0.00' ? '—' : product.weight }}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ text_dimension }}</th>
+                {% for product in products %}
+                <td>{% if product.length starts with '0.00' and product.width starts with '0.00' and product.height starts with '0.00' %}—{% else %}{{ product.length }} × {{ product.width }} × {{ product.height }}{% endif %}</td>
+                {% endfor %}
+              </tr>
+              <tr class="bx-cmp-summary">
+                <th class="bx-cmp-label" scope="row">{{ text_summary }}</th>
+                {% for product in products %}<td>{{ product.description ?: '—' }}</td>{% endfor %}
+              </tr>
+            </tbody>
+
+            {% for attribute_group in attribute_groups %}
+            <tbody>
+              <tr class="bx-cmp-group"><th scope="rowgroup" colspan="{{ products|length + 1 }}"><span>{{ attribute_group.name }}</span></th></tr>
+              {% for key, attribute in attribute_group.attribute %}
+              <tr>
+                <th class="bx-cmp-label" scope="row">{{ attribute.name }}</th>
+                {% for product in products %}<td>{{ product.attribute[key] ?: '—' }}</td>{% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+            {% endfor %}
+          </table>
+        </div>
+      {% else %}
+        <h1 class="bx-cmp-title">{{ heading_title }}</h1>
+        <div class="bx-cmp-empty">
+          <p>{{ text_empty }}</p>
+          <a href="{{ continue }}" class="bx-cmp-cart">{{ button_continue }}</a>
+        </div>
+      {% endif %}
+      {{ content_bottom }}</div>
+  </div>
+</div>
+<style>
+.bx-cmp-page { padding-bottom: 32px; color: #1e293b; font-family: Inter, sans-serif; }
+.bx-cmp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 8px 0 16px; }
+.bx-cmp-title { margin: 0; color: #1e293b; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.bx-cmp-sub { margin: 4px 0 0; color: #64748b; font-size: 14px; }
+.bx-cmp-diff { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: 14px; font-weight: 500; cursor: pointer; }
+.bx-cmp-diff input { width: 16px; height: 16px; margin: 0; accent-color: #0ea5e9; }
+.bx-cmp-diff:has(input:checked) { border-color: #38bdf8; background: #f0f9ff; color: #0c4a6e; }
+
+.bx-cmp-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+.bx-cmp-scroll:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.bx-cmp { width: 100%; min-width: calc(150px + var(--bx-cols) * 200px); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.bx-cmp th, .bx-cmp td { padding: 12px 16px; border: 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; line-height: 1.5; text-align: left; vertical-align: top; }
+.bx-cmp td + td, .bx-cmp th + td, .bx-cmp .bx-cmp-prod + .bx-cmp-prod { border-left: 1px solid #f1f5f9; }
+.bx-cmp td { color: #1e293b; overflow-wrap: anywhere; }
+
+/* first column stays put while the products scroll sideways */
+.bx-cmp .bx-cmp-label { position: sticky; left: 0; z-index: 1; width: 180px; background: #f8fafc; color: #64748b; font-size: 13px; font-weight: 600; box-shadow: 1px 0 0 #e2e8f0; }
+.bx-cmp tbody tr:hover td, .bx-cmp tbody tr:hover .bx-cmp-label { background: #f0f9ff; }
+
+/* product header cards */
+.bx-cmp .bx-cmp-prod { padding: 16px; border-bottom: 1px solid #e2e8f0; background: #fff; vertical-align: top; }
+.bx-cmp .bx-cmp-corner { background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.bx-cmp-card { position: relative; display: flex; flex-direction: column; height: 100%; }
+.bx-cmp-remove { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #e2e8f0; border-radius: 50%; background: #fff; color: #64748b; }
+.bx-cmp-remove:hover, .bx-cmp-remove:focus-visible { border-color: #fecaca; background: #fef2f2; color: #dc2626; text-decoration: none; }
+.bx-cmp-img { display: flex; align-items: center; justify-content: center; height: 150px; margin: 4px 28px 12px; }
+.bx-cmp-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.bx-cmp-name { display: -webkit-box; min-height: 42px; overflow: hidden; color: #1e293b; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 15px; font-weight: 700; line-height: 1.4; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bx-cmp-name:hover, .bx-cmp-name:focus { color: #0369a1; text-decoration: none; }
+.bx-cmp-price { margin: 6px 0 12px; color: #1e293b; font-size: 18px; font-weight: 800; }
+.bx-cmp-old { color: #94a3b8; font-size: 14px; font-weight: 500; text-decoration: line-through; }
+.bx-cmp-new { color: #dc2626; }
+.bx-cmp-cart { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 44px; margin-top: auto; padding: 0 16px; border: 0; border-radius: 10px; background: #1e293b; color: #fff !important; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s; }
+.bx-cmp-cart:hover, .bx-cmp-cart:focus-visible { background: #0f172a; text-decoration: none; }
+.bx-cmp-cart:focus-visible, .bx-cmp-remove:focus-visible, .bx-cmp-name:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+/* section headings */
+.bx-cmp .bx-cmp-group th { padding: 18px 16px 8px; border-bottom: 1px solid #e2e8f0; background: #fff; color: #1e293b; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.bx-cmp .bx-cmp-group th span { position: sticky; left: 16px; }
+.bx-cmp .bx-cmp-summary td { color: #475569; font-size: 13px; }
+.bx-cmp-rating span { color: #f59e0b; letter-spacing: 1px; }
+.bx-cmp-rating small { color: #64748b; }
+.bx-cmp tr.is-same { display: none; }
+
+.bx-cmp-empty { margin-top: 16px; padding: 32px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; text-align: center; }
+.bx-cmp-empty p { margin: 0 0 16px; color: #475569; font-size: 15px; }
+.bx-cmp-empty .bx-cmp-cart { width: auto; }
+
+@media (max-width: 767px) {
+  .bx-cmp-title { font-size: 20px; }
+  .bx-cmp-diff { width: 100%; justify-content: center; }
+  .bx-cmp { min-width: calc(108px + var(--bx-cols) * 168px); }
+  .bx-cmp .bx-cmp-label { width: 108px; padding: 10px; font-size: 12px; }
+  .bx-cmp th, .bx-cmp td { padding: 10px 12px; font-size: 13px; }
+  .bx-cmp .bx-cmp-prod { padding: 12px; }
+  .bx-cmp-img { height: 110px; margin: 4px 22px 10px; }
+  .bx-cmp-name { font-size: 14px; }
+  .bx-cmp-price { font-size: 16px; }
+}
+</style>
+<script>
+/* "Only show differences": hide spec rows where every product has the same value */
+$('#bx-cmp-diff').on('change', function () {
+  var on = this.checked;
+  $('.bx-cmp tbody tr').not('.bx-cmp-group').each(function () {
+    var vals = $(this).children('td').map(function () { return $.trim($(this).text()); }).get();
+    $(this).toggleClass('is-same', on && vals.every(function (v) { return v === vals[0]; }));
+  });
+  /* a section whose rows are all hidden loses its heading too */
+  $('.bx-cmp tbody').each(function () {
+    var rows = $(this).children('tr').not('.bx-cmp-group');
+    $(this).children('.bx-cmp-group').toggle(!on || rows.not('.is-same').length > 0);
+  });
+});
+</script>
+{{ footer }}

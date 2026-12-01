@@ -1,0 +1,94 @@
+{{ header }}{{ column_left }}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+
+    <section class="ct-card">
+      <div class="ct-toolbar">
+        <h1 class="ct-heading">{{ heading_title }}</h1>
+        <div class="ct-actions ct-actions-filters">
+          {# server-side filters (filter_search: name, email or phone; filter_date_from / _to): typing or a new range refreshes the table in place #}
+          <label class="ct-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cu-search" value="{{ filter_search }}" placeholder="Search name, email or phone" aria-label="Search customers by name, email or phone" autocomplete="off" />
+          </label>
+          {# date added range: same picker as the dashboard (view/javascript/bx-daterange.js) #}
+          <div class="bx-drp" id="cu-dates"></div>
+        </div>
+      </div>
+
+      <div id="cu-results">
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-customer">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                {% set arrows %}<svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg>{% endset %}
+                <th><a href="{{ sort_name }}" class="ct-sort{% if sort == 'name' %} is-{{ order|lower }}{% endif %}">{{ column_name }} {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm"><a href="{{ sort_email }}" class="ct-sort{% if sort == 'c.email' %} is-{{ order|lower }}{% endif %}">{{ column_email }} {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm">{{ entry_telephone }}</th>
+                <th class="ct-col-sort"><a href="{{ sort_orders }}" class="ct-sort{% if sort == 'orders' %} is-{{ order|lower }}{% endif %}">Orders {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm"><a href="{{ sort_ip }}" class="ct-sort{% if sort == 'c.ip' %} is-{{ order|lower }}{% endif %}">{{ column_ip }} {{ arrows }}</a></th>
+                <th class="ct-col-hide-sm"><a href="{{ sort_date_added }}" class="ct-sort{% if sort == 'c.date_added' %} is-{{ order|lower }}{% endif %}">{{ column_date_added }} {{ arrows }}</a></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if customers %}
+              {% for customer in customers %}
+              <tr class="ct-row">
+                <td>
+                  <a href="{{ customer.edit }}" class="ct-title"{% if customer.is_guest %} title="No account: opens the latest order"{% endif %}>{{ customer.name }}</a>
+                  <div class="ct-sub ct-only-sm">{{ customer.email }}{% if customer.telephone %} · {{ customer.telephone }}{% endif %}</div>
+                </td>
+                <td class="ct-col-hide-sm">{{ customer.email }}</td>
+                <td class="ct-col-hide-sm">{% if customer.telephone %}<a href="tel:{{ customer.telephone }}" class="ct-phone">{{ customer.telephone }}</a>{% else %}<span class="ct-sub">&mdash;</span>{% endif %}</td>
+                <td class="ct-col-sort"><span class="ct-order">{{ customer.orders }}</span></td>
+                <td class="ct-col-hide-sm ct-mono">{{ customer.ip }}</td>
+                <td class="ct-col-hide-sm">{{ customer.date_added }}</td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr><td colspan="6" class="ct-empty">{{ text_no_results }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+      <footer class="ct-foot">
+        <span class="ct-results">{{ results }}</span>
+        {{ pagination }}
+      </footer>
+      </div>
+    </section>
+  </div>
+</div>
+<script type="text/javascript"><!--
+// search + date range: keep the current sort, start again at page 1, and swap in the new table and paging
+// without reloading the page (the address is updated too, so refresh, back and sort links keep the filters)
+var cuRange = { from: '{{ filter_date_from }}', to: '{{ filter_date_to }}' }, cuTimer = 0, cuXhr = null;
+function cuFilter() {
+	var url = new URL(location.href), q = $('#cu-search').val().trim();
+	['filter_search', 'filter_name', 'filter_email', 'filter_date_added', 'filter_date_from', 'filter_date_to', 'page'].forEach(function(k) { url.searchParams.delete(k); });
+	if (q) url.searchParams.set('filter_search', q);
+	if (cuRange.from) { url.searchParams.set('filter_date_from', cuRange.from); url.searchParams.set('filter_date_to', cuRange.to); }
+	if (cuXhr) cuXhr.abort();
+	$('#cu-results').addClass('is-loading');
+	cuXhr = $.get(url.toString(), function(html) {
+		var $new = $(html).find('#cu-results');
+		if (!$new.length) { location = url.toString(); return; } // signed out or an error page: show it
+		$('#cu-results').replaceWith($new);
+		history.replaceState(null, '', url.toString());
+	}).fail(function(x, status) { if (status !== 'abort') location = url.toString(); });
+}
+$('#cu-search').on('input', function() { clearTimeout(cuTimer); cuTimer = setTimeout(cuFilter, 300); })
+	.on('keydown', function(e) { if (e.which === 13) { e.preventDefault(); clearTimeout(cuTimer); cuFilter(); } });
+bxDateRange(document.getElementById('cu-dates'), {
+	presets: ['all', 'today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth', 'thisYear', 'lastYear'],
+	from: cuRange.from,
+	to: cuRange.to,
+	preset: 'all',
+	onChange: function(from, to) { cuRange = { from: from, to: to }; cuFilter(); }
+});
+//--></script>
+{{ footer }}

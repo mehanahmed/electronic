@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+{% if not constant('JOURNAL_INSTALLED') %}
+<h3>Journal Installation Error</h3>
+<p>Make sure you have uploaded all Journal files to your server and successfully replaced <b>system/engine/front.php</b> file.</p>
+<p>Please read this: <a href="http://docs.digital-atelier.com/opencart/journal/#/settings/install" target="_blank">here</a>.</p>
+{% endif %}
+{% if not currency %}
+{{- journal2.html_classes.addClass('no-currency') -}}
+{% endif %}
+{% if not language %}
+{{- journal2.html_classes.addClass('no-language') -}}
+{% endif %}
+<html dir="{{ direction }}" lang="{{ lang }}" class="{{ journal2.html_classes.getAll() }}" data-j2v="{{ constant('JOURNAL_VERSION') }}">
+<head>
+<meta charset="UTF-8" />
+{# Tracking tags (GTM, Clarity, Meta and TikTok pixels): IDs set in admin System › Tracking tags, format-checked in common/header.php #}
+{% if bx_gtm_id %}
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ bx_gtm_id }}');</script>
+{% endif %}
+{% if bx_clarity_id %}
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","{{ bx_clarity_id }}");</script>
+{% endif %}
+{% if bx_tiktok_id %}
+<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};ttq.load('{{ bx_tiktok_id }}');ttq.page();}(window,document,'ttq');</script>
+{% endif %}
+{% if bx_pixel_id %}
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ bx_pixel_id }}');fbq('track','PageView');</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id={{ bx_pixel_id }}&ev=PageView&noscript=1"/></noscript>
+{% endif %}
+{% if journal2.settings.get('responsive_design', '1') == '1' %}
+{% if journal2.settings.get('pinch_zoom', '1') == '1' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% else %}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% endif %}
+{% endif %}
+<meta name="format-detection" content="telephone=no">
+<!--[if IE]><meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/><![endif]-->
+<title>{{ title }}</title>
+<base href="{{ base }}" />
+{% set meta_title = journal2.settings.get('blog_meta_title') %}
+{% if meta_title %}
+<meta name="title" content="{{ meta_title }}" />
+{% endif %}
+{% if description %}
+<meta name="description" content="{{ description }}" />
+{% endif %}
+{% if keywords %}
+<meta name="keywords" content="{{ keywords }}" />
+{% endif %}
+{% if google_verification %}
+<meta name="google-site-verification" content="{{ google_verification }}" />
+{% endif %}
+{% if bing_verification %}
+<meta name="msvalidate.01" content="{{ bing_verification }}" />
+{% endif %}
+{% for sm in journal2.settings.get('share_metas', {}) %}
+<meta {{ sm.key }}="{{ sm.type }}" content="{{ sm.content }}" />
+{% endfor %}
+{% if icon %}
+<link href="{{ icon }}" rel="icon" />
+{% endif %}
+{% set blog_feed_url = journal2.settings.get('blog_blog_feed_url') %}
+{% if blog_feed_url %}
+<link rel="alternate" type="application/rss+xml" title="RSS" href="{{ blog_feed_url }}" />
+{% endif %}
+{% for link in links %}
+<link href="{{ link.href }}" rel="{{ link.rel }}" />
+{% endfor %}
+{% for style in styles %}
+{{- journal2.minifier.addStyle(style.href) -}}
+{% endfor %}
+{% for font in journal2.google_fonts.getFonts() %}
+<link rel="stylesheet" href="{{ font }}"/>
+{% endfor %}
+{% for script in scripts %}
+{{- journal2.minifier.addScript(script, 'header') -}}
+{% endfor %}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/hint.min.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/journal.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/features.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/header.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/module.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/pages.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/account.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/blog-manager.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/side-column.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/product.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/category.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/footer.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/icons.css') -}}
+{% if journal2.settings.get('responsive_design') %}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/responsive.css') -}}
+{% endif %}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/flex.css') -}}
+{{- journal2.minifier.addStyle('catalog/view/theme/journal2/css/rtl.css') -}}
+{{- journal2.minifier.css() -}}
+{% if journal2.cache.getDeveloperMode() or not journal2.minifier.getMinifyCss() %}
+<link rel="stylesheet" href="index.php?route=journal2/assets/css" />
+{% endif %}
+<link rel="stylesheet" href="catalog/view/theme/journal2/css/brothers-theme.css?v=63"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#38bdf8"/>
+<link rel="apple-touch-icon" href="image/catalog/LOGO/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Brothers"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"/>
+<link rel="stylesheet" href="catalog/view/theme/journal2/css/brothers-header.css?v=21"/>
+{{- journal2.minifier.addScript('catalog/view/theme/journal2/js/journal.js', 'header') -}}
+{% if journal2.minifier.loadGoogleRecaptcha()  %}
+<script src="https://www.google.com/recaptcha/api.js"></script>
+{% endif %}
+{{ journal2.minifier.js('header') }}
+{% for analytic in analytics %}
+{{ analytic }}
+{% endfor %}
+<script>
+{% if journal2.settings.get('show_countdown', 'never') != 'never' or journal2.settings.get('show_countdown_product_page', 'on') == 'on' %}
+Journal.COUNTDOWN = {
+  DAYS    : "{{ journal2.settings.get('countdown_days', 'Days') }}",
+  HOURS   : "{{ journal2.settings.get('countdown_hours', 'Hours') }}",
+  MINUTES : "{{ journal2.settings.get('countdown_min', 'Min') }}",
+  SECONDS : "{{ journal2.settings.get('countdown_sec', 'Sec') }}"
+};
+{% endif %}
+Journal.NOTIFICATION_BUTTONS = '{{ journal2.settings.get('notification_buttons') }}';
+</script>
+</head>
+<body>
+{% if bx_gtm_id %}<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ bx_gtm_id }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>{% endif %}
+<!--[if lt IE 9]>
+<div class="old-browser">{{ journal2.settings.get('old_browser_message', 'You are using an old browser. Please <a href="http://windows.microsoft.com/en-us/internet-explorer/download-ie">upgrade to a newer version</a> or <a href="http://browsehappy.com/">try a different browser</a>.') }}</div>
+<![endif]-->
+{{ journal2.settings.get('config_header_modules') }}
+{{ include(config.get('config_template') ~ "/template/journal2/headers/brothers.twig") }}
+{% if journal2.settings.get('config_top_modules') %}
+<div id="top-modules">
+  {{ journal2.settings.get('config_top_modules') }}
+</div>
+{% endif %}
+<div class="extended-container">

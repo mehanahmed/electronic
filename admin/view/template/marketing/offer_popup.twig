@@ -1,0 +1,107 @@
+{{ header }}{{ column_left }}
+{# Offer Popup: the promo picture the store shows in a popup. Saved by marketing/coupon/offerPopup; shown by journal2/headers/brothers.twig #}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error.warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error.warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+
+    <form action="{{ action }}" method="post" class="ct-card op-card ct-form">
+      <div class="ct-toolbar">
+        <h1 class="ct-heading">Offer Popup</h1>
+        <div class="ct-actions">
+          <label class="op-switch"><input type="checkbox" name="status" value="1"{% if status %} checked{% endif %} /> <span>Show on the store</span></label>
+          <button type="submit" class="ct-btn ct-btn-primary"><i class="fa fa-floppy-o" aria-hidden="true"></i> Save</button>
+        </div>
+      </div>
+
+      <div class="op-body">
+        <div class="op-pic">
+          <span class="ct-label">Popup image <span class="ct-req">*</span></span>
+          {# the admin image manager (common.js): click to choose or upload; it fills the hidden input #}
+          <div class="op-thumb-wrap">
+            <a href="" id="op-thumb" data-toggle="image" class="op-thumb" title="Choose or upload the picture"><img src="{{ thumb }}" alt="Offer popup image" data-placeholder="{{ placeholder }}" /></a>
+            <input type="hidden" name="image" value="{{ image }}" id="op-image" />
+          </div>
+          {% if error.image %}<p class="ct-err">{{ error.image }}</p>{% endif %}
+          <p class="ct-hint">Click the picture to upload or choose one. A square or portrait image around 600&times;600 to 800&times;1000 px looks best on phones.</p>
+        </div>
+
+        <div class="op-fields">
+          <div class="ct-f">
+            <label for="op-link">Link when the picture is clicked</label>
+            <input type="text" name="link" value="{{ link }}" id="op-link" class="form-control" placeholder="e.g. /index.php?route=product/special or https://..." />
+            {% if error.link %}<div class="ct-err">{{ error.link }}</div>{% endif %}
+            <p class="ct-hint">Leave empty if the picture should not be clickable.</p>
+          </div>
+          <div class="ct-f">
+            <label for="op-alt">Short description (for screen readers)</label>
+            <input type="text" name="alt" value="{{ alt }}" id="op-alt" class="form-control" maxlength="120" placeholder="e.g. Eid offer: up to 30% off" />
+          </div>
+          <div class="ct-f-2">
+            <div class="ct-f">
+              <label for="op-pages">Show on</label>
+              <select name="pages" id="op-pages" class="form-control">
+                <option value="home"{% if pages == 'home' %} selected{% endif %}>Home page only</option>
+                <option value="all"{% if pages == 'all' %} selected{% endif %}>Every page</option>
+              </select>
+            </div>
+            <div class="ct-f">
+              <label for="op-frequency">How often</label>
+              <select name="frequency" id="op-frequency" class="form-control">
+                <option value="once"{% if frequency == 'once' %} selected{% endif %}>Once per visitor (until you change the offer)</option>
+                <option value="day"{% if frequency == 'day' %} selected{% endif %}>Once a day</option>
+                <option value="session"{% if frequency == 'session' %} selected{% endif %}>Every visit</option>
+              </select>
+            </div>
+          </div>
+          <div class="ct-f op-delay">
+            <label for="op-delay">Wait before showing</label>
+            <div class="op-delay-row"><input type="number" name="delay" value="{{ delay }}" id="op-delay" class="form-control" min="0" max="60" /> <span>seconds</span></div>
+          </div>
+          <p class="ct-note">Saving starts the offer again: visitors who closed the previous popup will see it once more.</p>
+        </div>
+
+        <div class="op-preview">
+          <span class="ct-label">Preview</span>
+          <div class="op-stage">
+            <div class="op-modal">
+              <span class="op-x" aria-hidden="true">&times;</span>
+              <img src="{{ preview }}" alt="" id="op-preview-img"{% if not preview %} hidden{% endif %} />
+              <span class="op-empty" id="op-preview-empty"{% if preview %} hidden{% endif %}>No picture yet</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<style>
+.op-body { display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 24px; padding: 20px; }
+.op-pic .ct-label, .op-preview .ct-label { margin-bottom: 8px; }
+.op-thumb { position: relative; display: block; width: 200px; height: 200px; padding: 4px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
+.op-thumb:hover { border-color: #0ea5e9; }
+.op-thumb img { display: block; width: 100%; height: 100%; border-radius: 8px; object-fit: contain; }
+.op-thumb-wrap { position: relative; width: 200px; }
+.op-fields .ct-f > label { display: block; }
+.op-delay-row { display: flex; align-items: center; gap: 8px; }
+.op-delay-row .form-control { width: 90px; }
+.op-switch { display: inline-flex; align-items: center; gap: 8px; margin: 0 8px 0 0; color: #334155; font-weight: 600; cursor: pointer; }
+.op-switch input { width: 18px; height: 18px; margin: 0; }
+.op-stage { display: flex; align-items: center; justify-content: center; min-height: 300px; padding: 16px; border-radius: 12px; background: rgba(15, 23, 42, .55); }
+.op-modal { position: relative; max-width: 100%; border-radius: 12px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+.op-modal img { display: block; max-width: 100%; max-height: 360px; border-radius: 12px; }
+.op-x { position: absolute; top: -10px; right: -10px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #0f172a; font-size: 18px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.op-empty { display: block; padding: 60px 30px; color: #64748b; }
+.op-card .ct-err { margin: 6px 0 0; }
+@media (max-width: 1199px) { .op-body { grid-template-columns: 220px minmax(0, 1fr); } .op-preview { grid-column: 1 / -1; } }
+@media (max-width: 767px) { .op-body { grid-template-columns: minmax(0, 1fr); padding: 14px; } .op-thumb, .op-thumb-wrap { width: 100%; max-width: 260px; } }
+</style>
+<script type="text/javascript"><!--
+// live preview when a picture is picked in the image manager (it fills #op-image)
+$('#op-image').on('change', function() {
+	var path = this.value;
+	$('#op-preview-img').attr('src', path ? '{{ catalog }}image/' + encodeURI(path) : '').prop('hidden', !path);
+	$('#op-preview-empty').prop('hidden', !!path);
+});
+//--></script>
+{{ footer }}

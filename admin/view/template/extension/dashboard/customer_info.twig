@@ -1,0 +1,7 @@
+<div class="tile bx-stat bx-stat-customer" data-stat="customer">
+  <span class="bx-stat-icon" aria-hidden="true"><i class="fa fa-user"></i></span>
+  <div class="bx-stat-label">{{ heading_title }}</div>
+  <div class="bx-stat-value">{{ total }}</div>
+  <div class="bx-stat-foot"><span class="bx-trend{% if percentage > 0 %} bx-up{% elseif percentage < 0 %} bx-down{% endif %}">{% if percentage > 0 %}+{% endif %}{{ percentage }}%</span> <span class="bx-stat-caption">From previous day</span></div>
+  <a class="bx-stat-link" href="{{ customer }}"><span class="bx-sr">{{ heading_title }}: {{ text_view }}</span></a>
+</div>

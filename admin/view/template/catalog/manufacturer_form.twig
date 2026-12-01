@@ -1,0 +1,52 @@
+{# Manufacturer form, loaded into the Add / Edit modal on the Manufacturers page (catalog/manufacturer/form). Saved by catalog/manufacturer/save. #}
+<form id="form-manufacturer-edit" class="ct-form" data-manufacturer-id="{{ manufacturer_id }}" onsubmit="return false;" novalidate>
+  <div class="ct-form-alert" role="alert" tabindex="-1" hidden></div>
+  <ul class="nav ct-tabs">
+    <li class="active"><a href="#mtf-general" data-toggle="tab">{{ tab_general }}</a></li>
+    <li><a href="#mtf-seo" data-toggle="tab">{{ tab_seo }}</a></li>
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane active" id="mtf-general">
+      {# logo beside the name #}
+      <div class="ct-name-row">
+        <div class="ct-name-pic">
+          <a href="" id="mtf-thumb" data-toggle="image" class="ct-thumb" title="{{ entry_image }}: click to upload"><img src="{{ thumb }}" alt="{{ entry_image }}" data-placeholder="{{ placeholder }}" /></a>
+          <input type="hidden" name="image" value="{{ image }}" id="mtf-image" />
+        </div>
+        <div class="ct-f">
+          <label for="mtf-name">{{ entry_name }} <span class="ct-req">*</span></label>
+          <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="mtf-name" class="form-control" />
+          <div class="ct-err" data-err="name"></div>
+        </div>
+      </div>
+      <div class="ct-f-2">
+        <div class="ct-f">
+          <span class="ct-label">{{ entry_store }}</span>
+          <div class="ct-box">
+            {% for store in stores %}
+            <label class="ct-checkline"><input type="checkbox" name="manufacturer_store[]" value="{{ store.store_id }}"{% if store.store_id in manufacturer_store %} checked="checked"{% endif %} /> {{ store.name }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="ct-f">
+          <label for="mtf-sort-order">{{ entry_sort_order }}</label>
+          <input type="text" name="sort_order" value="{{ sort_order }}" placeholder="{{ entry_sort_order }}" id="mtf-sort-order" class="form-control" />
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane" id="mtf-seo">
+      <p class="ct-note">{{ text_keyword }}</p>
+      {% for store in stores %}
+      <div class="ct-f">
+        <span class="ct-label">{{ store.name }}</span>
+        {% for language in languages %}
+        <div class="input-group ct-seo"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" alt="{{ language.name }}" /></span>
+          <input type="text" name="manufacturer_seo_url[{{ store.store_id }}][{{ language.language_id }}]" value="{% if manufacturer_seo_url[store.store_id][language.language_id] %}{{ manufacturer_seo_url[store.store_id][language.language_id] }}{% endif %}" placeholder="{{ entry_keyword }}" class="form-control" />
+        </div>
+        <div class="ct-err" data-err="keyword.{{ store.store_id }}.{{ language.language_id }}"></div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</form>

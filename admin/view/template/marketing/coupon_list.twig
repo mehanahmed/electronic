@@ -1,0 +1,499 @@
+{{ header }}{{ column_left }}
+{# Coupons: card list in the same look as Users / Delivery Zones (view/stylesheet/bx-list.css). Add and edit still go to the coupon form page. #}
+{% set sort_icon = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><path class="ct-up" d="M5 0 9 5H1z"/><path class="ct-down" d="M5 14 1 9h8z"/></svg>' %}
+<div id="content" class="ct-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="ct-alert ct-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="ct-alert ct-alert-success" role="status">{{ success }}</div>{% endif %}
+
+    <section class="ct-card">
+      <div class="ct-toolbar">
+        <div class="cp-head">
+          <h1 class="cp-title">{{ heading_title }}</h1>
+          <p class="cp-sub">Discount codes customers type at checkout.</p>
+        </div>
+        <div class="ct-actions">
+          <label class="ct-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="cp-filter" placeholder="Search coupons" aria-label="Search coupons on this page" autocomplete="off" />
+          </label>
+          <button type="button" class="ct-btn ct-btn-danger" id="cp-delete" hidden>{{ button_delete }} <span id="cp-sel"></span></button>
+          <a href="{{ add }}" class="ct-btn ct-btn-primary"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3Z"/></svg> {{ text_add }}</a>
+        </div>
+      </div>
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-coupon">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th class="ct-col-check"><input type="checkbox" class="ct-check" id="cp-all" aria-label="Select all on this page" /></th>
+                <th><a href="{{ sort_name }}" class="ct-sort{% if sort == 'name' %} is-{{ order|lower }}{% endif %}">{{ column_name }} {{ sort_icon }}</a></th>
+                <th class="cp-col-code"><a href="{{ sort_code }}" class="ct-sort{% if sort == 'code' %} is-{{ order|lower }}{% endif %}">{{ column_code }} {{ sort_icon }}</a></th>
+                <th class="cp-col-discount"><a href="{{ sort_discount }}" class="ct-sort{% if sort == 'discount' %} is-{{ order|lower }}{% endif %}">{{ column_discount }} {{ sort_icon }}</a></th>
+                <th class="cp-col-dates"><a href="{{ sort_date_start }}" class="ct-sort{% if sort == 'date_start' %} is-{{ order|lower }}{% endif %}">Valid {{ sort_icon }}</a></th>
+                <th class="cp-col-used">Used</th>
+                <th class="cp-col-status"><a href="{{ sort_status }}" class="ct-sort{% if sort == 'status' %} is-{{ order|lower }}{% endif %}">{{ column_status }} {{ sort_icon }}</a></th>
+                <th class="ct-col-action">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for coupon in coupons %}
+              <tr class="ct-row" data-name="{{ (coupon.name ~ ' ' ~ coupon.code)|lower|e }}" data-label="{{ coupon.name|e }}">
+                <td class="ct-col-check"><input type="checkbox" class="ct-check" name="selected[]" value="{{ coupon.coupon_id }}" aria-label="Select {{ coupon.name|e }}"{% if coupon.coupon_id in selected %} checked="checked"{% endif %} /></td>
+                <td>
+                  <a href="{{ coupon.edit }}" class="cp-coupon">
+                    <span class="cp-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2"/><path d="M14 11v2"/><path d="M14 17v2"/></svg></span>
+                    <span class="cp-who">
+                      <span class="cp-name">{{ coupon.name|e }}</span>
+                      <span class="cp-meta">{{ coupon.type }}</span>
+                    </span>
+                  </a>
+                </td>
+                <td class="cp-col-code">
+                  <span class="cp-code">
+                    <code>{{ coupon.code|e }}</code>
+                    <button type="button" class="cp-copy" data-copy="{{ coupon.code|e }}" aria-label="Copy code {{ coupon.code|e }}" title="Copy code"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+                  </span>
+                </td>
+                <td class="cp-col-discount"><span class="cp-discount">{{ coupon.discount }}</span></td>
+                <td class="cp-col-dates">{{ coupon.date_start }} <span class="cp-arrow" aria-hidden="true">→</span><span class="sr-only">to</span> {{ coupon.date_end }}</td>
+                <td class="cp-col-used">{{ coupon.used }}{% if coupon.uses_total %} <span class="cp-of">/ {{ coupon.uses_total }}</span>{% endif %}</td>
+                <td class="cp-col-status">
+                  {% if coupon.state == 'active' %}<span class="cp-state is-active">Active</span>
+                  {% elseif coupon.state == 'scheduled' %}<span class="cp-state is-scheduled">Scheduled</span>
+                  {% elseif coupon.state == 'expired' %}<span class="cp-state is-expired">Expired</span>
+                  {% else %}<span class="cp-state">Disabled</span>{% endif %}
+                </td>
+                <td class="ct-col-action">
+                  <a href="{{ coupon.edit }}" class="ct-icon" data-toggle="tooltip" title="{{ button_edit }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="sr-only">{{ button_edit }} {{ coupon.name|e }}</span></a>
+                  <button type="button" class="ct-icon ct-icon-danger" data-delete-one data-toggle="tooltip" title="{{ button_delete }}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span class="sr-only">{{ button_delete }} {{ coupon.name|e }}</span></button>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="8" class="ct-empty">
+                <div class="cp-empty">
+                  <strong>No coupons yet</strong>
+                  <span>Create a code like EID10 for 10% off, or a fixed amount off the order.</span>
+                  <a href="{{ add }}" class="ct-btn ct-btn-primary">{{ text_add }}</a>
+                </div>
+              </td></tr>
+              {% endfor %}
+              <tr class="ct-nomatch" hidden><td colspan="8">No coupon on this page matches that search.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </form>
+
+      <footer class="ct-foot">
+        <span class="ct-results">{{ results }}</span>
+        {{ pagination }}
+      </footer>
+    </section>
+  </div>
+</div>
+<div class="bx-pf cp-dlg" id="cp-del-dlg" role="dialog" aria-modal="true" aria-labelledby="cp-del-title" aria-describedby="cp-del-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="cp-del-title">Delete coupon</h2>
+        <p>This cannot be undone.</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <p class="cp-msg" id="cp-del-desc"></p>
+      <p class="cp-note">Orders that already used it keep their discount.</p>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-danger" id="cp-del-save"><span class="bx-pf-spin" hidden></span><span id="cp-del-label">Delete coupon</span></button>
+    </div>
+  </form>
+</div>
+{# Add and Edit popups: every field of the old coupon form; save through marketing/coupon/save #}
+<div class="bx-pf cp-form-dlg" id="cp-add" role="dialog" aria-modal="true" aria-labelledby="cp-add-title" aria-describedby="cp-add-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="cp-add-title">{{ text_add }}</h2>
+        <p id="cp-add-desc">A new discount code for checkout.</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="cp-add-name">{{ entry_name }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="name" id="cp-add-name" maxlength="128" autocomplete="off" required /><div class="bx-pf-err" data-err="name"></div></div>
+        <div class="bx-pf-field"><label for="cp-add-code">{{ entry_code }} <span class="req" aria-hidden="true">*</span></label><div class="cp-code-box"><input class="bx-pf-input cp-code-input" type="text" name="code" id="cp-add-code" maxlength="10" autocomplete="off" spellcheck="false" required aria-describedby="cp-add-code-hint" /><button type="button" class="bx-pf-btn bx-pf-btn-ghost bx-pf-btn-sm" data-gen-code>Generate</button></div><div class="bx-pf-err" data-err="code"></div><p class="cp-hint" id="cp-add-code-hint">3 to 10 letters or numbers, e.g. EID10.</p></div>
+        <div class="bx-pf-field"><label for="cp-add-type">{{ entry_type }}</label><select class="bx-pf-input" name="type" id="cp-add-type"><option value="P">{{ text_percent }} (%)</option><option value="F">{{ text_amount }} ({{ currency_symbol }})</option></select><div class="bx-pf-err" data-err="type"></div></div>
+        <div class="bx-pf-field"><label for="cp-add-discount">{{ entry_discount }}</label><div class="cp-unit"><input class="bx-pf-input" type="text" inputmode="decimal" name="discount" id="cp-add-discount" placeholder="10" autocomplete="off" /><span data-unit>%</span></div><div class="bx-pf-err" data-err="discount"></div></div>
+      </div>
+      <div class="cp-section"><h3>When it works</h3></div>
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="cp-add-date_start">{{ entry_date_start }}</label><input class="bx-pf-input" type="date" name="date_start" id="cp-add-date_start" /><div class="bx-pf-err" data-err="date_start"></div></div>
+        <div class="bx-pf-field"><label for="cp-add-date_end">{{ entry_date_end }}</label><input class="bx-pf-input" type="date" name="date_end" id="cp-add-date_end" /><div class="bx-pf-err" data-err="date_end"></div></div>
+      </div>
+      <div class="bx-pf-grid cp-grid-3">
+        <div class="bx-pf-field"><label for="cp-add-total">Minimum order</label><div class="cp-unit cp-unit-left"><span>{{ currency_symbol }}</span><input class="bx-pf-input" type="text" inputmode="decimal" name="total" id="cp-add-total" placeholder="0" autocomplete="off" aria-describedby="cp-add-total-hint" /></div><div class="bx-pf-err" data-err="total"></div><p class="cp-hint" id="cp-add-total-hint">Cart total needed. 0 = any order.</p></div>
+        <div class="bx-pf-field"><label for="cp-add-uses_total">Uses in total</label><input class="bx-pf-input" type="number" min="0" step="1" name="uses_total" id="cp-add-uses_total" aria-describedby="cp-add-uses_total-hint" /><div class="bx-pf-err" data-err="uses_total"></div><p class="cp-hint" id="cp-add-uses_total-hint">By all customers. 0 = unlimited.</p></div>
+        <div class="bx-pf-field"><label for="cp-add-uses_customer">Uses per customer</label><input class="bx-pf-input" type="number" min="0" step="1" name="uses_customer" id="cp-add-uses_customer" aria-describedby="cp-add-uses_customer-hint" /><div class="bx-pf-err" data-err="uses_customer"></div><p class="cp-hint" id="cp-add-uses_customer-hint">Per account or phone. 0 = unlimited.</p></div>
+      </div>
+      <div class="cp-switches">
+        <label class="bx-pf-switch cp-switch"><input type="hidden" name="status" value="0" /><input type="checkbox" name="status" value="1" id="cp-add-status" role="switch" /><span>Enabled — customers can use this code</span></label>
+        <label class="bx-pf-switch cp-switch"><input type="hidden" name="shipping" value="0" /><input type="checkbox" name="shipping" value="1" id="cp-add-shipping" role="switch" /><span>{{ entry_shipping }} with this code</span></label>
+        <input type="hidden" name="logged" value="0" />
+      </div>
+      <div class="cp-section"><h3>Applies to</h3><p>Leave both empty to discount the whole cart.</p></div>
+      <div class="bx-pf-field cp-pick" data-pick="product">
+        <label for="cp-add-product-q">{{ entry_product }}</label>
+        <div class="cp-chips" data-chips></div>
+        <div class="cp-pick-box">
+          <input class="bx-pf-input" type="search" id="cp-add-product-q" placeholder="Search products to add" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cp-add-product-list" aria-describedby="cp-add-product-hint" />
+          <ul class="cp-pick-list" id="cp-add-product-list" role="listbox" hidden></ul>
+        </div>
+        <p class="cp-hint" id="cp-add-product-hint">Only these products get the discount.</p>
+      </div>
+      <div class="bx-pf-field cp-pick" data-pick="category">
+        <label for="cp-add-category-q">{{ entry_category }}</label>
+        <div class="cp-chips" data-chips></div>
+        <div class="cp-pick-box">
+          <input class="bx-pf-input" type="search" id="cp-add-category-q" placeholder="Search categorys to add" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cp-add-category-list" aria-describedby="cp-add-category-hint" />
+          <ul class="cp-pick-list" id="cp-add-category-list" role="listbox" hidden></ul>
+        </div>
+        <p class="cp-hint" id="cp-add-category-hint">Every product in these categories gets the discount.</p>
+      </div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" data-cp-save><span class="bx-pf-spin" hidden></span><span>Create coupon</span></button>
+    </div>
+  </form>
+</div>
+<div class="bx-pf cp-form-dlg" id="cp-edit" role="dialog" aria-modal="true" aria-labelledby="cp-edit-title" aria-describedby="cp-edit-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="cp-edit-title">{{ text_edit }}</h2>
+        <p id="cp-edit-desc">Changing <span data-cp-who></span> · <span data-cp-used></span></p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="cp-edit-name">{{ entry_name }} <span class="req" aria-hidden="true">*</span></label><input class="bx-pf-input" type="text" name="name" id="cp-edit-name" maxlength="128" autocomplete="off" required /><div class="bx-pf-err" data-err="name"></div></div>
+        <div class="bx-pf-field"><label for="cp-edit-code">{{ entry_code }} <span class="req" aria-hidden="true">*</span></label><div class="cp-code-box"><input class="bx-pf-input cp-code-input" type="text" name="code" id="cp-edit-code" maxlength="10" autocomplete="off" spellcheck="false" required aria-describedby="cp-edit-code-hint" /><button type="button" class="bx-pf-btn bx-pf-btn-ghost bx-pf-btn-sm" data-gen-code>Generate</button></div><div class="bx-pf-err" data-err="code"></div><p class="cp-hint" id="cp-edit-code-hint">3 to 10 letters or numbers, e.g. EID10.</p></div>
+        <div class="bx-pf-field"><label for="cp-edit-type">{{ entry_type }}</label><select class="bx-pf-input" name="type" id="cp-edit-type"><option value="P">{{ text_percent }} (%)</option><option value="F">{{ text_amount }} ({{ currency_symbol }})</option></select><div class="bx-pf-err" data-err="type"></div></div>
+        <div class="bx-pf-field"><label for="cp-edit-discount">{{ entry_discount }}</label><div class="cp-unit"><input class="bx-pf-input" type="text" inputmode="decimal" name="discount" id="cp-edit-discount" placeholder="10" autocomplete="off" /><span data-unit>%</span></div><div class="bx-pf-err" data-err="discount"></div></div>
+      </div>
+      <div class="cp-section"><h3>When it works</h3></div>
+      <div class="bx-pf-grid">
+        <div class="bx-pf-field"><label for="cp-edit-date_start">{{ entry_date_start }}</label><input class="bx-pf-input" type="date" name="date_start" id="cp-edit-date_start" /><div class="bx-pf-err" data-err="date_start"></div></div>
+        <div class="bx-pf-field"><label for="cp-edit-date_end">{{ entry_date_end }}</label><input class="bx-pf-input" type="date" name="date_end" id="cp-edit-date_end" /><div class="bx-pf-err" data-err="date_end"></div></div>
+      </div>
+      <div class="bx-pf-grid cp-grid-3">
+        <div class="bx-pf-field"><label for="cp-edit-total">Minimum order</label><div class="cp-unit cp-unit-left"><span>{{ currency_symbol }}</span><input class="bx-pf-input" type="text" inputmode="decimal" name="total" id="cp-edit-total" placeholder="0" autocomplete="off" aria-describedby="cp-edit-total-hint" /></div><div class="bx-pf-err" data-err="total"></div><p class="cp-hint" id="cp-edit-total-hint">Cart total needed. 0 = any order.</p></div>
+        <div class="bx-pf-field"><label for="cp-edit-uses_total">Uses in total</label><input class="bx-pf-input" type="number" min="0" step="1" name="uses_total" id="cp-edit-uses_total" aria-describedby="cp-edit-uses_total-hint" /><div class="bx-pf-err" data-err="uses_total"></div><p class="cp-hint" id="cp-edit-uses_total-hint">By all customers. 0 = unlimited.</p></div>
+        <div class="bx-pf-field"><label for="cp-edit-uses_customer">Uses per customer</label><input class="bx-pf-input" type="number" min="0" step="1" name="uses_customer" id="cp-edit-uses_customer" aria-describedby="cp-edit-uses_customer-hint" /><div class="bx-pf-err" data-err="uses_customer"></div><p class="cp-hint" id="cp-edit-uses_customer-hint">Per account or phone. 0 = unlimited.</p></div>
+      </div>
+      <div class="cp-switches">
+        <label class="bx-pf-switch cp-switch"><input type="hidden" name="status" value="0" /><input type="checkbox" name="status" value="1" id="cp-edit-status" role="switch" /><span>Enabled — customers can use this code</span></label>
+        <label class="bx-pf-switch cp-switch"><input type="hidden" name="shipping" value="0" /><input type="checkbox" name="shipping" value="1" id="cp-edit-shipping" role="switch" /><span>{{ entry_shipping }} with this code</span></label>
+        <input type="hidden" name="logged" value="0" />
+      </div>
+      <div class="cp-section"><h3>Applies to</h3><p>Leave both empty to discount the whole cart.</p></div>
+      <div class="bx-pf-field cp-pick" data-pick="product">
+        <label for="cp-edit-product-q">{{ entry_product }}</label>
+        <div class="cp-chips" data-chips></div>
+        <div class="cp-pick-box">
+          <input class="bx-pf-input" type="search" id="cp-edit-product-q" placeholder="Search products to add" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cp-edit-product-list" aria-describedby="cp-edit-product-hint" />
+          <ul class="cp-pick-list" id="cp-edit-product-list" role="listbox" hidden></ul>
+        </div>
+        <p class="cp-hint" id="cp-edit-product-hint">Only these products get the discount.</p>
+      </div>
+      <div class="bx-pf-field cp-pick" data-pick="category">
+        <label for="cp-edit-category-q">{{ entry_category }}</label>
+        <div class="cp-chips" data-chips></div>
+        <div class="cp-pick-box">
+          <input class="bx-pf-input" type="search" id="cp-edit-category-q" placeholder="Search categorys to add" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cp-edit-category-list" aria-describedby="cp-edit-category-hint" />
+          <ul class="cp-pick-list" id="cp-edit-category-list" role="listbox" hidden></ul>
+        </div>
+        <p class="cp-hint" id="cp-edit-category-hint">Every product in these categories gets the discount.</p>
+      </div>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>Cancel</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" data-cp-save><span class="bx-pf-spin" hidden></span><span>Save changes</span></button>
+    </div>
+  </form>
+</div>
+<style>
+.cp-head { min-width: 0; }
+.cp-title { margin: 0; color: #0f172a; font-size: 18px; font-weight: 700; }
+.cp-sub { margin: 2px 0 0; color: #64748b; font-size: 13px; }
+.ct-page .ct-actions { align-items: center; }
+@media (min-width: 768px) {
+	.ct-page .ct-actions { flex-wrap: nowrap; }
+	.ct-page .ct-actions .ct-search { flex: 0 1 260px; min-width: 180px; }
+}
+.cp-coupon { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+.cp-coupon:hover, .cp-coupon:focus { color: inherit; text-decoration: none; }
+.cp-coupon:hover .cp-name { color: #0369a1; }
+.cp-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #e0f2fe; color: #0369a1; }
+.cp-who { display: flex; flex-direction: column; min-width: 0; }
+.cp-name { overflow: hidden; color: #1e293b; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cp-meta { color: #64748b; font-size: 12.5px; }
+.cp-col-code { width: 170px; }
+.cp-code { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px; border: 1px dashed #94a3b8; border-radius: 8px; background: #f8fafc; }
+.cp-code code { padding: 0; background: none; color: #0f172a; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.cp-copy { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: #64748b; cursor: pointer; }
+.cp-copy:hover, .cp-copy:focus { background: #e2e8f0; color: #0f172a; }
+.cp-copy:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.cp-copy.is-done { color: #15803d; }
+.cp-col-discount { width: 110px; }
+.cp-discount { color: #0f172a; font-weight: 700; }
+.cp-col-dates { width: 210px; color: #64748b !important; white-space: nowrap; }
+.cp-arrow { margin: 0 4px; color: #cbd5e1; }
+.cp-col-used { width: 90px; white-space: nowrap; }
+.cp-of { color: #94a3b8; }
+.cp-col-status { width: 120px; }
+.cp-state { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.cp-state:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.cp-state.is-active { background: #dcfce7; color: #15803d; }
+.cp-state.is-scheduled { background: #e0f2fe; color: #0369a1; }
+.cp-state.is-expired { background: #fef3c7; color: #b45309; }
+.cp-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 0; }
+.cp-empty strong { color: #0f172a; font-size: 15px; }
+.cp-empty span { color: #64748b; font-size: 13px; }
+.cp-empty .ct-btn { margin-top: 8px; }
+.cp-dlg .bx-pf-panel { max-width: 440px; }
+.cp-form-dlg .bx-pf-panel { max-width: 640px; }
+.cp-form-dlg .bx-pf-head p span { color: #0f172a; font-weight: 600; }
+.cp-form-dlg .bx-pf-head p span[data-cp-used] { color: #64748b; font-weight: 400; }
+.cp-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
+@media (max-width: 575px) { .cp-grid-3 { grid-template-columns: 1fr; } }
+.cp-hint { margin: 5px 0 0; color: #64748b; font-size: 12px; }
+.cp-code-box { display: flex; gap: 8px; }
+.cp-code-box .bx-pf-input { flex: 1; min-width: 0; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.cp-code-box .bx-pf-btn { flex: none; height: 40px; }
+.cp-unit { position: relative; }
+.cp-unit span { position: absolute; top: 50%; right: 12px; color: #64748b; transform: translateY(-50%); pointer-events: none; }
+.cp-form-dlg .cp-unit .bx-pf-input { padding-right: 32px; }
+.cp-unit-left span { right: auto; left: 12px; }
+.cp-form-dlg .cp-unit-left .bx-pf-input { padding-right: 12px; padding-left: 30px; }
+.cp-section { margin: 22px 0 12px; padding-top: 18px; border-top: 1px solid #eef2f6; }
+.cp-section h3 { margin: 0; color: #0f172a; font-size: 14px; font-weight: 600; }
+.cp-section p { margin: 2px 0 0; color: #64748b; font-size: 12.5px; }
+.cp-switches { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.cp-switch { display: flex; align-items: center; gap: 10px; margin: 0; color: #334155; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.cp-switch input[type=checkbox] { position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: #cbd5e1; -webkit-appearance: none; appearance: none; cursor: pointer; transition: background-color .15s; }
+.cp-switch input[type=checkbox]:after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .25); transition: transform .15s; }
+.cp-switch input[type=checkbox]:checked { background: #16a34a; }
+.cp-switch input[type=checkbox]:checked:after { transform: translateX(16px); }
+.cp-switch input[type=checkbox]:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.cp-pick + .cp-pick { margin-top: 14px; }
+.cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-chips:not(:empty) { margin-bottom: 8px; }
+.cp-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 4px 3px 10px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 12.5px; font-weight: 600; }
+.cp-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-chip button { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: #0369a1; font-size: 14px; line-height: 1; cursor: pointer; }
+.cp-chip button:hover, .cp-chip button:focus { background: #bae6fd; }
+.cp-pick-box { position: relative; }
+/* fixed, so the popup's scrolling body can't clip it; placed by place() in the script */
+.cp-pick-list { position: fixed; z-index: 1040; max-height: 220px; margin: 0; padding: 6px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .16); list-style: none; }
+.cp-pick-list[hidden] { display: none; }
+.cp-pick-list li { padding: 8px 10px; border-radius: 8px; color: #334155; font-size: 13.5px; cursor: pointer; }
+.cp-pick-list li:hover, .cp-pick-list li.is-active { background: #f1f5f9; color: #0f172a; }
+.cp-pick-list li.is-empty { color: #94a3b8; cursor: default; }
+.cp-msg { margin: 0 0 12px; color: #334155; font-size: 14px; line-height: 1.55; }
+.cp-note { margin: 0 0 12px; color: #64748b; font-size: 12.5px; }
+.bx-pf-btn-danger { border-color: #dc2626; background: #dc2626; color: #fff; }
+.bx-pf-btn-danger:hover { border-color: #b91c1c; background: #b91c1c; }
+@media (max-width: 991px) {
+	.ct-table .cp-col-dates, .ct-table .cp-col-used { display: none !important; } /* stylesheet.css forces table-cell */
+}
+@media (max-width: 767px) {
+	.ct-table .cp-col-code, .ct-table .cp-col-discount { display: none !important; }
+}
+</style>
+<script>
+// list: select, bulk delete, delete one (popup), search, copy code; same delete route as before (marketing/coupon/delete)
+$(function() {
+	var $form = $('#form-coupon'), $boxes = $form.find('input[name="selected[]"]'), $all = $('#cp-all'), $del = $('#cp-delete'), $rows = $form.find('.ct-row');
+
+	function sync() {
+		var n = $boxes.filter(':checked').length, $shown = $boxes.filter(function() { return !$(this).closest('.ct-row').prop('hidden'); }), on = $shown.filter(':checked').length;
+		$boxes.each(function() { $(this).closest('.ct-row').toggleClass('is-selected', this.checked); });
+		$del.prop('hidden', !n);
+		$('#cp-sel').text(n ? '(' + n + ')' : '');
+		$all.prop('checked', $shown.length > 0 && on === $shown.length).prop('indeterminate', on > 0 && on < $shown.length);
+	}
+	$boxes.on('change', sync);
+	$all.on('change', function() { var c = this.checked; $boxes.each(function() { if (!$(this).closest('.ct-row').prop('hidden')) this.checked = c; }); sync(); });
+
+	var dlg = bxDialog(document.getElementById('cp-del-dlg')), delRow = null;
+	function openDelete(row) {
+		delRow = row;
+		var n = row ? 1 : $boxes.filter(':checked').length;
+		$('#cp-del-title').text(n === 1 ? 'Delete coupon' : 'Delete ' + n + ' coupons');
+		$('#cp-del-label').text(n === 1 ? 'Delete coupon' : 'Delete ' + n + ' coupons');
+		var $desc = $('#cp-del-desc');
+		if (n === 1) $desc.html('<strong></strong> will be removed for good. Customers can no longer use its code.').find('strong').text(row ? row.getAttribute('data-label') : $boxes.filter(':checked').closest('.ct-row').attr('data-label'));
+		else $desc.text('The ' + n + ' ticked coupons will be removed for good. Customers can no longer use their codes.');
+		dlg.clearErrors();
+		dlg.open();
+		dlg.form.querySelector('.bx-pf-foot [data-pf-close]').focus(); // no field to type in: start on Cancel
+	}
+	$del.on('click', function() { openDelete(null); });
+	$form.on('click', '[data-delete-one]', function() { openDelete($(this).closest('.ct-row')[0]); });
+	dlg.form.addEventListener('submit', function(e) {
+		e.preventDefault();
+		if (delRow) { $boxes.prop('checked', false); $(delRow).find('input[name="selected[]"]').prop('checked', true); }
+		$('#cp-del-save').prop('disabled', true).find('.bx-pf-spin').prop('hidden', false);
+		$form.submit();
+	});
+
+	// copy a code to the clipboard
+	$form.on('click', '[data-copy]', function() {
+		var btn = this, code = btn.getAttribute('data-copy');
+		var done = function() { btn.classList.add('is-done'); bxToast('Copied ' + code); setTimeout(function() { btn.classList.remove('is-done'); }, 1500); };
+		var fallback = function() { var t = $('<textarea>').val(code).css({ position: 'fixed', opacity: 0 }).appendTo('body').select(); document.execCommand('copy'); t.remove(); done(); };
+		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, fallback);
+		else fallback();
+	});
+
+
+	// Add / Edit popups. The list's add button, pencil and coupon name open them instead of the form page.
+	var token = '&user_token=' + getURLVar('user_token'), forms = { add: bxDialog(document.getElementById('cp-add')), edit: bxDialog(document.getElementById('cp-edit')) }, editId = 0;
+	var sym = {{ currency_symbol|json_encode }};
+
+	function chip(box, kind, item) {
+		if (box.querySelector('input[value="' + item.id + '"]')) return;
+		var el = document.createElement('span');
+		el.className = 'cp-chip';
+		el.innerHTML = '<span></span><input type="hidden" name="coupon_' + kind + '[]" /><button type="button" aria-label="Remove">&times;</button>';
+		el.firstChild.textContent = item.name;
+		el.querySelector('input').value = item.id;
+		el.querySelector('button').setAttribute('aria-label', 'Remove ' + item.name);
+		box.appendChild(el);
+	}
+
+	function setUnit(f) { f.querySelector('[data-unit]').textContent = f.elements.type.value === 'P' ? '%' : sym; }
+
+	function openForm(id) {
+		var act = id ? 'edit' : 'add', d = forms[act], f = d.form;
+		$.getJSON('index.php?route=marketing/coupon/info' + token + (id ? '&coupon_id=' + id : ''), function(c) {
+			editId = c.coupon_id;
+			d.clearErrors();
+			['name', 'code', 'type', 'discount', 'total', 'date_start', 'date_end', 'uses_total', 'uses_customer'].forEach(function(k) { f.elements[k].value = c[k]; });
+			['status', 'shipping'].forEach(function(k) { f.querySelector('[type=checkbox][name=' + k + ']').checked = !!c[k]; });
+			f.elements.logged.value = c.logged;
+			setUnit(f);
+			f.querySelectorAll('[data-pick]').forEach(function(p) {
+				var kind = p.getAttribute('data-pick'), box = p.querySelector('[data-chips]');
+				box.innerHTML = '';
+				c[kind === 'product' ? 'products' : 'categories'].forEach(function(item) { chip(box, kind, item); });
+			});
+			$(f).find('[data-cp-who]').text(c.name);
+			$(f).find('[data-cp-used]').text('used ' + c.used + (c.used === 1 ? ' time' : ' times'));
+			d.open();
+		}).fail(function() { bxToast('Could not load this coupon. Please reload the page.', true); });
+	}
+
+	$(document).on('click', 'a[href*="route=marketing/coupon/add"], a[href*="route=marketing/coupon/edit"]', function(e) {
+		e.preventDefault();
+		$(this).tooltip('hide');
+		var m = this.href.match(/[?&]coupon_id=(\d+)/);
+		openForm(m ? m[1] : 0);
+	});
+
+	Object.keys(forms).forEach(function(act) {
+		var d = forms[act], f = d.form, save = f.querySelector('[data-cp-save]'), spin = save.querySelector('.bx-pf-spin');
+
+		f.elements.type.addEventListener('change', function() { setUnit(f); });
+		f.elements.code.addEventListener('input', function() { var p = this.selectionStart; this.value = this.value.toUpperCase().replace(/\s+/g, ''); this.setSelectionRange(p, p); });
+
+		f.addEventListener('click', function(e) {
+			if (e.target.closest('[data-gen-code]')) {
+				var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = '';
+				for (var i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+				f.elements.code.value = code;
+			}
+			var rm = e.target.closest('.cp-chip button');
+			if (rm) rm.closest('.cp-chip').remove();
+		});
+
+		// product / category search: the existing catalog autocomplete routes
+		f.querySelectorAll('[data-pick]').forEach(function(p) {
+			var kind = p.getAttribute('data-pick'), q = p.querySelector('input[type=search]'), list = p.querySelector('.cp-pick-list'), box = p.querySelector('[data-chips]'), timer, items = [], active = -1;
+			function close() { list.hidden = true; q.setAttribute('aria-expanded', 'false'); active = -1; }
+			function render() {
+				list.innerHTML = '';
+				if (!items.length) { list.innerHTML = '<li class="is-empty">Nothing found</li>'; }
+				items.forEach(function(it, i) { var li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = it.name; li.className = i === active ? 'is-active' : ''; li.addEventListener('mousedown', function(e) { e.preventDefault(); pick(i); }); list.appendChild(li); });
+				list.hidden = false; q.setAttribute('aria-expanded', 'true');
+				place();
+			}
+			// under the search box, or above it when the window has no room below
+			function place() {
+				if (list.hidden) return;
+				var r = q.getBoundingClientRect(), below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+				var up = below < Math.min(list.scrollHeight, 220) && above > below;
+				var h = Math.min(list.scrollHeight, 220, up ? above : below);
+				list.style.left = r.left + 'px';
+				list.style.width = r.width + 'px';
+				list.style.maxHeight = h + 'px';
+				list.style.top = (up ? r.top - 4 - h : r.bottom + 4) + 'px';
+			}
+			f.querySelector('.bx-pf-body').addEventListener('scroll', place);
+			window.addEventListener('resize', place);
+			function pick(i) { chip(box, kind, items[i]); q.value = ''; close(); q.focus(); }
+			q.addEventListener('input', function() {
+				clearTimeout(timer);
+				var term = q.value.trim();
+				if (!term) { close(); return; }
+				timer = setTimeout(function() {
+					$.getJSON('index.php?route=catalog/' + kind + '/autocomplete' + token + '&filter_name=' + encodeURIComponent(term), function(json) {
+						items = json.map(function(r) { return { id: r[kind + '_id'], name: $('<textarea>').html(r.name).val() }; });
+						active = -1; render();
+					});
+				}, 250);
+			});
+			q.addEventListener('keydown', function(e) {
+				if (list.hidden || !items.length) return;
+				if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; render(); }
+				else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; render(); }
+				else if (e.key === 'Enter' && active > -1) { e.preventDefault(); pick(active); }
+				else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+			});
+			q.addEventListener('blur', close);
+		});
+
+		f.addEventListener('submit', function(e) {
+			e.preventDefault();
+			d.clearErrors();
+			save.disabled = true; spin.hidden = false;
+			$.post('index.php?route=marketing/coupon/save' + token + (act === 'edit' ? '&coupon_id=' + editId : ''), $(f).serialize(), null, 'json').done(function(json) {
+				if (!json.success) { d.showErrors(json.error || {}); return; }
+				location.reload(); // the list shows the success message and the new or changed coupon
+			}).fail(d.fail).always(function() { save.disabled = false; spin.hidden = true; });
+		});
+	});
+
+	$('#cp-filter').on('input', function() {
+		var q = $.trim(this.value).toLowerCase(), hit = 0;
+		$rows.each(function() { var show = !q || this.getAttribute('data-name').indexOf(q) !== -1; this.hidden = !show; hit += show; });
+		$form.find('.ct-nomatch').prop('hidden', !$rows.length || hit > 0);
+		sync();
+	});
+
+	$('.ct-card [data-toggle="tooltip"]').tooltip({ container: 'body' });
+	sync();
+});
+</script>
+{{ footer }}

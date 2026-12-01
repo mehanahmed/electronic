@@ -1,0 +1,214 @@
+{{ header }}{{ column_left }}
+<div id="content" class="rp-page">
+  {# floating Save / Back (bx-sidebar.css turns the bar into a bottom-right button group) #}
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-user-group" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="rp-alert" role="alert">{{ error_warning }}</div>{% endif %}
+
+    <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-user-group" class="rp-card">
+      <input type="hidden" name="permission[create][]" value="" />
+      <input type="hidden" name="permission[delete][]" value="" />
+      {% for type, routes in hidden %}{% for route in routes %}<input type="hidden" name="permission[{{ type }}][]" value="{{ route }}" />{% endfor %}{% endfor %}
+      <div class="rp-card-head">
+        {% if name and not error_name %}
+        {# the name is changed from the roles list (Edit popup); this page only sets permissions #}
+        <h2 class="rp-role">{{ entry_name }} : <span>{{ name }}</span></h2>
+        <input type="hidden" name="name" value="{{ name }}" />
+        {% else %}
+        <div class="rp-field">
+          <label for="input-name">{{ entry_name }} <span class="rp-req" aria-hidden="true">*</span></label>
+          <input type="text" name="name" value="{{ name }}" placeholder="e.g. Order manager" id="input-name" class="rp-input" maxlength="64"{% if error_name %} aria-invalid="true" aria-describedby="error-name"{% endif %} />
+          {% if error_name %}<div class="rp-err" id="error-name">{{ error_name }}</div>{% endif %}
+        </div>
+        {% endif %}
+        <label class="rp-allow-all"><input type="checkbox" class="rp-check" id="rp-allow-all" /> Allow All Pages</label>
+      </div>
+
+      <div class="rp-card-body">
+        <div class="rp-tools">
+          <label class="rp-search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="rp-filter" placeholder="Search" aria-label="Search pages" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="rp-table-wrap">
+          <table class="rp-table">
+            <thead>
+              <tr>
+                <th>Pages</th>
+                <th class="rp-c">Create</th>
+                <th class="rp-c">{{ entry_modify }}</th>
+                <th class="rp-c">{{ entry_access }}</th>
+                <th class="rp-c">Delete</th>
+                <th class="rp-c rp-c-all">Allow All</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in pages %}
+              <tr class="rp-perm" data-name="{{ item.name|lower }} {{ item.route|lower|replace({'_': ' ', '/': ' '}) }}">
+                <td>{{ item.name }}</td>
+                <td class="rp-c"><input type="checkbox" class="rp-check" name="permission[create][]" value="{{ item.route }}" aria-label="Create on {{ item.name }}"{% if item.route in create %} checked="checked"{% endif %} /></td>
+                <td class="rp-c"><input type="checkbox" class="rp-check" name="permission[modify][]" value="{{ item.route }}" aria-label="Edit {{ item.name }}"{% if item.route in modify %} checked="checked"{% endif %} /></td>
+                <td class="rp-c"><input type="checkbox" class="rp-check" name="permission[access][]" value="{{ item.route }}" aria-label="View {{ item.name }}"{% if item.route in access %} checked="checked"{% endif %} /></td>
+                <td class="rp-c"><input type="checkbox" class="rp-check" name="permission[delete][]" value="{{ item.route }}" aria-label="Delete on {{ item.name }}"{% if item.route in delete %} checked="checked"{% endif %} /></td>
+                <td class="rp-c rp-c-all"><input type="checkbox" class="rp-check" data-row aria-label="Allow all on {{ item.name }}" /></td>
+              </tr>
+              {% endfor %}
+              <tr class="rp-nomatch" hidden><td colspan="6">No page matches that search.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rp-foot">
+          <label class="rp-len">Show
+            <select id="rp-len" aria-label="Pages per screen">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="0">All</option>
+            </select>
+            entries</label>
+          <nav aria-label="Page list pages"><ul class="rp-pager" id="rp-pager"></ul></nav>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<style>
+.rp-page { color: #707070; }
+.rp-page > .container-fluid { padding-top: 8px; }
+.rp-alert { margin: 0 0 16px; padding: 11px 14px; border: 1px solid #fecaca; border-radius: 6px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
+
+.rp-card { margin-bottom: 84px; /* clears the floating Save / Back buttons */ background: #fff; box-shadow: 0 4px 4px rgba(219, 219, 219, .25); }
+.rp-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 15px 20px; border-bottom: 1px solid #e2e8f0; }
+.rp-role { margin: 0; color: #1f2020; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.rp-role span { color: #0369a1; }
+.rp-field { flex: 1 1 280px; max-width: 380px; }
+.rp-field label { display: block; margin: 0 0 6px; color: #1f2020; font-size: 13px; font-weight: 600; }
+.rp-req { color: #ef4444; }
+.rp-page .rp-input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 5px; color: #1f2020; font-size: 14px; }
+.rp-page .rp-input:focus { border-color: #38bdf8; outline: 0; box-shadow: 0 0 0 3px rgba(56, 189, 248, .2); }
+.rp-page .rp-input[aria-invalid="true"] { border-color: #ef4444; }
+.rp-err { margin-top: 6px; color: #dc2626; font-size: 12.5px; }
+.rp-allow-all { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #707070; font-size: 14px; font-weight: 400; cursor: pointer; }
+
+.rp-card-body { padding: 20px; }
+.rp-tools { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.rp-search { position: relative; flex: 0 1 260px; margin: 0; }
+.rp-search svg { position: absolute; top: 50%; left: 11px; color: #1f2020; transform: translateY(-50%); }
+.rp-search input { width: 100%; height: 38px; padding: 0 12px 0 32px; border: 1px solid #e2e8f0; border-radius: 5px; color: #1f2020; font-size: 14px; box-shadow: 0 4px 4px rgba(219, 219, 219, .25); }
+.rp-search input:focus { border-color: #38bdf8; outline: 0; box-shadow: 0 0 0 3px rgba(56, 189, 248, .2); }
+
+.rp-table-wrap { overflow-x: auto; }
+.rp-table { width: 100%; border: 1px solid #e2e8f0; border-collapse: collapse; }
+.rp-table th { height: 43px; padding: 8px 10px; background: #f7f8f9; color: #1f2020; font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
+.rp-table td { height: 66px; padding: 0 10px; border-top: 1px solid #e2e8f0; color: #707070; font-size: 14px; vertical-align: middle; }
+.rp-table th:first-child, .rp-table td:first-child { padding-left: 16px; }
+.rp-c { width: 13%; }
+.rp-perm:hover td { background: #fafbfc; }
+.rp-perm[hidden], .rp-perm.rp-off, .rp-nomatch[hidden] { display: none; }
+.rp-nomatch td { text-align: center; }
+
+.rp-page input[type=checkbox].rp-check { position: relative; width: 17px; height: 17px; margin: 0; border: 1px solid #d5dbe3; border-radius: 4px; background: #fff; -webkit-appearance: none; appearance: none; vertical-align: middle; cursor: pointer; }
+.rp-page input[type=checkbox].rp-check:checked, .rp-page input[type=checkbox].rp-check:indeterminate { border-color: #0ea5e9; background: #0ea5e9; }
+.rp-page input[type=checkbox].rp-check:checked:after { content: ""; position: absolute; top: 2px; left: 5px; display: block; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.rp-page input[type=checkbox].rp-check:indeterminate:after { content: ""; position: absolute; top: 7px; left: 3px; display: block; width: 9px; height: 2px; background: #fff; }
+.rp-page input[type=checkbox].rp-check:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+.rp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; }
+.rp-len { display: flex; align-items: center; gap: 8px; margin: 0; color: #6f6f6f; font-size: 14px; font-weight: 500; }
+.rp-len select { height: 39px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; color: #262a2a; font-size: 14px; }
+.rp-pager { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rp-pager button, .rp-pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 35px; height: 35px; padding: 0 6px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; color: #707070; font-size: 14px; box-shadow: 0 4px 4px rgba(219, 219, 219, .25); }
+.rp-pager span { border-color: transparent; box-shadow: none; }
+.rp-pager button:hover:not([disabled]) { border-color: #cbd5e1; color: #1f2020; }
+.rp-pager button[aria-current] { border-color: #1e293b; background: #1e293b; color: #fff; }
+.rp-pager button[disabled] { opacity: .5; cursor: default; }
+.rp-pager button:focus-visible, .rp-len select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+@media (max-width: 767px) {
+	.rp-card-head, .rp-card-body { padding-right: 12px; padding-left: 12px; }
+	.rp-field { max-width: none; }
+	.rp-search { flex-basis: 100%; }
+	.rp-page .rp-input, .rp-search input { font-size: 16px; } /* stops iOS zoom on focus */
+	.rp-table .rp-c-all { display: none; } /* per-row Allow All; Allow All Pages remains */
+	.rp-table th, .rp-table td { padding: 6px 4px; }
+	.rp-table th:first-child, .rp-table td:first-child { padding-left: 10px; }
+	.rp-table td { height: 52px; font-size: 13px; line-height: 1.3; }
+	.rp-table th { font-size: 12px; }
+	.rp-c { width: 15%; }
+	.rp-foot { justify-content: center; }
+}
+</style>
+<script>
+(function() {
+	var $form = $('#form-user-group'), $rows = $form.find('.rp-perm'), page = 1;
+	function boxes($scope, type) { return $scope.find('input[type=checkbox][name="permission[' + type + '][]"]'); }
+	function allBoxes($scope) { return $scope.find('input[type=checkbox][name^="permission["]'); }
+
+	// row and page boxes show all, some (dash) or none of what they cover
+	function setBox(box, $b) { var n = $b.length, on = $b.filter(':checked').length; box.checked = n > 0 && on === n; box.indeterminate = on > 0 && on < n; }
+
+	function sync() {
+		$rows.each(function() { setBox($(this).find('[data-row]')[0], allBoxes($(this))); });
+		setBox(document.getElementById('rp-allow-all'), allBoxes($form));
+	}
+
+	// Create / Edit / Delete need View (without it the page will not open); no View means nothing else either
+	function tidy($r) {
+		if (boxes($r, 'create').add(boxes($r, 'modify')).add(boxes($r, 'delete')).filter(':checked').length) boxes($r, 'access').prop('checked', true);
+	}
+	$form.on('change', '.rp-perm input[name^="permission["]', function() {
+		var $r = $(this).closest('tr');
+		if (this.name === 'permission[access][]' && !this.checked) allBoxes($r).prop('checked', false);
+		tidy($r);
+		sync();
+	});
+	$form.on('change', '[data-row]', function() { allBoxes($(this).closest('tr')).prop('checked', this.checked); sync(); });
+	$('#rp-allow-all').on('change', function() { allBoxes($rows.not('[hidden]')).prop('checked', this.checked); sync(); });
+
+	// paging: search hides non-matching rows; rp-off hides matching rows that are on another page (they still count for Allow All)
+	function render() {
+		var size = +$('#rp-len').val(), $hit = $rows.not('[hidden]'), pages = size ? Math.max(1, Math.ceil($hit.length / size)) : 1;
+		page = Math.min(page, pages);
+		$rows.removeClass('rp-off');
+		if (size) $hit.each(function(i) { if (i < (page - 1) * size || i >= page * size) $(this).addClass('rp-off'); });
+		$form.find('.rp-nomatch').prop('hidden', $hit.length > 0);
+
+		var html = '<li><button type="button" data-page="' + (page - 1) + '" aria-label="Previous"' + (page === 1 ? ' disabled' : '') + '>&lsaquo;</button></li>', last = 0;
+		for (var p = 1; p <= pages; p++) {
+			if (p !== 1 && p !== pages && Math.abs(p - page) > 1) continue;
+			if (p - last > 1) html += '<li><span>&hellip;</span></li>';
+			html += '<li><button type="button" data-page="' + p + '"' + (p === page ? ' aria-current="page"' : '') + '>' + p + '</button></li>';
+			last = p;
+		}
+		html += '<li><button type="button" data-page="' + (page + 1) + '" aria-label="Next"' + (page === pages ? ' disabled' : '') + '>&rsaquo;</button></li>';
+		$('#rp-pager').html(html);
+	}
+	$('#rp-pager').on('click', 'button', function() { page = +$(this).data('page'); render(); });
+	$('#rp-len').on('change', function() { page = 1; render(); });
+	$('#rp-filter').on('input', function() {
+		var q = this.value.trim().toLowerCase();
+		$rows.each(function() { this.hidden = !!q && this.getAttribute('data-name').indexOf(q) === -1; });
+		page = 1;
+		render();
+		sync();
+	});
+
+	render();
+	sync();
+	var bad = document.querySelector('#input-name[aria-invalid="true"]');
+	if (bad) bad.focus();
+})();
+</script>
+{{ footer }}

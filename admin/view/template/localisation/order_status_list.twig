@@ -1,0 +1,362 @@
+{{ header }}{{ column_left }}
+<div id="content" class="os-page">
+  <div class="container-fluid">
+    {% if error_warning %}<div class="os-alert os-alert-danger" role="alert">{{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="os-alert os-alert-success" role="status">{{ success }}</div>{% endif %}
+
+    <section class="os-card" aria-labelledby="os-title">
+      <header class="os-head">
+        <div class="os-head-text">
+          <h1 id="os-title">{{ heading_title }}</h1>
+          <p>{{ results }}</p>
+        </div>
+        <div class="os-head-actions">
+          <button type="button" class="os-btn os-btn-danger-ghost" id="os-delete" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>{{ button_delete }}<span id="os-count"></span></span>
+          </button>
+          <a href="{{ add }}" class="os-btn os-btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>{{ text_add }}</span>
+          </a>
+        </div>
+      </header>
+
+      {% if order_statuses %}
+      <div class="os-tools">
+        <label class="os-search">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="os-filter" placeholder="Filter this page…" aria-label="Filter order statuses on this page" autocomplete="off" />
+        </label>
+        <a href="{{ sort_name }}" class="os-sort{% if sort == 'name' %} is-active{% endif %}" title="Sort by name">
+          {{ column_name }}
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if sort == 'name' and order == 'DESC' %}<path d="m6 15 6-6 6 6"/>{% else %}<path d="m6 9 6 6 6-6"/>{% endif %}</svg>
+        </a>
+      </div>
+      {% endif %}
+
+      <form action="{{ delete }}" method="post" enctype="multipart/form-data" id="form-order-status">
+        {% if order_statuses %}
+        <div class="os-list-head">
+          <label class="os-check-wrap" title="Select all"><input type="checkbox" class="os-check" id="os-all" aria-label="Select all on this page" /></label>
+          <span>{{ column_name }}</span>
+          <span class="os-list-head-action">{{ column_action }}</span>
+        </div>
+        <ul class="os-list">
+          {% for order_status in order_statuses %}
+          {% set n = order_status.name|lower %}
+          {% if 'complete' in n or 'deliver' in n or 'shipped' in n %}{% set tone = 'green' %}
+          {% elseif 'cancel' in n or 'denied' in n or 'fail' in n or 'void' in n or 'reverse' in n or 'expire' in n %}{% set tone = 'red' %}
+          {% elseif 'refund' in n or 'charge' in n or 'return' in n %}{% set tone = 'purple' %}
+          {% elseif 'pending' in n or 'hold' in n %}{% set tone = 'amber' %}
+          {% elseif 'process' in n or 'confirm' in n or 'pick' in n %}{% set tone = 'blue' %}
+          {% else %}{% set tone = 'slate' %}{% endif %}
+          <li class="os-row" data-name="{{ n }}">
+            <label class="os-check-wrap"><input type="checkbox" class="os-check" name="selected[]" value="{{ order_status.order_status_id }}" aria-label="Select {{ order_status.name }}"{% if order_status.order_status_id in selected %} checked="checked"{% endif %} /></label>
+            <span class="os-name"><span class="os-dot{% if not order_status.color %} os-{{ tone }}{% endif %}" aria-hidden="true"{% if order_status.color %} style="background: {{ order_status.color }}; box-shadow: 0 0 0 3px {{ order_status.color }}2e"{% endif %}></span><span class="os-name-text">{{ order_status.name }}</span></span>
+            <span class="os-actions">
+              <a href="{{ order_status.edit }}" class="os-btn os-btn-ghost os-btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>{{ button_edit }}</span>
+              </a>
+              <button type="button" class="os-icon-btn" data-delete-one aria-label="{{ button_delete }} {{ order_status.name }}" title="{{ button_delete }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="os-empty" id="os-no-match" hidden>No status on this page matches that filter.</p>
+        {% else %}
+        <div class="os-empty-state">
+          <p>{{ text_no_results }}</p>
+          <a href="{{ add }}" class="os-btn os-btn-primary">{{ text_add }}</a>
+        </div>
+        {% endif %}
+      </form>
+
+      {% if pagination %}<footer class="os-foot">{{ pagination }}</footer>{% endif %}
+    </section>
+  </div>
+</div>
+<div class="bx-pf" id="os-dialog" role="dialog" aria-modal="true" aria-labelledby="os-dialog-title" aria-describedby="os-dialog-desc" hidden>
+  <div class="bx-pf-backdrop" data-pf-close></div>
+  <form class="bx-pf-panel os-dialog-panel" novalidate>
+    <div class="bx-pf-head">
+      <div>
+        <h2 id="os-dialog-title">{{ text_add }}</h2>
+        <p id="os-dialog-desc">Shown to customers on their order history and in order emails.</p>
+      </div>
+      <button type="button" class="bx-pf-close" data-pf-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="bx-pf-body">
+      <div class="bx-pf-alert" role="alert" tabindex="-1" hidden></div>
+
+      <div class="os-preview" aria-hidden="true"><span class="os-preview-label">Preview</span><span class="os-badge" id="os-badge"><span class="os-badge-dot"></span><span id="os-badge-text">Status name</span></span></div>
+
+      <div id="os-names"></div>
+
+      <fieldset class="os-colors">
+        <legend>Colour</legend>
+        <div class="os-swatches" role="radiogroup" aria-label="Status colour">
+          <label class="os-swatch os-swatch-auto" title="Automatic (from the name)"><input type="radio" name="color" value="" /><span>Auto</span></label>
+          {% for hex, label in {'#22c55e': 'Green', '#14b8a6': 'Teal', '#0ea5e9': 'Blue', '#6366f1': 'Indigo', '#8b5cf6': 'Purple', '#ec4899': 'Pink', '#ef4444': 'Red', '#f97316': 'Orange', '#f59e0b': 'Amber', '#64748b': 'Grey'} %}
+          <label class="os-swatch" title="{{ label }}"><input type="radio" name="color" value="{{ hex }}" aria-label="{{ label }}" /><span style="background: {{ hex }}"></span></label>
+          {% endfor %}
+          <label class="os-swatch os-swatch-custom" title="Custom colour"><input type="radio" name="color" value="custom" aria-label="Custom colour" /><span><input type="color" id="os-custom-color" value="#0f172a" aria-label="Choose a custom colour" /></span></label>
+        </div>
+        <div class="bx-pf-err" data-err="color"></div>
+      </fieldset>
+    </div>
+    <div class="bx-pf-foot">
+      <button type="button" class="bx-pf-btn bx-pf-btn-ghost" data-pf-close>{{ button_cancel }}</button>
+      <button type="submit" class="bx-pf-btn bx-pf-btn-primary" id="os-save"><span class="bx-pf-spin" hidden></span><span>{{ button_save }}</span></button>
+    </div>
+  </form>
+</div>
+<style>
+.os-page { color: #0f172a; }
+.os-page > .container-fluid { padding-top: 8px; }
+.os-alert { margin: 0 0 16px; padding: 11px 14px; border: 1px solid; border-radius: 10px; font-size: 14px; }
+.os-alert-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.os-alert-success { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+
+.os-card { border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.os-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 24px; border-bottom: 1px solid #f1f5f9; }
+.os-head h1 { margin: 0; color: #0f172a; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.os-head p { margin: 2px 0 0; color: #64748b; font-size: 13px; }
+.os-head-actions { display: flex; gap: 8px; }
+
+.os-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 24px; }
+.os-search { position: relative; flex: 1; max-width: 340px; margin: 0; }
+.os-search svg { position: absolute; top: 50%; left: 12px; color: #94a3b8; transform: translateY(-50%); }
+.os-search input { width: 100%; height: 38px; padding: 0 12px 0 36px; border: 1px solid #d5dbe3; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; }
+.os-search input:focus { border-color: #38bdf8; outline: 0; box-shadow: 0 0 0 3px rgba(56, 189, 248, .2); }
+.os-sort { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; color: #475569; font-size: 13px; font-weight: 600; }
+.os-sort:hover, .os-sort:focus { background: #f1f5f9; color: #0f172a; text-decoration: none; }
+.os-sort.is-active { color: #0369a1; }
+
+.os-list-head, .os-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 24px 0 16px; }
+.os-list-head { height: 40px; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.os-list-head-action { text-align: right; }
+.os-list { margin: 0; padding: 0; list-style: none; }
+.os-row { min-height: 60px; border-bottom: 1px solid #f1f5f9; transition: background .12s; }
+.os-row:last-child { border-bottom: 0; }
+.os-row:hover { background: #f8fafc; }
+.os-row.is-selected { background: #f0f9ff; }
+.os-row[hidden] { display: none; }
+.os-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; font-weight: 600; }
+.os-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(148, 163, 184, .18); }
+.os-green { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .18); }
+.os-red { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .16); }
+.os-amber { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); }
+.os-blue { background: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, .18); }
+.os-purple { background: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, .16); }
+.os-slate { background: #94a3b8; }
+.os-actions { display: flex; align-items: center; gap: 4px; }
+
+.os-check-wrap { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; cursor: pointer; }
+.os-page input[type=checkbox].os-check { position: relative; width: 18px; height: 18px; margin: 0; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #fff; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.os-page input[type=checkbox].os-check:checked { border-color: #0ea5e9; background: #0ea5e9; }
+.os-page input[type=checkbox].os-check:checked:after { content: ""; position: absolute; top: 2px; left: 5px; display: block; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.os-page input[type=checkbox].os-check:indeterminate { border-color: #0ea5e9; background: #0ea5e9; }
+.os-page input[type=checkbox].os-check:indeterminate:after { content: ""; position: absolute; top: 7px; left: 3px; display: block; width: 9px; height: 2px; border: 0; background: #fff; transform: none; }
+.os-page input[type=checkbox].os-check:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+.os-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.os-btn:hover, .os-btn:focus { text-decoration: none; }
+.os-btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.os-btn-primary { border-color: #0f172a; background: #0f172a; color: #fff; }
+.os-btn-primary:hover, .os-btn-primary:focus { background: #1e293b; color: #fff; }
+.os-btn-ghost { border-color: #d5dbe3; background: #fff; color: #334155; }
+.os-btn-ghost:hover, .os-btn-ghost:focus { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
+.os-btn-danger-ghost { border-color: #fecaca; background: #fff; color: #dc2626; }
+.os-btn-danger-ghost:hover { background: #fef2f2; }
+.os-btn[disabled] { border-color: #e2e8f0; color: #94a3b8; background: #fff; cursor: not-allowed; }
+.os-btn:focus-visible, .os-icon-btn:focus-visible, .os-sort:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.os-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: #94a3b8; cursor: pointer; }
+.os-icon-btn:hover { background: #fef2f2; color: #dc2626; }
+
+.os-empty { margin: 0; padding: 18px 24px; color: #64748b; font-size: 14px; }
+.os-empty-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 24px; color: #64748b; font-size: 14px; }
+.os-empty-state p { margin: 0; }
+.os-foot { display: flex; justify-content: center; padding: 14px 24px; border-top: 1px solid #f1f5f9; }
+.os-foot .pagination { margin: 0; }
+.os-foot .pagination > li > a, .os-foot .pagination > li > span { margin: 0 2px; border: 1px solid #e2e8f0; border-radius: 8px !important; color: #334155; }
+.os-foot .pagination > .active > span, .os-foot .pagination > .active > a { border-color: #0f172a; background: #0f172a; color: #fff; }
+
+/* add / edit popup (bx-pf dialog styles live in bx-sidebar.css) */
+.os-dialog-panel { max-width: 480px; }
+.os-preview { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: #f8fafc; }
+.os-preview-label { color: #64748b; font-size: 12px; font-weight: 600; }
+.os-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 70%; padding: 5px 12px 5px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 13px; font-weight: 600; }
+.os-badge #os-badge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-badge-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+#os-names .bx-pf-field + .bx-pf-field { margin-top: 14px; }
+.os-name-wrap { position: relative; }
+.os-name-wrap img { position: absolute; top: 50%; left: 12px; width: 18px; transform: translateY(-50%); }
+.bx-pf .os-name-wrap .bx-pf-input { padding-left: 40px; }
+.os-colors { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+.os-colors legend { margin: 0 0 8px; padding: 0; border: 0; color: #334155; font-size: 13px; font-weight: 600; }
+.os-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.os-swatch { position: relative; margin: 0; cursor: pointer; }
+.os-swatch > input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.os-swatch > span { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #e2e8f0; transition: box-shadow .15s, transform .15s; }
+.os-swatch:hover > span { transform: scale(1.08); }
+.os-swatch > input:checked + span { box-shadow: 0 0 0 2px #0f172a; }
+.os-swatch > input:focus-visible + span { box-shadow: 0 0 0 2px #38bdf8; }
+.os-swatch-auto > span { width: auto; padding: 0 12px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; }
+.os-swatch-custom > span { overflow: hidden; background: conic-gradient(#ef4444, #f59e0b, #22c55e, #0ea5e9, #8b5cf6, #ec4899, #ef4444); }
+.os-swatch-custom input[type=color] { width: 44px; height: 44px; border: 0; padding: 0; background: none; opacity: 0; cursor: pointer; }
+
+@media (max-width: 767px) {
+	.os-head, .os-tools { padding-right: 16px; padding-left: 16px; }
+	.os-head-actions { width: 100%; }
+	.os-head-actions .os-btn { flex: 1; }
+	.os-search { flex-basis: 100%; max-width: none; }
+	.os-sort { margin-left: auto; }
+	.os-search input { font-size: 16px; } /* stops iOS zoom on focus */
+	.os-list-head, .os-row { padding: 0 12px 0 8px; }
+	.os-list-head-action { display: none; }
+	.os-btn-sm span { display: none; } /* icon only on phones */
+	.os-btn-sm { width: 32px; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .os-row, .os-btn { transition: none; } }
+</style>
+<script>
+(function() {
+	var $form = $('#form-order-status'), $boxes = $form.find('input[name="selected[]"]'), $all = $('#os-all'), $del = $('#os-delete');
+
+	function sync() {
+		var n = $boxes.filter(':checked').length, shown = $boxes.filter(function() { return !$(this).closest('.os-row').prop('hidden'); });
+		$boxes.each(function() { $(this).closest('.os-row').toggleClass('is-selected', this.checked); });
+		$del.prop('disabled', !n);
+		$('#os-count').text(n ? ' (' + n + ')' : '');
+		var on = shown.filter(':checked').length;
+		$all.prop('checked', shown.length && on === shown.length).prop('indeterminate', on > 0 && on < shown.length);
+	}
+
+	$boxes.on('change', sync);
+	$all.on('change', function() {
+		var checked = this.checked;
+		$boxes.each(function() { if (!$(this).closest('.os-row').prop('hidden')) this.checked = checked; });
+		sync();
+	});
+
+	// same delete action as before: posts the checked statuses to localisation/order_status/delete
+	$del.on('click', function() {
+		if (confirm('{{ text_confirm }}')) $form.submit();
+	});
+	$form.on('click', '[data-delete-one]', function() {
+		var box = $(this).closest('.os-row').find('input[name="selected[]"]')[0];
+		if (!confirm('{{ text_confirm }}')) return;
+		$boxes.prop('checked', false);
+		box.checked = true;
+		$form.submit();
+	});
+
+	// filter only narrows the rows already on this page
+	$('#os-filter').on('input', function() {
+		var q = this.value.trim().toLowerCase(), visible = 0;
+		$form.find('.os-row').each(function() {
+			var hit = !q || this.getAttribute('data-name').indexOf(q) !== -1;
+			this.hidden = !hit;
+			visible += hit ? 1 : 0;
+		});
+		$('#os-no-match').prop('hidden', visible > 0);
+		sync();
+	});
+
+	sync();
+})();
+
+// add / edit popup with colour; bxDialog() is in common.js
+(function() {
+	var d = bxDialog(document.getElementById('os-dialog')), form = d.form, statusId = 0;
+	var save = document.getElementById('os-save'), spin = save.querySelector('.bx-pf-spin');
+	var token = '&user_token=' + getURLVar('user_token'), custom = form.querySelector('.os-swatch-custom input[type=radio]');
+	var autoTones = [['complete|deliver|shipped', '#22c55e'], ['cancel|denied|fail|void|reverse|expire', '#ef4444'], ['refund|charge|return', '#8b5cf6'], ['pending|hold', '#f59e0b'], ['process|confirm|pick', '#0ea5e9']];
+
+	function picked() { var r = form.querySelector('input[name=color]:checked'); return r ? r.value : ''; }
+	// the badge shows the name in the chosen colour (Auto guesses from the name, like the list)
+	function paint() {
+		var name = (form.querySelector('#os-names input') || {}).value || 'Status name', color = picked();
+		if (!color) {
+			color = '#64748b';
+			autoTones.forEach(function(t) { if (color === '#64748b' && new RegExp(t[0]).test(name.toLowerCase())) color = t[1]; });
+		}
+		var badge = document.getElementById('os-badge');
+		badge.style.color = color;
+		badge.style.background = color + '1f';
+		document.getElementById('os-badge-text').textContent = name;
+	}
+
+	function open(id) {
+		d.clearErrors();
+		$.getJSON('index.php?route=localisation/order_status/info' + token + (id ? '&order_status_id=' + id : ''), function(s) {
+			statusId = s.order_status_id;
+			document.getElementById('os-dialog-title').textContent = statusId ? '{{ text_edit }}' : '{{ text_add }}';
+			var box = document.getElementById('os-names');
+			box.innerHTML = '';
+			s.languages.forEach(function(l) {
+				var field = document.createElement('div');
+				field.className = 'bx-pf-field';
+				field.innerHTML = '<label></label><div class="os-name-wrap"><img alt="" /><input class="bx-pf-input" type="text" maxlength="32" required autocomplete="off" /></div><div class="bx-pf-err"></div>';
+				var label = field.querySelector('label'), input = field.querySelector('input'), err = field.querySelector('.bx-pf-err');
+				input.id = 'os-name-' + l.language_id;
+				input.name = 'order_status[' + l.language_id + '][name]';
+				input.value = l.value;
+				input.placeholder = 'e.g. Ready to ship';
+				label.htmlFor = input.id;
+				label.textContent = '{{ entry_name }}' + (s.languages.length > 1 ? ' (' + l.name + ')' : '');
+				field.querySelector('img').src = 'language/' + l.code + '/' + l.code + '.png';
+				err.setAttribute('data-err', 'name-' + l.language_id);
+				input.addEventListener('input', paint);
+				box.appendChild(field);
+			});
+			var radio = form.querySelector('input[name=color][value="' + (s.color || '') + '"]');
+			if (!radio && s.color) { custom.value = s.color; document.getElementById('os-custom-color').value = s.color; radio = custom; }
+			(radio || form.querySelector('input[name=color][value=""]')).checked = true;
+			paint();
+			d.open();
+		}).fail(function() { bxToast('Could not load this order status. Please reload the page.', true); });
+	}
+
+	$(form).on('change', 'input[name=color]', paint);
+	document.getElementById('os-custom-color').addEventListener('input', function() { custom.value = this.value; custom.checked = true; paint(); });
+
+	// add and edit links open the popup (their URLs still work and redirect here)
+	$(document).on('click', 'a[href*="route=localisation/order_status/add"], a[href*="route=localisation/order_status/edit"]', function(e) {
+		e.preventDefault();
+		var m = this.href.match(/[?&]order_status_id=(\d+)/);
+		open(m ? m[1] : 0);
+	});
+	if (getURLVar('dialog')) {
+		var id = getURLVar('dialog') === 'edit' ? getURLVar('order_status_id') : 0;
+		history.replaceState(null, '', location.href.replace(/&dialog=\w+/, '').replace(/&order_status_id=\d+/, ''));
+		open(id);
+	}
+
+	form.addEventListener('submit', function(e) {
+		e.preventDefault();
+		d.clearErrors();
+		save.disabled = true; spin.hidden = false;
+		$.post('index.php?route=localisation/order_status/save' + token + (statusId ? '&order_status_id=' + statusId : ''), $(form).serialize(), null, 'json').done(function(json) {
+			if (json.success) { location.reload(); return; } // the list shows the success message and the new colour
+			var errors = json.error || {}, first = null;
+			Object.keys(errors.name || {}).forEach(function(id) {
+				var input = document.getElementById('os-name-' + id), slot = form.querySelector('[data-err="name-' + id + '"]');
+				if (!input || !slot) return;
+				slot.textContent = errors.name[id]; slot.id = 'os-err-name-' + id;
+				input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', slot.id);
+				first = first || input;
+			});
+			if (errors.color) form.querySelector('[data-err="color"]').textContent = errors.color;
+			if (errors.warning) d.showErrors({ warning: errors.warning });
+			if (first) first.focus();
+		}).fail(d.fail).always(function() { save.disabled = false; spin.hidden = true; });
+	});
+})();
+</script>
+{{ footer }}

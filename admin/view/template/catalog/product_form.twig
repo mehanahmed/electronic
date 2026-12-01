@@ -1,0 +1,1885 @@
+{# Hidden on purpose (pd-gone fields; Recurring, Discount, Reward Points and Design panes): not edited any more, but kept in the form so saving does not wipe their values. #}
+{# Product form, loaded into the Add / Edit modal on the Products page (catalog/product/form). Saved by catalog/product/save. #}
+        <form id="form-product-edit" class="form-horizontal pd-form" data-product-id="{{ product_id }}" onsubmit="return false;" novalidate>
+          <div class="pd-form-alert" role="alert" tabindex="-1" hidden></div>
+          <ul class="nav nav-tabs">
+            <li class="active"><a href="#tab-general" data-toggle="tab">{{ tab_general }}</a></li>
+            <li><a href="#tab-data" data-toggle="tab">{{ tab_data }}</a></li>
+            <li><a href="#tab-links" data-toggle="tab">{{ tab_links }}</a></li>
+            <li><a href="#tab-attribute" data-toggle="tab">{{ tab_attribute }}</a></li>
+            <li><a href="#tab-option" data-toggle="tab">{{ tab_option }}</a></li>
+            <li><a href="#tab-special" data-toggle="tab">{{ tab_special }}</a></li>
+            <li><a href="#tab-seo" data-toggle="tab">{{ tab_seo }}</a></li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane active" id="tab-general">
+              {# photos live here (no separate Image tab) #}
+              <h3 class="pd-sec">Photos</h3>
+              <p class="pd-hint pd-gallery-hint">Drop photos from your computer here. Drag to reorder; the first photo is the main image.</p>
+              {# tiles carry no fixed names: renumber() names the first one "image" and the rest product_image[n], in tile order #}
+              <input type="hidden" name="image" value="" id="pd-image-none" />
+              <div class="pd-gallery" id="pd-gallery">
+              {% if image %}
+              <div class="pd-tile">
+                <div class="pd-tile-pic"><a href="" id="thumb-image-main" data-toggle="image" class="img-thumbnail" draggable="false"><img src="{{ thumb }}" alt="" draggable="false" data-placeholder="{{ placeholder }}" /></a><input type="hidden" value="{{ image }}" id="input-image-main" data-path /></div>
+                <input type="hidden" data-sort />
+                <span class="pd-tile-main">Main</span>
+                <button type="button" class="pd-tile-remove" aria-label="Remove photo" title="Remove"><i class="fa fa-times"></i></button>
+              </div>
+              {% endif %}
+              {% for product_image in product_images %}
+              <div class="pd-tile">
+                <div class="pd-tile-pic"><a href="" id="thumb-image{{ loop.index }}" data-toggle="image" class="img-thumbnail" draggable="false"><img src="{{ product_image.thumb }}" alt="" draggable="false" data-placeholder="{{ placeholder }}" /></a><input type="hidden" value="{{ product_image.image }}" id="input-image{{ loop.index }}" data-path /></div>
+                <input type="hidden" data-sort />
+                <span class="pd-tile-main">Main</span>
+                <button type="button" class="pd-tile-remove" aria-label="Remove photo" title="Remove"><i class="fa fa-times"></i></button>
+              </div>
+              {% endfor %}
+                <button type="button" class="pd-tile-add" id="pd-add"><i class="fa fa-plus" aria-hidden="true"></i><span>Add photos</span></button>
+              </div>
+              <hr class="pd-rule" />
+              {# language switcher only when there is more than one language; with one, its pane is shown directly #}
+              <ul class="nav nav-tabs" id="language"{% if languages|length == 1 %} hidden{% endif %}>
+                {% for language in languages %}
+                <li><a href="#language{{ language.language_id }}" data-toggle="tab"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /> {{ language.name }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">{% for language in languages %}
+                <div class="tab-pane{% if loop.first %} active{% endif %}" id="language{{ language.language_id }}">
+                  <div class="form-group required">
+                    <label class="col-sm-2 control-label" for="input-name{{ language.language_id }}">{{ entry_name }}</label>
+                    <div class="col-sm-10">
+                      <input type="text" name="product_description[{{ language.language_id }}][name]" value="{{ product_description[language.language_id] ? product_description[language.language_id].name }}" placeholder="{{ entry_name }}" id="input-name{{ language.language_id }}" class="form-control" />
+                      <div class="text-danger" data-err="name.{{ language.language_id }}"></div> </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label" for="input-description{{ language.language_id }}">{{ entry_description }}</label>
+                    <div class="col-sm-10">
+                      <textarea name="product_description[{{ language.language_id }}][description]" placeholder="{{ entry_description }}" id="input-description{{ language.language_id }}" data-toggle="summernote" data-lang="{{ summernote }}" class="form-control">{{ product_description[language.language_id] ? product_description[language.language_id].description }}</textarea>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label" for="input-meta-title{{ language.language_id }}">{{ entry_meta_title }}</label>
+                    <div class="col-sm-10">
+                      <input type="text" name="product_description[{{ language.language_id }}][meta_title]" value="{{ product_description[language.language_id] ? product_description[language.language_id].meta_title }}" placeholder="Leave empty to use the product name" id="input-meta-title{{ language.language_id }}" class="form-control" maxlength="60" data-count aria-describedby="count-meta-title{{ language.language_id }}" />
+                      <p class="pd-hint pd-count" id="count-meta-title{{ language.language_id }}" aria-live="polite"></p>
+                      <div class="text-danger" data-err="meta_title.{{ language.language_id }}"></div> </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label" for="input-meta-description{{ language.language_id }}">{{ entry_meta_description }}</label>
+                    <div class="col-sm-10">
+                      <textarea name="product_description[{{ language.language_id }}][meta_description]" rows="5" placeholder="{{ entry_meta_description }}" id="input-meta-description{{ language.language_id }}" class="form-control" maxlength="160" data-count aria-describedby="count-meta-description{{ language.language_id }}">{{ product_description[language.language_id] ? product_description[language.language_id].meta_description }}</textarea>
+                      <p class="pd-hint pd-count" id="count-meta-description{{ language.language_id }}" aria-live="polite"></p>
+                    </div>
+                  </div>
+                  <div class="pd-gone form-group">
+                    <label class="col-sm-2 control-label" for="input-meta-keyword{{ language.language_id }}">{{ entry_meta_keyword }}</label>
+                    <div class="col-sm-10">
+                      <textarea name="product_description[{{ language.language_id }}][meta_keyword]" rows="5" placeholder="{{ entry_meta_keyword }}" id="input-meta-keyword{{ language.language_id }}" class="form-control">{{ product_description[language.language_id] ? product_description[language.language_id].meta_keyword }}</textarea>
+                    </div>
+                  </div>
+                  <div class="pd-gone form-group">
+                    <label class="col-sm-2 control-label" for="input-tag{{ language.language_id }}"><span data-toggle="tooltip" title="{{ help_tag }}">{{ entry_tag }}</span></label>
+                    <div class="col-sm-10">
+                      <input type="text" name="product_description[{{ language.language_id }}][tag]" value="{{ product_description[language.language_id] ? product_description[language.language_id].tag }}" placeholder="{{ entry_tag }}" id="input-tag{{ language.language_id }}" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}</div>
+            </div>
+            <div class="tab-pane" id="tab-data">
+              <h3 class="pd-sec">Basic info</h3>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-model">{{ entry_model }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="model" value="{{ model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control" />
+                  <div class="text-danger" data-err="model"></div></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-sku">{{ entry_sku }} <small class="pd-opt">optional</small></label>
+                <div class="col-sm-10">
+                  <input type="text" name="sku" value="{{ sku }}" placeholder="{{ entry_sku }}" id="input-sku" class="form-control" aria-describedby="hint-sku" />
+                  <p class="pd-hint" id="hint-sku">Your own stock code. Customers don't see it.</p>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-upc"><span data-toggle="tooltip" title="{{ help_upc }}">{{ entry_upc }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="upc" value="{{ upc }}" placeholder="{{ entry_upc }}" id="input-upc" class="form-control" />
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-ean"><span data-toggle="tooltip" title="{{ help_ean }}">{{ entry_ean }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="ean" value="{{ ean }}" placeholder="{{ entry_ean }}" id="input-ean" class="form-control" />
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-jan"><span data-toggle="tooltip" title="{{ help_jan }}">{{ entry_jan }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="jan" value="{{ jan }}" placeholder="{{ entry_jan }}" id="input-jan" class="form-control" />
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-isbn"><span data-toggle="tooltip" title="{{ help_isbn }}">{{ entry_isbn }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="isbn" value="{{ isbn }}" placeholder="{{ entry_isbn }}" id="input-isbn" class="form-control" />
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-mpn"><span data-toggle="tooltip" title="{{ help_mpn }}">{{ entry_mpn }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="mpn" value="{{ mpn }}" placeholder="{{ entry_mpn }}" id="input-mpn" class="form-control" />
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-location">{{ entry_location }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="location" value="{{ location }}" placeholder="{{ entry_location }}" id="input-location" class="form-control" />
+                </div>
+              </div>
+              <h3 class="pd-sec">Price &amp; stock</h3>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-price">{{ entry_price }}</label>
+                <div class="col-sm-10">
+                  <div class="input-group pd-money"><span class="input-group-addon">&#2547;</span><input type="text" name="price" value="{{ price }}" placeholder="0" id="input-price" class="form-control" inputmode="decimal" /></div>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-tax-class">{{ entry_tax_class }}</label>
+                <div class="col-sm-10">
+                  <select name="tax_class_id" id="input-tax-class" class="form-control">
+                    <option value="0">{{ text_none }}</option>
+                    
+
+                    {% for tax_class in tax_classes %}
+                    {% if tax_class.tax_class_id == tax_class_id %}
+
+                    
+                    <option value="{{ tax_class.tax_class_id }}" selected="selected">{{ tax_class.title }}</option>
+                    
+
+                    {% else %}
+
+                    
+                    <option value="{{ tax_class.tax_class_id }}">{{ tax_class.title }}</option>
+                    
+
+                    {% endif %}
+                    {% endfor %}
+
+                  
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-quantity">{{ entry_quantity }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="quantity" value="{{ quantity }}" placeholder="0" id="input-quantity" class="form-control" inputmode="numeric" aria-describedby="hint-quantity" />
+                  <p class="pd-hint" id="hint-quantity">How many you have in stock.</p>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-minimum"><span data-toggle="tooltip" title="{{ help_minimum }}">{{ entry_minimum }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="minimum" value="{{ minimum }}" placeholder="{{ entry_minimum }}" id="input-minimum" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-subtract">{{ entry_subtract }}</label>
+                <div class="col-sm-10">
+                  <select name="subtract" id="input-subtract" class="form-control" aria-describedby="hint-subtract">
+                    
+
+                    {% if subtract %}
+
+                    
+                    <option value="1" selected="selected">{{ text_yes }}</option>
+                    <option value="0">{{ text_no }}</option>
+                    
+
+                    {% else %}
+
+                    
+                    <option value="1">{{ text_yes }}</option>
+                    <option value="0" selected="selected">{{ text_no }}</option>
+                    
+
+                    {% endif %}
+
+                  
+                  </select>
+                  <p class="pd-hint" id="hint-subtract">Yes: each order takes 1 off the quantity.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-stock-status">{{ entry_stock_status }}</label>
+                <div class="col-sm-10">
+                  <select name="stock_status_id" id="input-stock-status" class="form-control" aria-describedby="hint-stock-status">
+                    
+
+                    {% for stock_status in stock_statuses %}
+                    {% if stock_status.stock_status_id == stock_status_id %}
+
+                    
+                    <option value="{{ stock_status.stock_status_id }}" selected="selected">{{ stock_status.name }}</option>
+                    
+
+                    {% else %}
+
+                    
+                    <option value="{{ stock_status.stock_status_id }}">{{ stock_status.name }}</option>
+                    
+
+                    {% endif %}
+                    {% endfor %}
+
+                  
+                  </select>
+                  <p class="pd-hint" id="hint-stock-status">Shown on the product page when quantity is 0.</p>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label">{{ entry_shipping }}</label>
+                <div class="col-sm-10">
+                  <label class="radio-inline"> {% if shipping %}
+                    <input type="radio" name="shipping" value="1" checked="checked" />
+                    {{ text_yes }}
+                    {% else %}
+                    <input type="radio" name="shipping" value="1" />
+                    {{ text_yes }}
+                    {% endif %} </label>
+                  <label class="radio-inline"> {% if not shipping %}
+                    <input type="radio" name="shipping" value="0" checked="checked" />
+                    {{ text_no }}
+                    {% else %}
+                    <input type="radio" name="shipping" value="0" />
+                    {{ text_no }}
+                    {% endif %} </label>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-date-available">{{ entry_date_available }}</label>
+                <div class="col-sm-3">
+                  <div class="input-group date">
+                    <input type="text" name="date_available" value="{{ date_available }}" placeholder="{{ entry_date_available }}" data-date-format="YYYY-MM-DD" id="input-date-available" class="form-control" />
+                    <span class="input-group-btn">
+                    <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
+                    </span></div>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-length">{{ entry_dimension }}</label>
+                <div class="col-sm-10">
+                  <div class="row">
+                    <div class="col-sm-4">
+                      <input type="text" name="length" value="{{ length }}" placeholder="{{ entry_length }}" id="input-length" class="form-control" />
+                    </div>
+                    <div class="col-sm-4">
+                      <input type="text" name="width" value="{{ width }}" placeholder="{{ entry_width }}" id="input-width" class="form-control" />
+                    </div>
+                    <div class="col-sm-4">
+                      <input type="text" name="height" value="{{ height }}" placeholder="{{ entry_height }}" id="input-height" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-length-class">{{ entry_length_class }}</label>
+                <div class="col-sm-10">
+                  <select name="length_class_id" id="input-length-class" class="form-control">
+                    
+
+                    {% for length_class in length_classes %}
+                    {% if length_class.length_class_id == length_class_id %}
+
+                    
+                    <option value="{{ length_class.length_class_id }}" selected="selected">{{ length_class.title }}</option>
+                    
+
+                    {% else %}
+
+                    
+                    <option value="{{ length_class.length_class_id }}">{{ length_class.title }}</option>
+                    
+
+                    {% endif %}
+                    {% endfor %}
+
+                  
+                  </select>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-weight">{{ entry_weight }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="weight" value="{{ weight }}" placeholder="{{ entry_weight }}" id="input-weight" class="form-control" />
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-weight-class">{{ entry_weight_class }}</label>
+                <div class="col-sm-10">
+                  <select name="weight_class_id" id="input-weight-class" class="form-control">
+                    
+
+                    {% for weight_class in weight_classes %}
+                    {% if weight_class.weight_class_id == weight_class_id %}
+
+                    
+                    <option value="{{ weight_class.weight_class_id }}" selected="selected">{{ weight_class.title }}</option>
+                    
+
+                    {% else %}
+
+                    
+                    <option value="{{ weight_class.weight_class_id }}">{{ weight_class.title }}</option>
+                    
+
+                    {% endif %}
+                    {% endfor %}
+
+                  
+                  </select>
+                </div>
+              </div>
+              <h3 class="pd-sec">Visibility</h3>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="status" id="input-status" class="form-control" aria-describedby="hint-status">
+                    
+
+                    {% if status %}
+
+                    
+                    <option value="1" selected="selected">{{ text_enabled }}</option>
+                    <option value="0">{{ text_disabled }}</option>
+                    
+
+                    {% else %}
+
+                    
+                    <option value="1">{{ text_enabled }}</option>
+                    <option value="0" selected="selected">{{ text_disabled }}</option>
+                    
+
+                    {% endif %}
+
+                  
+                  </select>
+                  <p class="pd-hint" id="hint-status">Disabled hides the product from the shop.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-sort-order">{{ entry_sort_order }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="sort_order" value="{{ sort_order }}" placeholder="0" id="input-sort-order" class="form-control" inputmode="numeric" aria-describedby="hint-sort-order" />
+                  <p class="pd-hint" id="hint-sort-order">Lower numbers show first in lists.</p>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-links">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-manufacturer"><span data-toggle="tooltip" title="{{ help_manufacturer }}">{{ entry_manufacturer }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="manufacturer" value="{{ manufacturer }}" placeholder="{{ entry_manufacturer }}" id="input-manufacturer" class="form-control" />
+                  <input type="hidden" name="manufacturer_id" value="{{ manufacturer_id }}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-category"><span data-toggle="tooltip" title="{{ help_category }}">{{ entry_category }}</span></label>
+                <div class="col-sm-10">
+                  <div class="pd-cat-pick">
+                    <select id="input-category" class="form-control" aria-label="Main category"></select>
+                    <select id="pd-cat-sub" class="form-control" aria-label="Subcategory"></select>
+                    <select id="pd-cat-child" class="form-control" aria-label="Child category"></select>
+                    <button type="button" class="btn btn-primary" id="pd-cat-add" disabled="disabled">Add</button>
+                  </div>
+                  <p class="pd-hint">Pick a main category, then a subcategory and child category if it has them. Add puts the product in each level you picked.</p>
+                  <div id="product-category" class="pd-chips" aria-label="Categories this product is in">{% for product_category in product_categories %}
+                    <span class="pd-chip" id="product-category{{ product_category.category_id }}"><span class="pd-chip-text">{{ product_category.name|replace({' &gt; ': ' › '}) }}</span><button type="button" class="pd-chip-x" aria-label="Remove {{ product_category.name|striptags }}">&times;</button>
+                      <input type="hidden" name="product_category[]" value="{{ product_category.category_id }}" />
+                    </span>{% endfor %}</div>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-filter"><span data-toggle="tooltip" title="{{ help_filter }}">{{ entry_filter }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="filter" value="" placeholder="{{ entry_filter }}" id="input-filter" class="form-control" />
+                  <div id="product-filter" class="well well-sm" style="height: 150px; overflow: auto;"> {% for product_filter in product_filters %}
+                    <div id="product-filter{{ product_filter.filter_id }}"><i class="fa fa-minus-circle"></i> {{ product_filter.name }}
+                      <input type="hidden" name="product_filter[]" value="{{ product_filter.filter_id }}" />
+                    </div>
+                    {% endfor %}</div>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label">{{ entry_store }}</label>
+                <div class="col-sm-10">
+                  <div class="well well-sm" style="height: 150px; overflow: auto;"> {% for store in stores %}
+                    <div class="checkbox">
+                      <label> {% if store.store_id in product_store %}
+                        <input type="checkbox" name="product_store[]" value="{{ store.store_id }}" checked="checked" />
+                        {{ store.name }}
+                        {% else %}
+                        <input type="checkbox" name="product_store[]" value="{{ store.store_id }}" />
+                        {{ store.name }}
+                        {% endif %} </label>
+                    </div>
+                    {% endfor %}</div>
+                </div>
+              </div>
+              <div class="pd-gone form-group">
+                <label class="col-sm-2 control-label" for="input-download"><span data-toggle="tooltip" title="{{ help_download }}">{{ entry_download }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="download" value="" placeholder="{{ entry_download }}" id="input-download" class="form-control" />
+                  <div id="product-download" class="well well-sm" style="height: 150px; overflow: auto;"> {% for product_download in product_downloads %}
+                    <div id="product-download{{ product_download.download_id }}"><i class="fa fa-minus-circle"></i> {{ product_download.name }}
+                      <input type="hidden" name="product_download[]" value="{{ product_download.download_id }}" />
+                    </div>
+                    {% endfor %}</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-related"><span data-toggle="tooltip" title="{{ help_related }}">{{ entry_related }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="related" value="" placeholder="{{ entry_related }}" id="input-related" class="form-control" />
+                  <div id="product-related" class="pd-rel" aria-label="Related products">{% for product_related in product_relateds %}
+                    <div class="pd-rel-item" id="product-related{{ product_related.product_id }}"><img src="{{ product_related.thumb }}" alt="" /><span class="pd-rel-name">{{ product_related.name }}</span><button type="button" class="pd-chip-x" aria-label="Remove {{ product_related.name|striptags }}">&times;</button>
+                      <input type="hidden" name="product_related[]" value="{{ product_related.product_id }}" />
+                    </div>{% endfor %}</div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-attribute">
+              <div class="table-responsive">
+                <table id="attribute" class="table table-striped table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_attribute }}</td>
+                      <td class="text-left">{{ entry_text }}</td>
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  
+                  {% set attribute_row = 0 %}
+                  {% for product_attribute in product_attributes %}
+                  <tr id="attribute-row{{ attribute_row }}">
+                    <td class="text-left" style="width: 40%;"><input type="text" name="product_attribute[{{ attribute_row }}][name]" value="{{ product_attribute.name }}" placeholder="{{ entry_attribute }}" class="form-control" />
+                      <input type="hidden" name="product_attribute[{{ attribute_row }}][attribute_id]" value="{{ product_attribute.attribute_id }}" /></td>
+                    <td class="text-left">{% for language in languages %}
+                      <div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /></span>
+                        <textarea name="product_attribute[{{ attribute_row }}][product_attribute_description][{{ language.language_id }}][text]" rows="5" placeholder="{{ entry_text }}" class="form-control">{{ product_attribute.product_attribute_description[language.language_id] ? product_attribute.product_attribute_description[language.language_id].text }}</textarea>
+                      </div>
+                      {% endfor %}</td>
+                    <td class="text-right"><button type="button" onclick="$('#attribute-row{{ attribute_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                  </tr>
+                  {% set attribute_row = attribute_row + 1 %}
+                  {% endfor %}
+                    </tbody>
+                  
+                  <tfoot>
+                    <tr>
+                      <td colspan="2"></td>
+                      <td class="text-right"><button type="button" onclick="addAttribute();" data-toggle="tooltip" title="{{ button_attribute_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-option">
+              <div class="row">
+                <div class="col-sm-2">
+                  <ul class="nav nav-pills nav-stacked" id="option">
+                    {% set option_row = 0 %}
+                    {% for product_option in product_options %}
+                    <li><a href="#tab-option{{ option_row }}" data-toggle="tab"><i class="fa fa-minus-circle" onclick="$('a[href=\'#tab-option{{ option_row }}\']').parent().remove(); $('#tab-option{{ option_row }}').remove(); $('#option a:first').tab('show');"></i> {{ product_option.name }}</a></li>
+                    {% set option_row = option_row + 1 %}
+                    {% endfor %}
+                    <li>
+                      <input type="text" name="option" value="" placeholder="{{ entry_option }}" id="input-option" class="form-control" />
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-sm-10">
+                  <div class="tab-content"> {% set option_row = 0 %}
+                    {% set option_value_row = 0 %}
+                    {% for product_option in product_options %}
+                    <div class="tab-pane" id="tab-option{{ option_row }}">
+                      <input type="hidden" name="product_option[{{ option_row }}][product_option_id]" value="{{ product_option.product_option_id }}" />
+                      <input type="hidden" name="product_option[{{ option_row }}][name]" value="{{ product_option.name }}" />
+                      <input type="hidden" name="product_option[{{ option_row }}][option_id]" value="{{ product_option.option_id }}" />
+                      <input type="hidden" name="product_option[{{ option_row }}][type]" value="{{ product_option.type }}" />
+                      <div class="form-group">
+                        <label class="col-sm-2 control-label" for="input-required{{ option_row }}">{{ entry_required }}</label>
+                        <div class="col-sm-10">
+                          <select name="product_option[{{ option_row }}][required]" id="input-required{{ option_row }}" class="form-control">
+                            
+
+                            {% if product_option.required %}
+
+                            
+                            <option value="1" selected="selected">{{ text_yes }}</option>
+                            <option value="0">{{ text_no }}</option>
+                            
+
+                            {% else %}
+
+                            
+                            <option value="1">{{ text_yes }}</option>
+                            <option value="0" selected="selected">{{ text_no }}</option>
+                            
+
+                            {% endif %}
+
+                          
+                          </select>
+                        </div>
+                      </div>
+                      {% if product_option.type == 'text' %}
+                      <div class="form-group">
+                        <label class="col-sm-2 control-label" for="input-value{{ option_row }}">{{ entry_option_value }}</label>
+                        <div class="col-sm-10">
+                          <input type="text" name="product_option[{{ option_row }}][value]" value="{{ product_option.value }}" placeholder="{{ entry_option_value }}" id="input-value{{ option_row }}" class="form-control" />
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if product_option.type == 'textarea' %}
+                      <div class="form-group">
+                        <label class="col-sm-2 control-label" for="input-value{{ option_row }}">{{ entry_option_value }}</label>
+                        <div class="col-sm-10">
+                          <textarea name="product_option[{{ option_row }}][value]" rows="5" placeholder="{{ entry_option_value }}" id="input-value{{ option_row }}" class="form-control">{{ product_option.value }}</textarea>
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if product_option.type == 'file' %}
+                      <div class="form-group" style="display: none;">
+                        <label class="col-sm-2 control-label" for="input-value{{ option_row }}">{{ entry_option_value }}</label>
+                        <div class="col-sm-10">
+                          <input type="text" name="product_option[{{ option_row }}][value]" value="{{ product_option.value }}" placeholder="{{ entry_option_value }}" id="input-value{{ option_row }}" class="form-control" />
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if product_option.type == 'date' %}
+                      <div class="form-group">
+                        <label class="col-sm-2 control-label" for="input-value{{ option_row }}">{{ entry_option_value }}</label>
+                        <div class="col-sm-3">
+                          <div class="input-group date">
+                            <input type="text" name="product_option[{{ option_row }}][value]" value="{{ product_option.value }}" placeholder="{{ entry_option_value }}" data-date-format="YYYY-MM-DD" id="input-value{{ option_row }}" class="form-control" />
+                            <span class="input-group-btn">
+                            <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
+                            </span></div>
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if product_option.type == 'time' %}
+                      <div class="form-group">
+                        <label class="col-sm-2 control-label" for="input-value{{ option_row }}">{{ entry_option_value }}</label>
+                        <div class="col-sm-10">
+                          <div class="input-group time">
+                            <input type="text" name="product_option[{{ option_row }}][value]" value="{{ product_option.value }}" placeholder="{{ entry_option_value }}" data-date-format="HH:mm" id="input-value{{ option_row }}" class="form-control" />
+                            <span class="input-group-btn">
+                            <button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button>
+                            </span></div>
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if product_option.type == 'datetime' %}
+                      <div class="form-group">
+                        <label class="col-sm-2 control-label" for="input-value{{ option_row }}">{{ entry_option_value }}</label>
+                        <div class="col-sm-10">
+                          <div class="input-group datetime">
+                            <input type="text" name="product_option[{{ option_row }}][value]" value="{{ product_option.value }}" placeholder="{{ entry_option_value }}" data-date-format="YYYY-MM-DD HH:mm" id="input-value{{ option_row }}" class="form-control" />
+                            <span class="input-group-btn">
+                            <button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button>
+                            </span></div>
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if product_option.type == 'select' or product_option.type == 'radio' or product_option.type == 'checkbox' or product_option.type == 'image' %}
+                      <div class="table-responsive">
+                        <table id="option-value{{ option_row }}" class="table table-striped table-bordered table-hover">
+                          <thead>
+                            <tr>
+                              <td class="text-left">{{ entry_option_value }}</td>
+                              <td class="text-right">{{ entry_quantity }}</td>
+                              <td class="text-left">{{ entry_subtract }}</td>
+                              <td class="text-right">{{ entry_price }}</td>
+                              <td class="text-right">{{ entry_option_points }}</td>
+                              <td class="text-right">{{ entry_weight }}</td>
+                              <td></td>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          
+                          {% for product_option_value in product_option.product_option_value %}
+                          <tr id="option-value-row{{ option_value_row }}">
+                            <td class="text-left"><select name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][option_value_id]" class="form-control">
+                                
+
+                                  {% if option_values[product_option.option_id] %}
+
+                                  {% for option_value in option_values[product_option.option_id] %}
+
+                                  {% if option_value.option_value_id == product_option_value.option_value_id %}
+
+                                
+                                <option value="{{ option_value.option_value_id }}" selected="selected">{{ option_value.name }}</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="{{ option_value.option_value_id }}">{{ option_value.name }}</option>
+                                
+
+                                  {% endif %}
+                                  {% endfor %}
+                                  {% endif %}
+
+                              
+                              </select>
+                              <input type="hidden" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][product_option_value_id]" value="{{ product_option_value.product_option_value_id }}" /></td>
+                            <td class="text-right"><input type="text" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][quantity]" value="{{ product_option_value.quantity }}" placeholder="{{ entry_quantity }}" class="form-control" /></td>
+                            <td class="text-left"><select name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][subtract]" class="form-control">
+                                
+
+                                  {% if product_option_value.subtract %}
+
+                                
+                                <option value="1" selected="selected">{{ text_yes }}</option>
+                                <option value="0">{{ text_no }}</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="1">{{ text_yes }}</option>
+                                <option value="0" selected="selected">{{ text_no }}</option>
+                                
+
+                                  {% endif %}
+
+                              
+                              </select></td>
+                            <td class="text-right"><select name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][price_prefix]" class="form-control">
+                                
+
+                                  {% if product_option_value.price_prefix == '+' %}
+
+                                
+                                <option value="+" selected="selected">+</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="+">+</option>
+                                
+
+                                  {% endif %}
+                                  {% if product_option_value.price_prefix == '-' %}
+
+                                
+                                <option value="-" selected="selected">-</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="-">-</option>
+                                
+
+                                  {% endif %}
+
+                              
+                              </select>
+                              <input type="text" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][price]" value="{{ product_option_value.price }}" placeholder="{{ entry_price }}" class="form-control" /></td>
+                            <td class="text-right"><select name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][points_prefix]" class="form-control">
+                                
+
+                                  {% if product_option_value.points_prefix == '+' %}
+
+                                
+                                <option value="+" selected="selected">+</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="+">+</option>
+                                
+
+                                  {% endif %}
+                                  {% if product_option_value.points_prefix == '-' %}
+
+                                
+                                <option value="-" selected="selected">-</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="-">-</option>
+                                
+
+                                  {% endif %}
+
+                              
+                              </select>
+                              <input type="text" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][points]" value="{{ product_option_value.points }}" placeholder="{{ entry_points }}" class="form-control" /></td>
+                            <td class="text-right"><select name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][weight_prefix]" class="form-control">
+                                
+
+                                  {% if product_option_value.weight_prefix == '+' %}
+
+                                
+                                <option value="+" selected="selected">+</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="+">+</option>
+                                
+
+                                  {% endif %}
+                                  {% if product_option_value.weight_prefix == '-' %}
+
+                                
+                                <option value="-" selected="selected">-</option>
+                                
+
+                                  {% else %}
+
+                                
+                                <option value="-">-</option>
+                                
+
+                                  {% endif %}
+
+                              
+                              </select>
+                              <input type="text" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][weight]" value="{{ product_option_value.weight }}" placeholder="{{ entry_weight }}" class="form-control" /></td>
+                            <td class="text-right"><button type="button" onclick="$(this).tooltip('destroy');$('#option-value-row{{ option_value_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                          </tr>
+                          {% set option_value_row = option_value_row + 1 %}
+                          {% endfor %}
+                            </tbody>
+                          
+                          <tfoot>
+                            <tr>
+                              <td colspan="6"></td>
+                              <td class="text-left"><button type="button" onclick="addOptionValue('{{ option_row }}');" data-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                      <select id="option-values{{ option_row }}" style="display: none;">
+                        
+
+                        {% if option_values[product_option.option_id] %}
+                        {% for option_value in option_values[product_option.option_id] %}
+
+                        
+                        <option value="{{ option_value.option_value_id }}">{{ option_value.name }}</option>
+                        
+
+                        {% endfor %}
+                        {% endif %}
+
+                      
+                      </select>
+                      {% endif %} </div>
+                    {% set option_row = option_row + 1 %}
+                    {% endfor %} </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-recurring">
+              <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_recurring }}</td>
+                      <td class="text-left">{{ entry_customer_group }}</td>
+                      <td class="text-left"></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  
+                  {% set recurring_row = 0 %}
+                  {% for product_recurring in product_recurrings %}
+                  <tr id="recurring-row{{ recurring_row }}">
+                    <td class="text-left"><select name="product_recurring[{{ recurring_row }}][recurring_id]" class="form-control">
+                        
+
+                          {% for recurring in recurrings %}
+                          {% if recurring.recurring_id == product_recurring.recurring_id %}
+
+                        
+                        <option value="{{ recurring.recurring_id }}" selected="selected">{{ recurring.name }}</option>
+                        
+
+                          {% else %}
+
+                        
+                        <option value="{{ recurring.recurring_id }}">{{ recurring.name }}</option>
+                        
+
+                          {% endif %}
+                          {% endfor %}
+
+                      
+                      </select></td>
+                    <td class="text-left"><select name="product_recurring[{{ recurring_row }}][customer_group_id]" class="form-control">
+                        
+
+                          {% for customer_group in customer_groups %}
+                          {% if customer_group.customer_group_id == product_recurring.customer_group_id %}
+
+                        
+                        <option value="{{ customer_group.customer_group_id }}" selected="selected">{{ customer_group.name }}</option>
+                        
+
+                          {% else %}
+
+                        
+                        <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>
+                        
+
+                          {% endif %}
+                          {% endfor %}
+
+                      
+                      </select></td>
+                    <td class="text-left"><button type="button" onclick="$('#recurring-row{{ recurring_row }}').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                  </tr>
+                  {% set recurring_row = recurring_row + 1 %}
+                  {% endfor %}
+                    </tbody>
+                  
+                  <tfoot>
+                    <tr>
+                      <td colspan="2"></td>
+                      <td class="text-left"><button type="button" onclick="addRecurring()" data-toggle="tooltip" title="{{ button_recurring_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-discount">
+              <div class="table-responsive">
+                <table id="discount" class="table table-striped table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_customer_group }}</td>
+                      <td class="text-right">{{ entry_quantity }}</td>
+                      <td class="text-right">{{ entry_priority }}</td>
+                      <td class="text-right">{{ entry_price }}</td>
+                      <td class="text-left">{{ entry_date_start }}</td>
+                      <td class="text-left">{{ entry_date_end }}</td>
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  
+                  {% set discount_row = 0 %}
+                  {% for product_discount in product_discounts %}
+                  <tr id="discount-row{{ discount_row }}">
+                    <td class="text-left"><select name="product_discount[{{ discount_row }}][customer_group_id]" class="form-control">
+                        {% for customer_group in customer_groups %}
+                        {% if customer_group.customer_group_id == product_discount.customer_group_id %}
+                        <option value="{{ customer_group.customer_group_id }}" selected="selected">{{ customer_group.name }}</option>
+                        {% else %}
+                        <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>
+                        {% endif %}
+                        {% endfor %}
+                      </select></td>
+                    <td class="text-right"><input type="text" name="product_discount[{{ discount_row }}][quantity]" value="{{ product_discount.quantity }}" placeholder="{{ entry_quantity }}" class="form-control" /></td>
+                    <td class="text-right"><input type="text" name="product_discount[{{ discount_row }}][priority]" value="{{ product_discount.priority }}" placeholder="{{ entry_priority }}" class="form-control" /></td>
+                    <td class="text-right"><input type="text" name="product_discount[{{ discount_row }}][price]" value="{{ product_discount.price }}" placeholder="{{ entry_price }}" class="form-control" /></td>
+                    <td class="text-left" style="width: 20%;"><div class="input-group date">
+                        <input type="text" name="product_discount[{{ discount_row }}][date_start]" value="{{ product_discount.date_start }}" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" class="form-control" />
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
+                        </span></div></td>
+                    <td class="text-left" style="width: 20%;"><div class="input-group date">
+                        <input type="text" name="product_discount[{{ discount_row }}][date_end]" value="{{ product_discount.date_end }}" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" class="form-control" />
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
+                        </span></div></td>
+                    <td class="text-left"><button type="button" onclick="$('#discount-row{{ discount_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                  </tr>
+                  {% set discount_row = discount_row + 1 %}
+                  {% endfor %}
+                    </tbody>
+                  
+                  <tfoot>
+                    <tr>
+                      <td colspan="6"></td>
+                      <td class="text-left"><button type="button" onclick="addDiscount();" data-toggle="tooltip" title="{{ button_discount_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-special">
+              <div class="table-responsive">
+                <table id="special" class="table table-striped table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_customer_group }}</td>
+                      <td class="text-right">{{ entry_priority }}</td>
+                      <td class="text-right">{{ entry_price }}</td>
+                      <td class="text-left">{{ entry_date_start }}</td>
+                      <td class="text-left">{{ entry_date_end }}</td>
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  
+                  {% set special_row = 0 %}
+                  {% for product_special in product_specials %}
+                  <tr id="special-row{{ special_row }}">
+                    <td class="text-left"><select name="product_special[{{ special_row }}][customer_group_id]" class="form-control">
+                        
+
+                          {% for customer_group in customer_groups %}
+                          {% if customer_group.customer_group_id == product_special.customer_group_id %}
+
+                        
+                        <option value="{{ customer_group.customer_group_id }}" selected="selected">{{ customer_group.name }}</option>
+                        
+
+                          {% else %}
+
+                        
+                        <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>
+                        
+
+                          {% endif %}
+                          {% endfor %}
+
+                      
+                      </select></td>
+                    <td class="text-right"><input type="text" name="product_special[{{ special_row }}][priority]" value="{{ product_special.priority }}" placeholder="{{ entry_priority }}" class="form-control" /></td>
+                    <td class="text-right"><input type="text" name="product_special[{{ special_row }}][price]" value="{{ product_special.price }}" placeholder="{{ entry_price }}" class="form-control" /></td>
+                    <td class="text-left" style="width: 20%;"><div class="input-group date">
+                        <input type="text" name="product_special[{{ special_row }}][date_start]" value="{{ product_special.date_start }}" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" class="form-control" />
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
+                        </span></div></td>
+                    <td class="text-left" style="width: 20%;"><div class="input-group date">
+                        <input type="text" name="product_special[{{ special_row }}][date_end]" value="{{ product_special.date_end }}" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" class="form-control" />
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
+                        </span></div></td>
+                    <td class="text-left"><button type="button" onclick="$('#special-row{{ special_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                  </tr>
+                  {% set special_row = special_row + 1 %}
+                  {% endfor %}
+                    </tbody>
+                  
+                  <tfoot>
+                    <tr>
+                      <td colspan="5"></td>
+                      <td class="text-left"><button type="button" onclick="addSpecial();" data-toggle="tooltip" title="{{ button_special_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-reward">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-points"><span data-toggle="tooltip" title="{{ help_points }}">{{ entry_points }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="points" value="{{ points }}" placeholder="{{ entry_points }}" id="input-points" class="form-control" />
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_customer_group }}</td>
+                      <td class="text-right">{{ entry_reward }}</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  
+                  {% for customer_group in customer_groups %}
+                  <tr>
+                    <td class="text-left">{{ customer_group.name }}</td>
+                    <td class="text-right"><input type="text" name="product_reward[{{ customer_group.customer_group_id }}][points]" value="{{ product_reward[customer_group.customer_group_id] ? product_reward[customer_group.customer_group_id].points }}" class="form-control" /></td>
+                  </tr>
+                  {% endfor %}
+                    </tbody>
+                  
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-seo">
+              <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_keyword }}</div>            
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_store }}</td>
+		      <td class="text-left">{{ entry_keyword }}</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  {% for store in stores %}
+                  <tr>
+                    <td class="text-left">{{ store.name }}</td>
+                    <td class="text-left">{% for language in languages %}
+                      <div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /></span>
+                        <input type="text" name="product_seo_url[{{ store.store_id }}][{{ language.language_id }}]" value="{% if product_seo_url[store.store_id][language.language_id] %}{{ product_seo_url[store.store_id][language.language_id] }}{% endif %}" placeholder="{{ entry_keyword }}" class="form-control" />
+                      </div>
+                      <div class="text-danger" data-err="keyword.{{ store.store_id }}.{{ language.language_id }}"></div> 
+                      {% endfor %}</td>
+                  </tr>
+                  {% endfor %}
+                    </tbody>
+                  
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane" id="tab-design">
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ entry_store }}</td>
+                      <td class="text-left">{{ entry_layout }}</td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  {% for store in stores %}
+                  <tr>
+                    <td class="text-left">{{ store.name }}</td>
+                    <td class="text-left"><select name="product_layout[{{ store.store_id }}]" class="form-control">
+                        <option value=""></option>
+                        
+
+                          {% for layout in layouts %}
+                          {% if product_layout[store.store_id] and product_layout[store.store_id] == layout.layout_id %}
+
+                        
+                        <option value="{{ layout.layout_id }}" selected="selected">{{ layout.name }}</option>
+                        
+
+                          {% else %}
+
+                        
+                        <option value="{{ layout.layout_id }}">{{ layout.name }}</option>
+                        
+
+                          {% endif %}
+                          {% endfor %}
+
+                      
+                      </select></td>
+                  </tr>
+                  {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </form>
+  <script type="text/javascript" src="view/javascript/summernote/opencart.js"></script> 
+  <script type="text/javascript"><!--
+// Manufacturer
+$('input[name=\'manufacturer\']').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=catalog/manufacturer/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				json.unshift({
+					manufacturer_id: 0,
+					name: '{{ text_none }}'
+				});
+
+				response($.map(json, function(item) {
+					return {
+						label: item['name'],
+						value: item['manufacturer_id']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		$('input[name=\'manufacturer\']').val(item['label']);
+		$('input[name=\'manufacturer_id\']').val(item['value']);
+	}
+});
+
+// Main > Sub > Child pickers; the next picker shows only when the chosen category has subcategories
+(function() {
+	var tree = {{ category_tree }}, byId = {}, kids = {}, $main = $('#input-category'), $sub = $('#pd-cat-sub'), $child = $('#pd-cat-child'), $add = $('#pd-cat-add');
+
+	$.each(tree, function(i, c) { byId[c.id] = c; (kids[c.parent] = kids[c.parent] || []).push(c); });
+
+	function fill($s, parent, label) {
+		var list = parent ? (kids[parent] || []) : [];
+		$s.empty().append($('<option value="">').text(label));
+		$.each(list, function(i, c) { $s.append($('<option>').val(c.id).text(c.name)); });
+		$s.toggle(list.length > 0).trigger('pdfill');
+	}
+	function chosen() { return +($child.is(':visible') && $child.val()) || +($sub.is(':visible') && $sub.val()) || +$main.val() || 0; }
+
+	$main.empty().append($('<option value="">').text('Choose main category'));
+	$.each(kids[0] || [], function(i, c) { $main.append($('<option>').val(c.id).text(c.name)); });
+	fill($sub, 0, '');
+	fill($child, 0, '');
+
+	// picture dropdowns: a <select> cannot show images, so each one gets a button + list on top;
+	// the select stays (hidden from view) and keeps the value, so fill() and chosen() work as before
+	function fancy($s) {
+		var $w = $('<div class="pd-dd">').insertBefore($s), $btn = $('<button type="button" class="pd-dd-btn" aria-haspopup="listbox" aria-expanded="false">'), $list = $('<ul class="pd-dd-list" role="listbox" tabindex="-1" hidden>');
+
+		$w.append($btn, $list, $s.addClass('pd-dd-native').attr('tabindex', '-1').attr('aria-hidden', 'true'));
+		$btn.attr('aria-label', $s.attr('aria-label'));
+
+		function row(id, text) {
+			var c = byId[id];
+			// a broken source image falls back to the default logo
+			var $img = c ? $('<img alt="">').one('error', function() { this.src = '{{ placeholder }}'; }).attr('src', c.thumb) : $('<span class="pd-dd-noimg">');
+			return $('<span class="pd-dd-row">').append($img, $('<span class="pd-dd-text">').text(text));
+		}
+		function render() {
+			var v = $s.val();
+			$w.toggle($s[0].style.display !== 'none');
+			$btn.empty().append(row(v, $s.find('option:selected').text()), '<i class="fa fa-angle-down" aria-hidden="true"></i>');
+			$list.empty();
+			$s.find('option').each(function() {
+				$list.append($('<li role="option">').attr({ 'data-value': this.value, 'aria-selected': this.value === v }).append(row(this.value, $(this).text())));
+			});
+		}
+		function open(on) {
+			if (on) $('.pd-dd-list').not($list).prop('hidden', true).prev().attr('aria-expanded', 'false'); // only one open at a time
+			$list.prop('hidden', !on);
+			$btn.attr('aria-expanded', on ? 'true' : 'false');
+			if (on) { var $cur = $list.find('[aria-selected="true"]'); $list.find('.is-active').removeClass('is-active'); $cur.addClass('is-active'); if ($cur[0]) $cur[0].scrollIntoView({ block: 'nearest' }); }
+		}
+		function pick(value) { $s.val(value).trigger('change'); open(false); $btn.trigger('focus'); }
+
+		$btn.on('click', function() { open($list.prop('hidden')); });
+		$list.on('click', 'li', function() { pick($(this).attr('data-value')); });
+		$btn.add($list).on('keydown', function(e) {
+			var $items = $list.children(), i = $items.index($items.filter('.is-active'));
+			if (e.which === 40 || e.which === 38) { // down / up
+				e.preventDefault();
+				if ($list.prop('hidden')) { open(true); return; }
+				i = Math.max(0, Math.min($items.length - 1, i + (e.which === 40 ? 1 : -1)));
+				$items.removeClass('is-active').eq(i).addClass('is-active')[0].scrollIntoView({ block: 'nearest' });
+			} else if ((e.which === 13 || e.which === 32) && !$list.prop('hidden') && i > -1) {
+				e.preventDefault(); pick($items.eq(i).attr('data-value'));
+			} else if (e.which === 27) {
+				open(false); $btn.trigger('focus');
+			}
+		});
+		$(document).on('mousedown.pddd', function(e) { if (!$w[0].contains(e.target)) open(false); });
+
+		// fill() swaps the options and shows / hides the select: mirror that
+		$s.on('change pdfill', render);
+		render();
+	}
+	$(document).off('mousedown.pddd');
+	fancy($main); fancy($sub); fancy($child);
+
+	$main.on('change', function() { fill($sub, +this.value, 'Subcategory (optional)'); fill($child, 0, ''); $add.prop('disabled', !chosen()); });
+	$sub.on('change', function() { fill($child, +this.value, 'Child category (optional)'); $add.prop('disabled', !chosen()); });
+	$child.on('change', function() { $add.prop('disabled', !chosen()); });
+
+	// adds the chosen category and its parents, so the product shows on every level's page
+	$add.on('click', function() {
+		var id = chosen(), chain = [];
+		for (var c = byId[id]; c; c = byId[c.parent]) chain.unshift(c);
+		$.each(chain, function(i, c) {
+			if ($('#product-category' + c.id).length) return;
+			var label = $.map(chain.slice(0, i + 1), function(x) { return x.name; }).join(' › ');
+			$('#product-category').append($('<span class="pd-chip">').attr('id', 'product-category' + c.id).append($('<span class="pd-chip-text">').text(label), $('<button type="button" class="pd-chip-x">&times;</button>').attr('aria-label', 'Remove ' + label), $('<input type="hidden" name="product_category[]">').val(c.id)));
+		});
+		$main.val('').trigger('change');
+	});
+})();
+
+$('#product-category').delegate('.pd-chip-x', 'click', function() {
+	$(this).parent().remove();
+});
+
+// Filter
+$('input[name=\'filter\']').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=catalog/filter/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				response($.map(json, function(item) {
+					return {
+						label: item['name'],
+						value: item['filter_id']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		$('input[name=\'filter\']').val('');
+
+		$('#product-filter' + item['value']).remove();
+
+		$('#product-filter').append('<div id="product-filter' + item['value'] + '"><i class="fa fa-minus-circle"></i> ' + item['label'] + '<input type="hidden" name="product_filter[]" value="' + item['value'] + '" /></div>');
+	}
+});
+
+$('#product-filter').delegate('.fa-minus-circle', 'click', function() {
+	$(this).parent().remove();
+});
+
+// Downloads
+$('input[name=\'download\']').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=catalog/download/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				response($.map(json, function(item) {
+					return {
+						label: item['name'],
+						value: item['download_id']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		$('input[name=\'download\']').val('');
+
+		$('#product-download' + item['value']).remove();
+
+		$('#product-download').append('<div id="product-download' + item['value'] + '"><i class="fa fa-minus-circle"></i> ' + item['label'] + '<input type="hidden" name="product_download[]" value="' + item['value'] + '" /></div>');
+	}
+});
+
+$('#product-download').delegate('.fa-minus-circle', 'click', function() {
+	$(this).parent().remove();
+});
+
+// Related
+$('input[name=\'related\']').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				response($.map(json, function(item) {
+					var name = $('<div/>').text(item['name']).html();
+					return {
+						label: '<img class="pd-ac-thumb" src="' + item['thumb'] + '" alt="" />' + name,
+						name: name,
+						thumb: item['thumb'],
+						value: item['product_id']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		$('input[name=\'related\']').val('');
+
+		$('#product-related' + item['value']).remove();
+
+		// item['name'] is already HTML-escaped by source()
+		$('#product-related').append($('<div class="pd-rel-item">').attr('id', 'product-related' + item['value']).append($('<img alt="">').attr('src', item['thumb']), $('<span class="pd-rel-name">').html(item['name']), $('<button type="button" class="pd-chip-x">&times;</button>').attr('aria-label', 'Remove ' + $('<div>').html(item['name']).text()), $('<input type="hidden" name="product_related[]">').val(item['value'])));
+	}
+});
+
+$('#product-related').delegate('.pd-chip-x', 'click', function() {
+	$(this).parent().remove();
+});
+//--></script> 
+  <script type="text/javascript"><!--
+var attribute_row = {{ attribute_row }};
+
+function addAttribute() {
+    html  = '<tr id="attribute-row' + attribute_row + '">';
+	html += '  <td class="text-left" style="width: 20%;"><input type="text" name="product_attribute[' + attribute_row + '][name]" value="" placeholder="{{ entry_attribute }}" class="form-control" /><input type="hidden" name="product_attribute[' + attribute_row + '][attribute_id]" value="" /></td>';
+	html += '  <td class="text-left">';
+	{% for language in languages %}
+	html += '<div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /></span><textarea name="product_attribute[' + attribute_row + '][product_attribute_description][{{ language.language_id }}][text]" rows="5" placeholder="{{ entry_text }}" class="form-control"></textarea></div>';
+    {% endfor %}
+	html += '  </td>';
+	html += '  <td class="text-right"><button type="button" onclick="$(\'#attribute-row' + attribute_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+    html += '</tr>';
+
+	$('#attribute tbody').append(html);
+
+	attributeautocomplete(attribute_row);
+
+	attribute_row++;
+}
+
+function attributeautocomplete(attribute_row) {
+	$('input[name=\'product_attribute[' + attribute_row + '][name]\']').autocomplete({
+		'source': function(request, response) {
+			$.ajax({
+				url: 'index.php?route=catalog/attribute/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+				dataType: 'json',
+				success: function(json) {
+					response($.map(json, function(item) {
+						return {
+							category: item.attribute_group,
+							label: item.name,
+							value: item.attribute_id
+						}
+					}));
+				}
+			});
+		},
+		'select': function(item) {
+			$('input[name=\'product_attribute[' + attribute_row + '][name]\']').val(item['label']);
+			$('input[name=\'product_attribute[' + attribute_row + '][attribute_id]\']').val(item['value']);
+		}
+	});
+}
+
+$('#attribute tbody tr').each(function(index, element) {
+	attributeautocomplete(index);
+});
+//--></script> 
+  <script type="text/javascript"><!--
+var option_row = {{ option_row }};
+
+$('input[name=\'option\']').autocomplete({
+	'source': function(request, response) {
+		$.ajax({
+			url: 'index.php?route=catalog/option/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			dataType: 'json',
+			success: function(json) {
+				response($.map(json, function(item) {
+					return {
+						category: item['category'],
+						label: item['name'],
+						value: item['option_id'],
+						type: item['type'],
+						option_value: item['option_value']
+					}
+				}));
+			}
+		});
+	},
+	'select': function(item) {
+		html  = '<div class="tab-pane" id="tab-option' + option_row + '">';
+		html += '	<input type="hidden" name="product_option[' + option_row + '][product_option_id]" value="" />';
+		html += '	<input type="hidden" name="product_option[' + option_row + '][name]" value="' + item['label'] + '" />';
+		html += '	<input type="hidden" name="product_option[' + option_row + '][option_id]" value="' + item['value'] + '" />';
+		html += '	<input type="hidden" name="product_option[' + option_row + '][type]" value="' + item['type'] + '" />';
+
+		html += '	<div class="form-group">';
+		html += '	  <label class="col-sm-2 control-label" for="input-required' + option_row + '">{{ entry_required }}</label>';
+		html += '	  <div class="col-sm-10"><select name="product_option[' + option_row + '][required]" id="input-required' + option_row + '" class="form-control">';
+		html += '	      <option value="1">{{ text_yes }}</option>';
+		html += '	      <option value="0">{{ text_no }}</option>';
+		html += '	  </select></div>';
+		html += '	</div>';
+
+		if (item['type'] == 'text') {
+			html += '	<div class="form-group">';
+			html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
+			html += '	  <div class="col-sm-10"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" id="input-value' + option_row + '" class="form-control" /></div>';
+			html += '	</div>';
+		}
+
+		if (item['type'] == 'textarea') {
+			html += '	<div class="form-group">';
+			html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
+			html += '	  <div class="col-sm-10"><textarea name="product_option[' + option_row + '][value]" rows="5" placeholder="{{ entry_option_value }}" id="input-value' + option_row + '" class="form-control"></textarea></div>';
+			html += '	</div>';
+		}
+
+		if (item['type'] == 'file') {
+			html += '	<div class="form-group" style="display: none;">';
+			html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
+			html += '	  <div class="col-sm-10"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" id="input-value' + option_row + '" class="form-control" /></div>';
+			html += '	</div>';
+		}
+
+		if (item['type'] == 'date') {
+			html += '	<div class="form-group">';
+			html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
+			html += '	  <div class="col-sm-3"><div class="input-group date"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" data-date-format="YYYY-MM-DD" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
+			html += '	</div>';
+		}
+
+		if (item['type'] == 'time') {
+			html += '	<div class="form-group">';
+			html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
+			html += '	  <div class="col-sm-10"><div class="input-group time"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" data-date-format="HH:mm" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
+			html += '	</div>';
+		}
+
+		if (item['type'] == 'datetime') {
+			html += '	<div class="form-group">';
+			html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
+			html += '	  <div class="col-sm-10"><div class="input-group datetime"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" data-date-format="YYYY-MM-DD HH:mm" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
+			html += '	</div>';
+		}
+
+		if (item['type'] == 'select' || item['type'] == 'radio' || item['type'] == 'checkbox' || item['type'] == 'image') {
+			html += '<div class="table-responsive">';
+			html += '  <table id="option-value' + option_row + '" class="table table-striped table-bordered table-hover">';
+			html += '  	 <thead>';
+			html += '      <tr>';
+			html += '        <td class="text-left">{{ entry_option_value }}</td>';
+			html += '        <td class="text-right">{{ entry_quantity }}</td>';
+			html += '        <td class="text-left">{{ entry_subtract }}</td>';
+			html += '        <td class="text-right">{{ entry_price }}</td>';
+			html += '        <td class="text-right">{{ entry_option_points }}</td>';
+			html += '        <td class="text-right">{{ entry_weight }}</td>';
+			html += '        <td></td>';
+			html += '      </tr>';
+			html += '  	 </thead>';
+			html += '  	 <tbody>';
+			html += '    </tbody>';
+			html += '    <tfoot>';
+			html += '      <tr>';
+			html += '        <td colspan="6"></td>';
+			html += '        <td class="text-left"><button type="button" onclick="addOptionValue(' + option_row + ');" data-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>';
+			html += '      </tr>';
+			html += '    </tfoot>';
+			html += '  </table>';
+			html += '</div>';
+
+            html += '  <select id="option-values' + option_row + '" style="display: none;">';
+
+            for (i = 0; i < item['option_value'].length; i++) {
+				html += '  <option value="' + item['option_value'][i]['option_value_id'] + '">' + item['option_value'][i]['name'] + '</option>';
+            }
+
+            html += '  </select>';
+			html += '</div>';
+		}
+
+		$('#tab-option .tab-content').append(html);
+
+		$('#option > li:last-child').before('<li><a href="#tab-option' + option_row + '" data-toggle="tab"><i class="fa fa-minus-circle" onclick=" $(\'#option a:first\').tab(\'show\');$(\'a[href=\\\'#tab-option' + option_row + '\\\']\').parent().remove(); $(\'#tab-option' + option_row + '\').remove();"></i>' + item['label'] + '</li>');
+
+		$('#option a[href=\'#tab-option' + option_row + '\']').tab('show');
+
+		$('[data-toggle=\'tooltip\']').tooltip({
+			container: 'body',
+			html: true
+		});
+
+		$('.date').datetimepicker({
+			language: '{{ datepicker }}',
+			pickTime: false
+		});
+
+		$('.time').datetimepicker({
+			language: '{{ datepicker }}',
+			pickDate: false
+		});
+
+		$('.datetime').datetimepicker({
+			language: '{{ datepicker }}',
+			pickDate: true,
+			pickTime: true
+		});
+
+		option_row++;
+	}
+});
+//--></script> 
+  <script type="text/javascript"><!--
+var option_value_row = {{ option_value_row }};
+
+function addOptionValue(option_row) {
+	html  = '<tr id="option-value-row' + option_value_row + '">';
+	html += '  <td class="text-left"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][option_value_id]" class="form-control">';
+	html += $('#option-values' + option_row).html();
+	html += '  </select><input type="hidden" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][product_option_value_id]" value="" /></td>';
+	html += '  <td class="text-right"><input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][quantity]" value="" placeholder="{{ entry_quantity }}" class="form-control" /></td>';
+	html += '  <td class="text-left"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][subtract]" class="form-control">';
+	html += '    <option value="1">{{ text_yes }}</option>';
+	html += '    <option value="0">{{ text_no }}</option>';
+	html += '  </select></td>';
+	html += '  <td class="text-right"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][price_prefix]" class="form-control">';
+	html += '    <option value="+">+</option>';
+	html += '    <option value="-">-</option>';
+	html += '  </select>';
+	html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][price]" value="" placeholder="{{ entry_price }}" class="form-control" /></td>';
+	html += '  <td class="text-right"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][points_prefix]" class="form-control">';
+	html += '    <option value="+">+</option>';
+	html += '    <option value="-">-</option>';
+	html += '  </select>';
+	html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][points]" value="" placeholder="{{ entry_points }}" class="form-control" /></td>';
+	html += '  <td class="text-right"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][weight_prefix]" class="form-control">';
+	html += '    <option value="+">+</option>';
+	html += '    <option value="-">-</option>';
+	html += '  </select>';
+	html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][weight]" value="" placeholder="{{ entry_weight }}" class="form-control" /></td>';
+	html += '  <td class="text-left"><button type="button" onclick="$(this).tooltip(\'destroy\');$(\'#option-value-row' + option_value_row + '\').remove();" data-toggle="tooltip" rel="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	html += '</tr>';
+
+	$('#option-value' + option_row + ' tbody').append(html);
+	$('[rel=tooltip]').tooltip();
+
+	option_value_row++;
+}
+//--></script> 
+  <script type="text/javascript"><!--
+var discount_row = {{ discount_row }};
+
+function addDiscount() {
+	html  = '<tr id="discount-row' + discount_row + '">';
+    html += '  <td class="text-left"><select name="product_discount[' + discount_row + '][customer_group_id]" class="form-control">';
+    {% for customer_group in customer_groups %}
+    html += '    <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name|escape('js') }}</option>';
+    {% endfor %}
+    html += '  </select></td>';
+    html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][quantity]" value="" placeholder="{{ entry_quantity }}" class="form-control" /></td>';
+    html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][priority]" value="" placeholder="{{ entry_priority }}" class="form-control" /></td>';
+	html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][price]" value="" placeholder="{{ entry_price }}" class="form-control" /></td>';
+    html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_discount[' + discount_row + '][date_start]" value="" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_discount[' + discount_row + '][date_end]" value="" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	html += '  <td class="text-left"><button type="button" onclick="$(\'#discount-row' + discount_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	html += '</tr>';
+
+	$('#discount tbody').append(html);
+
+	$('.date').datetimepicker({
+		pickTime: false
+	});
+
+	discount_row++;
+}
+//--></script> 
+  <script type="text/javascript"><!--
+var special_row = {{ special_row }};
+
+function addSpecial() {
+	html  = '<tr id="special-row' + special_row + '">';
+    html += '  <td class="text-left"><select name="product_special[' + special_row + '][customer_group_id]" class="form-control">';
+    {% for customer_group in customer_groups %}
+    html += '      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name|escape('js') }}</option>';
+    {% endfor %}
+    html += '  </select></td>';
+    html += '  <td class="text-right"><input type="text" name="product_special[' + special_row + '][priority]" value="" placeholder="{{ entry_priority }}" class="form-control" /></td>';
+	html += '  <td class="text-right"><input type="text" name="product_special[' + special_row + '][price]" value="" placeholder="{{ entry_price }}" class="form-control" /></td>';
+    html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_special[' + special_row + '][date_start]" value="" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_special[' + special_row + '][date_end]" value="" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	html += '  <td class="text-left"><button type="button" onclick="$(\'#special-row' + special_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	html += '</tr>';
+
+	$('#special tbody').append(html);
+
+	$('.date').datetimepicker({
+		language: '{{ datepicker }}',
+		pickTime: false
+	});
+
+	special_row++;
+}
+//--></script> 
+  <script type="text/javascript"><!--
+(function() {
+	var $g = $('#pd-gallery'), n = 1000, drag = null, start = null, moved = false, quietUntil = 0, $ghost = null, grab = null;
+
+	// the form is reloaded each time the modal opens: drop the previous form's document handlers
+	$(document).off('.pdgallery');
+
+	function tile(id) {
+		return '<div class="pd-tile"><div class="pd-tile-pic"><a href="" id="thumb-image' + id + '" data-toggle="image" class="img-thumbnail" draggable="false"><img src="{{ placeholder }}" alt="" draggable="false" data-placeholder="{{ placeholder }}" /></a><input type="hidden" value="" id="input-image' + id + '" data-path /></div><input type="hidden" data-sort /><span class="pd-tile-main">Main</span><button type="button" class="pd-tile-remove" aria-label="Remove photo" title="Remove"><i class="fa fa-times"></i></button></div>';
+	}
+
+	// first tile is the main image; the rest are additional images, sort_order = position
+	function renumber() {
+		var $t = $g.children('.pd-tile');
+
+		$t.each(function(i) {
+			$(this).toggleClass('is-main', i === 0);
+			$(this).find('[data-path]').attr('name', i ? 'product_image[' + (i - 1) + '][image]' : 'image');
+			$(this).find('[data-sort]').attr('name', i ? 'product_image[' + (i - 1) + '][sort_order]' : null).val(i);
+		});
+
+		// no tiles: still post image="" so the main image is cleared, not kept
+		$('#pd-image-none').prop('disabled', $t.length > 0);
+		// empty gallery is a drop target that also opens the file picker (click, Enter or Space)
+		$g.toggleClass('is-empty', !$t.length).attr({ role: $t.length ? null : 'button', tabindex: $t.length ? null : 0, 'aria-label': $t.length ? null : 'Add photos' });
+
+	}
+
+	$g.on('click', '.pd-tile-remove', function() {
+		$('a[data-toggle="image"]').popover('destroy');
+		$(this).closest('.pd-tile').remove();
+		renumber();
+	});
+
+	// keyboard: Alt + arrow keys on a focused photo moves it
+	$g.on('keydown', '.pd-tile a', function(e) {
+		var $t = $(this).closest('.pd-tile');
+
+		if (!e.altKey) return;
+		if (e.key === 'ArrowLeft' && $t.prev('.pd-tile').length) $t.insertBefore($t.prev());
+		else if (e.key === 'ArrowRight' && $t.next('.pd-tile').length) $t.insertAfter($t.next());
+		else return;
+
+		e.preventDefault();
+		this.focus();
+		renumber();
+	});
+
+	// the browser's own link/image drag would fire pointercancel and end ours
+	$g.on('dragstart', function(e) { e.preventDefault(); });
+
+	// drag with mouse or touch; a press that moves under 6px stays a click (opens the image picker)
+	$g.on('pointerdown', '.pd-tile', function(e) {
+		if (e.button || $(e.target).closest('.pd-tile-remove').length) return;
+		drag = this;
+		start = { x: e.clientX, y: e.clientY };
+		moved = false;
+	});
+
+	$(document).on('pointermove.pdgallery', function(e) {
+		if (!drag) return;
+
+		if (!moved) {
+			if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) < 6) return;
+			moved = true;
+			$('a[data-toggle="image"]').popover('destroy');
+
+			// a copy of the picked photo follows the pointer; the tile itself stays behind as the drop spot
+			var r0 = drag.getBoundingClientRect();
+			grab = { x: start.x - r0.left, y: start.y - r0.top };
+			$ghost = $('<div class="pd-ghost" aria-hidden="true"></div>').append($(drag).find('img').clone()).css({ width: r0.width, height: r0.height }).appendTo('body');
+			$(drag).addClass('is-dragging');
+		}
+
+		$ghost.css('transform', 'translate(' + (e.clientX - grab.x) + 'px,' + (e.clientY - grab.y) + 'px) rotate(3deg) scale(1.05)');
+
+		var over = document.elementFromPoint(e.clientX, e.clientY), t = over && over.closest('.pd-tile');
+
+		if (!t || t === drag || t.parentNode !== $g[0]) return;
+
+		var r = t.getBoundingClientRect();
+
+		if (e.clientX < r.left + r.width / 2) $(drag).insertBefore(t); else $(drag).insertAfter(t);
+	}).on('pointerup.pdgallery pointercancel.pdgallery', function() {
+		if (!drag) return;
+		$(drag).removeClass('is-dragging');
+		if ($ghost) { $ghost.remove(); $ghost = null; }
+		drag = null;
+		if (moved) {
+			renumber();
+			quietUntil = Date.now() + 400;
+		}
+		moved = false;
+	});
+
+	// swallow the click that ends a drag, so it does not open the image picker
+	$g[0].addEventListener('click', function(e) {
+		if (Date.now() < quietUntil) { e.preventDefault(); e.stopPropagation(); }
+	}, true);
+
+	// ---- upload from the computer: drop files on the gallery ----
+	var ok = ['image/jpeg', 'image/pjpeg', 'image/png', 'image/gif', 'image/webp'], depth = 0;
+
+	// unique file name: the upload endpoint silently overwrites a file with the same name
+	function uniqueName(name, ext) {
+		var dot = name.lastIndexOf('.');
+		var base = (dot > 0 ? name.slice(0, dot) : name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'photo';
+
+		return base + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + (ext || (dot > 0 ? name.slice(dot).toLowerCase() : '.jpg'));
+	}
+
+	// JPG / PNG are re-encoded as webp in the browser (longest side capped at 2000px); GIF (may be animated) and webp go as they are.
+	// A browser that cannot encode webp gives back another type, and the original file is uploaded instead.
+	function toWebp(file) {
+		var d = $.Deferred(), img = new Image(), url = URL.createObjectURL(file);
+
+		if (file.type === 'image/gif' || file.type === 'image/webp') return d.resolve(file).promise();
+
+		img.onload = function() {
+			var scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+
+			c.width = Math.round(img.naturalWidth * scale);
+			c.height = Math.round(img.naturalHeight * scale);
+			c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+			URL.revokeObjectURL(url);
+			c.toBlob(function(blob) { d.resolve(blob && blob.type === 'image/webp' ? blob : file); }, 'image/webp', 0.85);
+		};
+
+		img.onerror = function() {
+			URL.revokeObjectURL(url);
+			d.resolve(file);
+		};
+
+		img.src = url;
+
+		return d.promise();
+	}
+
+	function upload(files) {
+		files = $.grep($.makeArray(files), function(f) { return ok.indexOf(f.type) !== -1; });
+
+		if (!files.length) {
+			bxToast('Only JPG, PNG, GIF or WEBP photos can be uploaded.', true);
+			return;
+		}
+
+		// prepend in reverse so the first file ends up first (= main image)
+		$.each(files.slice().reverse(), function(i, file) {
+			var $t = $(tile(n++)).addClass('is-uploading'), $path = $t.find('[data-path]');
+
+			$t.find('img').attr('src', URL.createObjectURL(file));
+			$t.find('input').prop('disabled', true); // not saved until the upload finishes
+			$g.prepend($t);
+
+			toWebp(file).then(function(blob) {
+				var name = uniqueName(file.name, blob.type === 'image/webp' ? '.webp' : ''), data = new FormData();
+
+				data.append('file[]', blob, name);
+
+				return $.ajax({
+					url: 'index.php?route=common/filemanager/upload&user_token={{ user_token }}&directory=catalog',
+					type: 'post',
+					data: data,
+					dataType: 'json',
+					cache: false,
+					contentType: false,
+					processData: false
+				}).then(function(json) {
+					if (json.error) return $.Deferred().reject(json.error);
+
+					// the server may re-save the file (JPG/PNG become webp), so use the path it reports
+					$path.val(json.files && json.files[0] ? json.files[0].path : 'catalog/' + name);
+					$t.find('input').prop('disabled', false);
+					$t.removeClass('is-uploading');
+				});
+			}).fail(function(error) {
+				$t.remove();
+				bxToast(file.name + ': ' + (typeof error === 'string' ? error : 'upload failed.'), true);
+			}).always(renumber);
+		});
+
+		renumber();
+	}
+
+	// choose photos on the computer (the image library is turned off); they upload like dropped files
+	function choose() {
+		var input = document.createElement('input');
+
+		input.type = 'file';
+		input.accept = 'image/jpeg,image/png,image/gif,image/webp';
+		input.multiple = true;
+		input.addEventListener('change', function() { upload(input.files); });
+		input.click();
+	}
+
+	$('#pd-add').on('click', choose);
+
+	$g.on('click', function(e) {
+		if ($g.hasClass('is-empty') && e.target === this) choose();
+	}).on('keydown', function(e) {
+		if ($g.hasClass('is-empty') && e.target === this && (e.key === 'Enter' || e.key === ' ')) {
+			e.preventDefault();
+			choose();
+		}
+	});
+
+	function hasFiles(e) {
+		var types = e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.types;
+		return types && $.inArray('Files', types) !== -1;
+	}
+
+	// a file dropped next to the gallery would make the browser open it and lose the form
+	$(document).on('dragover.pdgallery drop.pdgallery', function(e) {
+		if (hasFiles(e)) e.preventDefault();
+	});
+
+	$g.on('dragenter', function(e) {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		depth++;
+		$g.addClass('is-dropping');
+	}).on('dragover', function(e) {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		e.originalEvent.dataTransfer.dropEffect = 'copy';
+	}).on('dragleave', function(e) {
+		if (!hasFiles(e)) return;
+		if (--depth <= 0) { depth = 0; $g.removeClass('is-dropping'); }
+	}).on('drop', function(e) {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		depth = 0;
+		$g.removeClass('is-dropping');
+		upload(e.originalEvent.dataTransfer.files);
+	});
+
+	renumber();
+})();
+//--></script> 
+  <script type="text/javascript"><!--
+var recurring_row = {{ recurring_row }};
+
+function addRecurring() {
+	html  = '<tr id="recurring-row' + recurring_row + '">';
+	html += '  <td class="left">';
+	html += '    <select name="product_recurring[' + recurring_row + '][recurring_id]" class="form-control">>';
+	{% for recurring in recurrings %}
+	html += '      <option value="{{ recurring.recurring_id }}">{{ recurring.name }}</option>';
+	{% endfor %}
+	html += '    </select>';
+	html += '  </td>';
+	html += '  <td class="left">';
+	html += '    <select name="product_recurring[' + recurring_row + '][customer_group_id]" class="form-control">>';
+	{% for customer_group in customer_groups %}
+	html += '      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>';
+	{% endfor %}
+	html += '    <select>';
+	html += '  </td>';
+	html += '  <td class="left">';
+	html += '    <a onclick="$(\'#recurring-row' + recurring_row + '\').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></a>';
+	html += '  </td>';
+	html += '</tr>';
+
+	$('#tab-recurring table tbody').append(html);
+
+	recurring_row++;
+}
+//--></script> 
+  <script type="text/javascript"><!--
+$('.date').datetimepicker({
+	language: '{{ datepicker }}',
+	pickTime: false
+});
+
+$('.time').datetimepicker({
+	language: '{{ datepicker }}',
+	pickDate: false
+});
+
+$('.datetime').datetimepicker({
+	language: '{{ datepicker }}',
+	pickDate: true,
+	pickTime: true
+});
+//--></script> 
+  <script type="text/javascript"><!--
+$('#language a:first').tab('show');
+
+// Google shows about 60 / 160 characters of the meta title / description
+$('#form-product-edit [data-count]').on('input', function() {
+	var max = +this.getAttribute('maxlength'), len = this.value.length;
+	$('#' + this.getAttribute('aria-describedby')).text(len + ' / ' + max + ' characters').toggleClass('is-full', len >= max);
+}).trigger('input');
+$('#option a:first').tab('show');
+//--></script> 
